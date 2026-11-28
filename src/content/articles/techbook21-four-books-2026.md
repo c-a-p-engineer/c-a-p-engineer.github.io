@@ -32,6 +32,8 @@ legacySlug: techbook21-four-books-2026
 
 AIに渡す指示、記憶、Skill、作業手順などをどう整え、改善していくか。実際の運用と、人間が判断を残す境界を扱う本です。
 
+**2026年11月28日追記：** 『AIハーネスもAIに丸投げ！』の[RAW版の商品ページ](https://techbookfest.org/product/34yP4MiyNS2XAmvv52MRi0?productVariantID=jbuArQViZm7wPbZUZ4GEDu)もあります。通常版とあわせてご覧ください。
+
 ## 画像生成を実験する：えいちを求めて、叡智に至る。
 
 **[えいちを求めて、叡智に至る。](https://techbookfest.org/product/4MG7EcRAi226dSWg2yX4P4)**

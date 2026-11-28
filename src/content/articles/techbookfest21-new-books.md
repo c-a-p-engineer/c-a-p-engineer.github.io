@@ -46,6 +46,8 @@ AIの名前や記憶を残すところから始め、Skill（再利用できる�
 
 [技術書典の商品ページを見る](https://techbookfest.org/product/1NTjuKRyttbCdaRrhntLXW)
 
+**2026年11月28日追記：** 『AIハーネスもAIに丸投げ！』の[RAW版の商品ページ](https://techbookfest.org/product/34yP4MiyNS2XAmvv52MRi0?productVariantID=jbuArQViZm7wPbZUZ4GEDu)もあります。通常版とあわせてご覧ください。
+
 ## 開催情報
 
 3冊とも**技術書典21**への登録作品です。イベントは2026年11月21日開始予定です。

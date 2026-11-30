@@ -1,10 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BookCard from '../components/BookCard.astro';
 
 const books = (await getCollection('books')).sort((a,b) => a.data.order - b.data.order);
-const commercial = books.filter(b => b.data.href && !b.data.event?.startsWith('技術書典'));
-const doujin = books.filter(b => b.data.href && b.data.event?.startsWith('技術書典'));
+const commercial = books.filter(b => !b.data.event?.startsWith('技術書典'));
+const doujin = books.filter(b => b.data.event?.startsWith('技術書典'));
 const groups = [
   { title: '同人書籍', description: '技術書典などで頒布している個人制作の技術書です。', entries: doujin, id: 'doujin' },
   { title: '商業書籍', description: '出版社を通じて刊行している技術書です。', entries: commercial, id: 'commercial' },
@@ -37,13 +38,9 @@ const description = 'こぴぺたんの技術記事、個人開発、OSS、書�
       <section class="support-books" id={group.id} aria-labelledby={group.id + '-title'}>
         <div class="section-heading"><h2 id={group.id + '-title'}>{group.title}</h2></div>
         <p>{group.description}</p>
-        <ul class="support-book-list">
-          {group.entries.map(book => (
-            <li><a href={book.data.href} target="_blank" rel="noopener noreferrer">{book.data.title} <span aria-hidden="true">↗</span></a>
-              <span class="meta">{book.data.event}{book.data.status ? ' · ' + book.data.status : ''}</span>
-            </li>
-          ))}
-        </ul>
+        <div class="book-grid">
+          {group.entries.map(book => <BookCard book={book} />)}
+        </div>
       </section>
     ))}
     <a class="button ghost" href="/books/">書籍一覧・詳細を見る →</a>
@@ -54,8 +51,4 @@ const description = 'こぴぺたんの技術記事、個人開発、OSS、書�
   .support-options{margin:2rem 0 3.5rem}
   .support-books{margin:3rem 0;scroll-margin-top:7rem}
   .support-books > p{color:var(--muted)}
-  .support-book-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-  .support-book-list li{display:flex;justify-content:space-between;gap:.6rem 1rem;flex-wrap:wrap;padding:.85rem .25rem;border-bottom:1px solid var(--line)}
-  .support-book-list a{color:#4640bd;font-weight:700;overflow-wrap:anywhere}
-  .support-book-list a:hover{text-decoration:underline}
 </style>

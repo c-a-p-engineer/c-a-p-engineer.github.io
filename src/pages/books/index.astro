@@ -1,10 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import { techBookFestOgp } from '../../lib';
+import BookCard from '../../components/BookCard.astro';
 
 const books = (await getCollection('books')).sort((a, b) => a.data.order - b.data.order);
-const isExternal = (href?: string) => Boolean(href?.startsWith('http://') || href?.startsWith('https://'));
 ---
 <BaseLayout title="Books | Copy & Paste Engineer">
   <section class="section">
@@ -13,30 +12,7 @@ const isExternal = (href?: string) => Boolean(href?.startsWith('http://') || hre
     <p class="lead">商業出版と技術書典の書籍をまとめています。各カードから出版社や作品のページを新しいタブで開けます。</p>
 
     <div class="book-grid">
-      {books.map(b => {
-        const href = b.data.href || '#';
-        const external = isExternal(href);
-        const cover = b.data.coverImage || (b.data.status ? undefined : techBookFestOgp(href));
-        return <a class="book-card" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
-          {cover ? (
-            <div class={b.data.coverImage ? 'book-cover book-cover-image book-cover-publisher' : 'book-cover book-cover-image'}>
-              <img src={cover} alt="" loading="lazy" decoding="async" />
-              <span class="book-cover-badge">{b.data.event || 'TECH BOOK'}</span>
-            </div>
-          ) : (
-            <div class="book-cover" aria-hidden="true">
-              <span class="book-cover-label">{b.data.event || 'TECH BOOK'}</span>
-              <span class="book-cover-title">{b.data.title}</span>
-              <span class="book-cover-mark"></span>
-            </div>
-          )}
-          <div class="book-info">
-            <p class="meta">{b.data.event}{b.data.year ? ` · ${b.data.year}` : ''}{b.data.status ? ` · ${b.data.status}` : ''}</p>
-            <h2>{b.data.title}{external && <span aria-hidden="true"> ↗</span>}</h2>
-            <p>{b.data.description}</p>
-          </div>
-        </a>;
-      })}
+      {books.map(book => <BookCard book={book} heading="h2" />)}
     </div>
 
     <div class="actions">
@@ -45,10 +21,3 @@ const isExternal = (href?: string) => Boolean(href?.startsWith('http://') || hre
   </section>
 </BaseLayout>
 
-<style>
-  .book-cover-image{position:relative;aspect-ratio:1200/630;padding:0;border-color:var(--line-strong);background:#fff}
-  .book-cover-image img{display:block;width:100%;height:100%;object-fit:cover}
-  .book-cover-publisher{background:#eef2ff}
-  .book-cover-publisher img{object-fit:contain;padding:.4rem}
-  .book-cover-badge{position:absolute;top:.65rem;left:.65rem;padding:.22rem .5rem;border-radius:999px;background:rgba(17,19,24,.82);color:#fff;font-size:.66rem;font-weight:800;letter-spacing:.06em;backdrop-filter:blur(8px)}
-</style>

@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import AiExplain from '../components/AiExplain.astro';
 import ArticleCard from '../components/ArticleCard.astro';
+import SupportCallout from '../components/SupportCallout.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { articles } from '../lib';
 
@@ -161,6 +162,8 @@ const jsonLd = [author, articleJsonLd, breadcrumbJsonLd];
     markdownUrl={markdownUrl}
     variant="full"
   />
+
+  <SupportCallout />
 
   <section class="article-followup" aria-labelledby="related-articles-title">
     <div class="followup-heading">

@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const books = (await getCollection('books')).sort((a,b) => a.data.order - b.data.order);
+const commercial = books.filter(b => b.data.href && !b.data.event?.startsWith('技術書典'));
+const doujin = books.filter(b => b.data.href && b.data.event?.startsWith('技術書典'));
+const groups = [
+  { title: '同人書籍', description: '技術書典などで頒布している個人制作の技術書です。', entries: doujin, id: 'doujin' },
+  { title: '商業書籍', description: '出版社を通じて刊行している技術書です。', entries: commercial, id: 'commercial' },
+];
+const description = 'こぴぺたんの技術記事、個人開発、OSS、書籍制作を応援するためのページです。';
+---
+<BaseLayout title="活動支援 | Copy & Paste Engineer" description={description}>
+  <section class="section support-page">
+    <p class="eyebrow">Support</p>
+    <h1>活動支援</h1>
+    <p class="lead">技術記事の執筆、個人開発、OSS、AIの研究、書籍制作を行っています。活動を応援していただけると励みになります。記事を読んでいただくだけでも嬉しいです。</p>
+    <div class="grid support-options">
+      <a class="card" href="https://www.amazon.jp/hz/wishlist/ls/1U9Q1SQXKE1TZ?ref_=wl_share" target="_blank" rel="noopener noreferrer">
+        <p class="meta">WISHLIST</p>
+        <h2>Amazonほしい物リスト ↗</h2>
+        <p>物品を通じて、開発や執筆などの活動を応援する方法です。</p>
+      </a>
+      <a class="card" href="#doujin">
+        <p class="meta">DOUJIN BOOKS</p>
+        <h2>同人書籍 →</h2>
+        <p>技術書典などの個人制作書籍を通じて応援できます。</p>
+      </a>
+      <a class="card" href="#commercial">
+        <p class="meta">COMMERCIAL BOOKS</p>
+        <h2>商業書籍 →</h2>
+        <p>出版社から刊行している書籍をご覧いただけます。</p>
+      </a>
+    </div>
+    {groups.map(group => (
+      <section class="support-books" id={group.id} aria-labelledby={group.id + '-title'}>
+        <div class="section-heading"><h2 id={group.id + '-title'}>{group.title}</h2></div>
+        <p>{group.description}</p>
+        <ul class="support-book-list">
+          {group.entries.map(book => (
+            <li><a href={book.data.href} target="_blank" rel="noopener noreferrer">{book.data.title} <span aria-hidden="true">↗</span></a>
+              <span class="meta">{book.data.event}{book.data.status ? ' · ' + book.data.status : ''}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <a class="button ghost" href="/books/">書籍一覧・詳細を見る →</a>
+  </section>
+</BaseLayout>
+<style>
+  .support-page{max-width:1040px}
+  .support-options{margin:2rem 0 3.5rem}
+  .support-books{margin:3rem 0;scroll-margin-top:7rem}
+  .support-books > p{color:var(--muted)}
+  .support-book-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+  .support-book-list li{display:flex;justify-content:space-between;gap:.6rem 1rem;flex-wrap:wrap;padding:.85rem .25rem;border-bottom:1px solid var(--line)}
+  .support-book-list a{color:#4640bd;font-weight:700;overflow-wrap:anywhere}
+  .support-book-list a:hover{text-decoration:underline}
+</style>

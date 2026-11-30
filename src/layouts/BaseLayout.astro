@@ -74,6 +74,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
         <a href="/articles/">Articles</a>
         <a href="/books/">Books</a>
         <a href="/about/">About</a>
+        <a href="/support/">Support</a>
         <span class="nav-separator" aria-hidden="true"></span>
         <a href="https://x.com/c_a_p_engineer" target="_blank" rel="noopener noreferrer">X ↗</a>
         <a href="https://github.com/c-a-p-engineer" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
@@ -82,7 +83,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     <main><slot /></main>
     <footer>
       <span>© {new Date().getFullYear()} Copy & Paste Engineer</span>
-      <span class="footer-links"><a href="/rss.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="https://x.com/c_a_p_engineer" target="_blank" rel="noopener noreferrer">X</a><a href="https://github.com/c-a-p-engineer" target="_blank" rel="noopener noreferrer">GitHub</a></span>
+      <span class="footer-links"><a href="/support/">活動支援</a><a href="/rss.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="https://x.com/c_a_p_engineer" target="_blank" rel="noopener noreferrer">X</a><a href="https://github.com/c-a-p-engineer" target="_blank" rel="noopener noreferrer">GitHub</a></span>
     </footer>
   </body>
 </html>
@@ -183,7 +184,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     background:rgba(255,255,255,.55);
   }
   footer a:hover{text-decoration:underline;text-underline-offset:.2em}
-  .footer-links{display:flex;gap:1rem}
+  .footer-links{display:flex;gap:1rem;flex-wrap:wrap}
 
   .hero{padding:clamp(3.6rem,8vw,7rem) 0 3rem;max-width:900px}
   .eyebrow{

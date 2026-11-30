@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SupportCallout from '../components/SupportCallout.astro';
 import { articles } from '../lib';
 
 const [allArticles, projectEntries, bookEntries] = await Promise.all([
@@ -102,6 +103,8 @@ const jsonLd = {
       <p>過去の記事はタイトル、説明、タグ、カテゴリを横断して検索できます。</p>
       <a class="button" href="/search/">記事を検索する</a>
     </section>
+
+    <SupportCallout />
 
     <section class="about-block" aria-labelledby="about-connect">
       <p class="eyebrow">Connect</p>

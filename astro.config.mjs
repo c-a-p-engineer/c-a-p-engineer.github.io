@@ -6,7 +6,8 @@ const isHumanCanonicalPage = (page) =>
   !page.endsWith('.md') &&
   !page.endsWith('/llms.txt') &&
   !page.endsWith('/rss.xml') &&
-  !page.endsWith('/atom.xml');
+  !page.endsWith('/atom.xml') &&
+  !/\/(?:search|404)(?:\/|\.html)?$/.test(new URL(page).pathname);
 
 export default defineConfig({
   site: 'https://c-a-p-engineer.github.io',

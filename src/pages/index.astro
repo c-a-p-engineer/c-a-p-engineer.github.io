@@ -6,10 +6,14 @@ import { articles, techBookFestOgp } from '../lib';
 const [projectEntries, bookEntries, recent] = [
   await getCollection('projects'),
   await getCollection('books'),
-  (await articles()).slice(0, 6),
+  (await articles()).slice(0, 3),
 ];
 const projects = projectEntries.sort((a, b) => a.data.order - b.data.order);
 const books = bookEntries.sort((a, b) => a.data.order - b.data.order);
+const commercial = books.filter(b => b.data.event === 'インプレス NextPublishing');
+const commercialPreview = commercial.slice(0, 10);
+const otherPreview = books.filter(b => !commercial.includes(b)).slice(0, 10 - commercialPreview.length);
+const bookGroups = [{ title: '商業出版', entries: commercialPreview }, { title: '技術書典・同人誌', entries: otherPreview }];
 const isExternal = (href?: string) => Boolean(href?.startsWith('http://') || href?.startsWith('https://'));
 const taxonomySlug = (value: string) => value.trim().toLowerCase().replace(/\s+/g, '-');
 const topicCounts = new Map<string, number>();
@@ -21,7 +25,7 @@ for (const article of await articles()) {
 const topTopics = [...topicCounts.entries()]
   .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja'))
   .slice(0, 8);
-const description = 'AI協働開発、自動化、Docker、GitHub Actions、Python、Web開発を中心に、実際に作って試した技術記事・プロジェクト・出版物をまとめるCopy & Paste Engineerの技術ブログです。';
+const description = 'AI協働開発、自動化、Docker、GitHub Actions、Python、Web開発を中心に、実際に作って試した技術記事・プロジェクト・出版物をまとめる、こぴぺたんと綴理の技術ブログ「こぴぺたんろぐ」です。';
 const siteUrl = new URL('/', Astro.site ?? Astro.url.origin).href;
 const person = {
   '@type': 'Person',
@@ -40,7 +44,8 @@ const jsonLd = {
     {
       '@type': 'WebSite',
       '@id': `${siteUrl}#website`,
-      name: 'Copy & Paste Engineer',
+      name: 'こぴぺたんろぐ',
+      alternateName: 'Copy & Paste Engineer',
       url: siteUrl,
       description,
       inLanguage: 'ja-JP',
@@ -57,7 +62,8 @@ const jsonLd = {
     {
       '@type': 'Blog',
       '@id': `${siteUrl}#blog`,
-      name: 'Copy & Paste Engineer',
+      name: 'こぴぺたんろぐ',
+      alternateName: 'Copy & Paste Engineer',
       url: siteUrl,
       description,
       inLanguage: 'ja-JP',
@@ -70,6 +76,7 @@ const jsonLd = {
 <BaseLayout
   title="こぴぺたんろぐ | Copy & Paste Engineer — AI・自動化・ソフトウェア開発"
   description={description}
+  image="/images/steel-hangar.webp"
   jsonLd={jsonLd}
 >
   <div class="steel-home">
@@ -92,6 +99,12 @@ const jsonLd = {
     </div>
   </section>
 
+  <section class="section latest-field" aria-labelledby="latest-heading">
+    <div class="section-heading">
+      <span class="section-index">01 /</span>
+      <h2 id="latest-heading">最新の記事</h2>
+      <a class="section-more" href="/articles/">記事一覧 →</a>
+    </div>
   {recent[0] && (
     <section class="dispatch" aria-label="最新の注目記事">
       <a class="dispatch-card" href={`/${recent[0].data.legacySlug}/`}>
@@ -106,12 +119,6 @@ const jsonLd = {
     </section>
   )}
 
-  <section class="section latest-field">
-    <div class="section-heading">
-      <span class="section-index">01 /</span>
-      <h2>最新の記事</h2>
-      <a class="section-more" href="/articles/">もっと見る →</a>
-    </div>
     <div class="field-log-list">
       {recent.slice(1).map((article, i) => (
         <a class="field-log" href={`/${article.data.legacySlug}/`}>
@@ -125,66 +132,20 @@ const jsonLd = {
         </a>
       ))}
     </div>
-  </section>
-  <section class="publication-field" aria-label="商業出版">
-    <a class="book-promo" href="https://nextpublishing.jp/book/19913.html" target="_blank" rel="noopener noreferrer" aria-label="商業出版『実践AI駆動開発』の出版社公式ページを見る">
-      <span class="book-promo-cover" aria-hidden="true">
-        <img src="https://nextpublishing.jp/wp-content/uploads/2026/10/N02661.jpg" alt="" loading="eager" decoding="async" />
-      </span>
-      <span class="book-promo-copy">
-        <span class="book-promo-kicker">商業出版 · インプレス NextPublishing</span>
-        <strong>『実践AI駆動開発』を出版しました</strong>
-        <span>壊れにくいコードを生むための設計者思考。要件定義からレビュー・運用まで、AIと開発するための判断をまとめた一冊。</span>
-      </span>
-      <span class="book-promo-cta" aria-hidden="true">書籍を見る ↗</span>
-    </a>
-    <p class="book-promo-news"><a href="https://news.nextpublishing.jp/news/detail/1642/" target="_blank" rel="noopener noreferrer">インプレスの刊行ニュースを読む →</a></p>
-  </section>
-  {topTopics.length > 0 && (
-    <section class="section topics-section">
-      <div class="section-heading">
-        <span class="section-index">02</span>
-        <h2>Topics</h2>
-        <a class="section-more" href="/articles/">記事一覧へ →</a>
-      </div>
-      <div class="topic-links">
-        {topTopics.map(([topic, count]) => (
-          <a href={`/categories/${taxonomySlug(topic)}/`}>
-            <span>{topic}</span>
-            <small>{count} articles</small>
-          </a>
-        ))}
-      </div>
-    </section>
-  )}
 
+    <a class="field-button section-cta" href="/articles/">すべての記事を見る <span aria-hidden="true">→</span></a>
+  </section>
   <section class="section">
     <div class="section-heading">
-      <span class="section-index">03</span>
-      <h2>Projects</h2>
-      <a class="section-more" href="/projects/">すべて見る →</a>
+      <span class="section-index">02 /</span>
+      <h2>書籍一覧</h2>
+      <a class="section-more" href="/books/">全{books.length}冊 →</a>
     </div>
-    <div class="grid">
-      {projects.filter(p => p.data.featured).map(p => {
-        const external = isExternal(p.data.href);
-        return <a class="card" href={p.data.href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
-          <p class="meta">Featured Project</p>
-          <h3>{p.data.title}{external && <span aria-hidden="true"> ↗</span>}</h3>
-          <p>{p.data.description}</p>
-          <div>{p.data.tags.map(t => <span class="tag">{t}</span>)}</div>
-        </a>;
-      })}
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="section-heading">
-      <span class="section-index">04</span>
-      <h2>Books</h2>
-      <a class="section-more" href="/books/">すべての出版物 →</a>
-    </div>
-    <div class="book-grid">
-      {books.slice(0, 5).map(b => {
+    {bookGroups.filter(group => group.entries.length).map(group => (
+    <div class="home-book-group">
+    <h3 class="book-group-title">{group.title}</h3>
+    <div class="book-grid home-book-grid">
+      {group.entries.map(b => {
         const href = b.data.href || '/books/';
         const external = isExternal(href);
         const cover = b.data.coverImage || (b.data.status ? undefined : techBookFestOgp(href));
@@ -203,9 +164,49 @@ const jsonLd = {
           )}
           <div class="book-info">
             <p class="meta">{b.data.event}{b.data.year ? ` · ${b.data.year}` : ''}{b.data.status ? ` · ${b.data.status}` : ''}</p>
-            <h3>{b.data.title}{external && <span aria-hidden="true"> ↗</span>}</h3>
+            <h4>{b.data.title}{external && <span aria-hidden="true"> ↗</span>}</h4>
             <p>{b.data.description}</p>
           </div>
+        </a>;
+      })}
+    </div>
+    </div>
+    ))}
+    <a class="field-button section-cta" href="/books/">すべての書籍を見る <span aria-hidden="true">→</span></a>
+  </section>
+
+  {topTopics.length > 0 && (
+    <section class="section topics-section">
+      <div class="section-heading">
+        <span class="section-index">03</span>
+        <h2>Topics</h2>
+        <a class="section-more" href="/articles/">記事一覧へ →</a>
+      </div>
+      <div class="topic-links">
+        {topTopics.map(([topic, count]) => (
+          <a href={`/categories/${taxonomySlug(topic)}/`}>
+            <span>{topic}</span>
+            <small>{count} articles</small>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="section-heading">
+      <span class="section-index">04</span>
+      <h2>Projects</h2>
+      <a class="section-more" href="/projects/">すべて見る →</a>
+    </div>
+    <div class="grid">
+      {projects.filter(p => p.data.featured).map(p => {
+        const external = isExternal(p.data.href);
+        return <a class="card" href={p.data.href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
+          <p class="meta">Featured Project</p>
+          <h3>{p.data.title}{external && <span aria-hidden="true"> ↗</span>}</h3>
+          <p>{p.data.description}</p>
+          <div>{p.data.tags.map(t => <span class="tag">{t}</span>)}</div>
         </a>;
       })}
     </div>
@@ -386,4 +387,31 @@ const jsonLd = {
     .crew>span:last-child{min-height:42px}
   }
   @media(max-width:390px){.field-search{flex-basis:100%;min-height:44px;padding:0}.steel-hero h1{font-size:clamp(2rem,8vw,2.5rem)}}
+
+  /* Keep the mech's head inside the crop, without pinning a large image over the reading area. */
+  .hangar-art{object-position:right top}
+  .latest-field .dispatch{margin-bottom:.55rem}
+  .section-cta{display:flex;width:100%;margin-top:.8rem;justify-content:space-between}
+  .home-book-group{margin:1rem 0 1.4rem}
+  .book-group-title{font-size:.9rem;color:var(--signal);border-left:3px solid var(--ember);padding-left:.55rem;margin:0 0 .6rem}
+  .home-book-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem}
+  .home-book-grid .book-cover{margin-bottom:.5rem;aspect-ratio:16/9;border-radius:2px}
+  .home-book-grid .book-info h4{margin:.25rem 0;font-size:1rem;line-height:1.45;overflow-wrap:anywhere}
+  .home-book-grid .book-info p:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.84rem;margin:.2rem 0}
+  .home-book-grid .book-cover-title{font-size:clamp(.85rem,2vw,1.25rem)}
+  .home-book-grid .book-cover-badge{font-size:.65rem;max-width:calc(100% - 1rem);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  @media(max-width:640px){
+    .steel-hero{display:block;padding:0;min-height:0}
+    .hangar-art{position:relative;inset:auto;display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:right top;opacity:1}
+    .steel-hero::after{inset:0;background:linear-gradient(0deg,#151c1f 0%,transparent 24%);height:auto;z-index:-1}
+    .hero-copy{padding:.85rem .9rem 1rem;background:#151c1f}
+    .steel-hero h1{font-size:clamp(1.9rem,7.8vw,3.2rem)}
+    .home-book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+    .home-book-grid .book-info h4{font-size:.87rem}
+    .home-book-grid .book-info p:last-child{font-size:.75rem}
+    .home-book-grid .book-cover{padding:.55rem}
+    .home-book-grid .book-cover-image{padding:0}
+    .home-book-grid .book-cover-badge{left:.35rem;top:.35rem;font-size:.58rem}
+    .section-cta{min-height:44px}
+  }
 </style>

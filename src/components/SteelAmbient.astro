@@ -1,0 +1,171 @@
+<span class="ambient-settings" data-ambient-settings hidden>
+  <button type="button" data-trail-toggle aria-pressed="true">軌跡 ON</button>
+  <button type="button" data-scout-toggle aria-pressed="true">ロボ ON</button>
+</span>
+<div class="steel-scout-rail" data-scout-rail aria-hidden="true" hidden>
+  <div class="steel-scout" data-steel-scout>
+    <svg viewBox="0 0 48 48" width="48" height="48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="24" cy="44" rx="13" ry="3" fill="#080b0c" opacity=".6"/>
+      <path d="M24 10V4h6" stroke="#a0aaa6" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="31" cy="4" r="2" fill="#ffae55"/>
+      <g class="scout-feet" stroke="#6d7a7a" stroke-width="2">
+        <rect x="12" y="33" width="9" height="9" rx="3" fill="#293335"/>
+        <rect x="27" y="33" width="9" height="9" rx="3" fill="#293335"/>
+      </g>
+      <rect x="14" y="25" width="20" height="12" rx="3" fill="#495354" stroke="#a5aeaa"/>
+      <path d="M16 28h16M20 34h8" stroke="#1b2426" stroke-width="2"/>
+      <rect x="5" y="15" width="6" height="13" rx="2" fill="#363f40" stroke="#899696"/>
+      <rect x="37" y="15" width="6" height="13" rx="2" fill="#363f40" stroke="#899696"/>
+      <path d="M13 10h22l4 5v13l-4 4H13l-4-4V15z" fill="#6d7878" stroke="#a8b0ad"/>
+      <rect x="12" y="15" width="24" height="13" rx="4" fill="#10191c" stroke="#b2bdba"/>
+      <g class="scout-eyes" fill="#85f2ef">
+        <rect x="16" y="19" width="5" height="5" rx="2"/>
+        <rect x="27" y="19" width="5" height="5" rx="2"/>
+      </g>
+      <path d="M22 25h4" stroke="#85f2ef" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M15 12h5M28 12h5" stroke="#ffae55" stroke-width="2"/>
+      <circle cx="24" cy="35" r="1.8" fill="#ffae55"/>
+    </svg>
+  </div>
+</div>
+<script>
+  const controls = document.querySelector<HTMLElement>('[data-ambient-settings]');
+  const trailButton = document.querySelector<HTMLButtonElement>('[data-trail-toggle]');
+  const scoutButton = document.querySelector<HTMLButtonElement>('[data-scout-toggle]');
+  const rail = document.querySelector<HTMLElement>('[data-scout-rail]');
+  const scout = document.querySelector<HTMLElement>('[data-steel-scout]');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const wide = matchMedia('(min-width: 1280px)');
+  const load = (key: string) => { try { return localStorage.getItem(key) !== 'off'; } catch { return true; } };
+  const save = (key: string, value: boolean) => { try { localStorage.setItem(key, value ? 'on' : 'off'); } catch {} };
+  let trailOn = load('steel-trails');
+  let scoutOn = load('steel-scout');
+  let drag: { id: number; x: number; y: number; time: number } | undefined;
+  let previousScroll = window.scrollY;
+  let lastScrollEffect = 0;
+  let scrollFrame = 0;
+  let scoutTimer = 0;
+  let patrolTimer = 0;
+  let scoutPosition = 0;
+  const segments = new Set<HTMLElement>();
+  const clear = () => { for (const item of segments) item.remove(); segments.clear(); };
+  const active = () => !reduced.matches && !document.hidden;
+  const trace = (x1: number, y1: number, x2: number, y2: number, kind: 'drag' | 'scroll') => {
+    if (!trailOn || !active()) return;
+    const length = Math.hypot(x2-x1, y2-y1);
+    if (length < 3 || length > 220) return;
+    if (segments.size >= 22) {
+      const oldest = segments.values().next().value;
+      if (oldest) { oldest.remove(); segments.delete(oldest); }
+    }
+    const part = document.createElement('span');
+    part.className = 'steel-trace steel-trace-' + kind;
+    part.setAttribute('aria-hidden', 'true');
+    part.style.left = x1 + 'px'; part.style.top = y1 + 'px';
+    part.style.width = length + 'px';
+    part.style.setProperty('--trace-angle', Math.atan2(y2-y1, x2-x1) + 'rad');
+    document.body.append(part); segments.add(part);
+    window.setTimeout(() => { part.remove(); segments.delete(part); }, 620);
+  };
+  const excluded = 'a,button,input,textarea,select,label,summary,[role="button"],[role="link"],[contenteditable],article,p,h1,h2,h3,h4,h5,h6,li,td,th,pre,code,img,iframe,ins.adsbygoogle,[data-ad-slot],[data-impact-settings],[data-ambient-settings]';
+  document.addEventListener('pointerdown', e => {
+    if (!trailOn || !active() || !e.isPrimary || e.button !== 0 || !(e.target instanceof Element) || e.target.closest(excluded)) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, time: performance.now() };
+  }, { passive: true });
+  document.addEventListener('pointermove', e => {
+    if (!drag || drag.id !== e.pointerId) return;
+    if (!trailOn || !active() || window.getSelection()?.toString()) { drag = undefined; return; }
+    const now = performance.now();
+    if (now - drag.time < 25 || Math.hypot(e.clientX-drag.x,e.clientY-drag.y) < 7) return;
+    trace(drag.x, drag.y, e.clientX, e.clientY, 'drag');
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, time: now };
+  }, { passive: true });
+  const endDrag = () => { drag = undefined; };
+  document.addEventListener('pointerup', endDrag, { passive: true });
+  document.addEventListener('pointercancel', endDrag, { passive: true });
+  window.addEventListener('blur', endDrag);
+  const hideScout = () => { if (rail) rail.classList.remove('is-active'); };
+  const moveScout = (direction: number, initial = false) => {
+    if (!rail || !scout || !scoutOn || !active()) return;
+    rail.hidden = false;
+    rail.classList.add('is-active');
+    // On wide screens stay outside the reading column; on small screens use the bottom edge briefly.
+    const range = wide.matches ? Math.max(0, window.innerHeight - 160) : Math.min(130, Math.max(0, window.innerWidth - 80));
+    scoutPosition = initial ? 0 : Math.max(0, Math.min(range, scoutPosition + direction * (wide.matches ? 60 : 22)));
+    scout.style.setProperty('--scout-pos', scoutPosition + 'px');
+    scout.classList.toggle('is-reverse', direction < 0);
+    scout.classList.add('is-moving');
+    window.clearTimeout(scoutTimer);
+    scoutTimer = window.setTimeout(() => { scout.classList.remove('is-moving'); if (!wide.matches) hideScout(); }, 1250);
+  };
+  const schedulePatrol = () => {
+    window.clearTimeout(patrolTimer);
+    if (!scoutOn || !active() || !wide.matches) return;
+    patrolTimer = window.setTimeout(() => {
+      const range = Math.max(0, window.innerHeight - 160);
+      moveScout(scoutPosition >= range - 5 ? -1 : 1);
+      schedulePatrol();
+    }, 5500);
+  };
+  const scrollEffect = () => {
+    scrollFrame = 0;
+    const current = window.scrollY, delta = current - previousScroll;
+    previousScroll = current;
+    if (!active() || Math.abs(delta) < 2) return;
+    const now = performance.now();
+    if (now - lastScrollEffect < 85) return;
+    lastScrollEffect = now;
+    const direction = Math.sign(delta);
+    const edgeX = window.innerWidth - 5;
+    const y = window.innerHeight * .55 + (Math.random() - .5) * Math.min(100, window.innerHeight * .2);
+    trace(edgeX, y, edgeX, y - direction * Math.min(90, 18 + Math.abs(delta)), 'scroll');
+    moveScout(direction);
+  };
+  window.addEventListener('scroll', () => {
+    endDrag();
+    if ((!trailOn && !scoutOn) || !active() || scrollFrame) return;
+    scrollFrame = requestAnimationFrame(scrollEffect);
+  }, { passive: true });
+  const sync = () => {
+    if (controls) controls.hidden = reduced.matches;
+    for (const [button, title, value] of [[trailButton, '軌跡', trailOn], [scoutButton, 'ロボ', scoutOn]] as const) {
+      if (button) { button.textContent = title + (value ? ' ON' : ' OFF'); button.setAttribute('aria-pressed', String(value)); }
+    }
+    if (!trailOn || !active()) { clear(); endDrag(); }
+    if (rail) rail.hidden = !scoutOn || !active();
+    window.clearTimeout(scoutTimer);
+    hideScout();
+    if (scoutOn && active()) moveScout(1, true);
+    schedulePatrol();
+  };
+  trailButton?.addEventListener('click', () => { trailOn = !trailOn; save('steel-trails', trailOn); sync(); });
+  scoutButton?.addEventListener('click', () => { scoutOn = !scoutOn; save('steel-scout', scoutOn); sync(); });
+  reduced.addEventListener('change', sync);
+  wide.addEventListener('change', sync);
+  document.addEventListener('visibilitychange', () => { previousScroll = window.scrollY; sync(); });
+  sync();
+</script>
+<style is:global>
+  .ambient-settings{display:inline-flex;flex-wrap:wrap;gap:.35rem}
+  .ambient-settings[hidden],.steel-scout-rail[hidden]{display:none}
+  .ambient-settings button{appearance:none;background:var(--surface);border:1px solid var(--line-strong);color:var(--muted);font:inherit;font-size:.75rem;padding:.4rem .55rem;min-height:44px;cursor:pointer}
+  .ambient-settings button[aria-pressed="true"]{color:var(--signal)}
+  .steel-trace{position:fixed;height:2px;z-index:65;pointer-events:none;transform-origin:0 50%;transform:rotate(var(--trace-angle));animation:steel-trace-fade .62s ease-out forwards;border-radius:99px}
+  .steel-trace-drag{background:linear-gradient(90deg,transparent,#ff9d43,#ffeed0);box-shadow:0 0 5px #ff9d4370}
+  .steel-trace-scroll{height:3px;background:linear-gradient(90deg,transparent,#65d8df,#d0ffff);box-shadow:0 0 6px #66e0e577}
+  @keyframes steel-trace-fade{0%{opacity:.8}100%{opacity:0}}
+  .steel-scout-rail{position:fixed;z-index:45;right:4px;bottom:max(6px,env(safe-area-inset-bottom));width:168px;height:32px;pointer-events:none;opacity:0;transition:opacity .25s;contain:layout style;overflow:hidden}
+  .steel-scout-rail.is-active{opacity:.88}
+  .steel-scout{position:absolute;right:0;bottom:0;width:32px;height:32px;transform:translateX(calc(-1 * var(--scout-pos,0px)));transition:transform .45s cubic-bezier(.2,.7,.3,1)}
+  .steel-scout svg{display:block;width:100%;height:100%}
+  .steel-scout.is-reverse svg{transform:scaleX(-1)}
+  .steel-scout.is-moving .scout-feet{animation:scout-walk .28s ease-in-out 3 alternate;transform-origin:center}
+  .steel-scout.is-moving .scout-eyes{animation:scout-blink .25s 1}
+  @keyframes scout-walk{from{transform:translateY(-1px)}to{transform:translateY(1px)}}
+  @keyframes scout-blink{0%,100%{opacity:1}50%{opacity:.15}}
+  @media(min-width:1280px){
+    .steel-scout-rail{right:max(3px,calc((100vw - 1180px)/4 - 20px));bottom:18px;width:40px;height:calc(100vh - 120px)}
+    .steel-scout{width:40px;height:40px;transform:translateY(calc(-1 * var(--scout-pos,0px)))}
+  }
+  @media(prefers-reduced-motion:reduce){.steel-trace,.steel-scout-rail,.ambient-settings{display:none}}
+</style>

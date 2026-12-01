@@ -4,7 +4,7 @@ date: 2026-11-16T15:00:00+09:00
 description: "こぴみずむが技術書典21に登録した電子書籍3冊の内容・価格・商品ページを紹介します。"
 tags: [生成AI, 技術書典, 同人誌]
 categories: [AI]
-draft: false
+draft: true
 legacySlug: techbookfest21-new-books
 ---
 

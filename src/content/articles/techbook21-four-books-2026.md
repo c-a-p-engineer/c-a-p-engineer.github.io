@@ -8,7 +8,7 @@ tags:
   - 技術同人誌
 categories:
   - AI
-draft: false
+draft: true
 legacySlug: techbook21-four-books-2026
 ---
 

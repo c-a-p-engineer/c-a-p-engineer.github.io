@@ -1,4 +1,6 @@
 ---
+import ImpactFeedback from '../components/ImpactFeedback.astro';
+
 interface Props {
   title?: string;
   description?: string;
@@ -27,7 +29,8 @@ const {
 
 const siteOrigin = Astro.site ?? new URL(Astro.url.origin);
 const canonicalUrl = new URL(Astro.url.pathname, siteOrigin);
-const imageUrl = image ? new URL(image, canonicalUrl).href : undefined;
+const previewImage = image || (type === 'website' ? '/images/steel-hangar.webp' : undefined);
+const imageUrl = previewImage ? new URL(previewImage, canonicalUrl).href : undefined;
 const markdownUrl = markdownAlternate ? new URL(markdownAlternate, siteOrigin).href : undefined;
 const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : undefined;
 ---
@@ -38,7 +41,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="author" content="c-a-p-engineer" />
-    {robots && <meta name="robots" content={robots} />}
+    <meta name="robots" content={robots || "index,follow,max-image-preview:large"} />
     <meta name="theme-color" content="#101416" />
     <link rel="icon" href="/favicon.svg" />
     <link rel="canonical" href={canonicalUrl.href} />
@@ -84,7 +87,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     <main><slot /></main>
     <footer>
       <span>© {new Date().getFullYear()} Copy & Paste Engineer</span>
-      <span class="footer-links"><a href="/support/">活動支援</a><a href="/rss.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="https://x.com/c_a_p_engineer" target="_blank" rel="noopener noreferrer">X</a><a href="https://github.com/c-a-p-engineer" target="_blank" rel="noopener noreferrer">GitHub</a></span>
+      <span class="footer-links"><ImpactFeedback /><a href="/support/">活動支援</a><a href="/rss.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="https://x.com/c_a_p_engineer" target="_blank" rel="noopener noreferrer">X</a><a href="https://github.com/c-a-p-engineer" target="_blank" rel="noopener noreferrer">GitHub</a></span>
     </footer>
   </body>
 </html>

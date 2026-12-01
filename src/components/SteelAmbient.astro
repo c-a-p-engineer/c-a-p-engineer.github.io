@@ -23,10 +23,13 @@
   let lastScrollEffect = 0;
   let scrollFrame = 0;
   type Point = { x: number; y: number };
-  type ScoutState = 'idle' | 'walk' | 'inspect' | 'salute' | 'jump' | 'look' | 'sleep';
+  type ScoutState = 'idle' | 'walk' | 'inspect' | 'salute' | 'jump' | 'look' | 'sleep' | 'startled' | 'flee' | 'hide' | 'recover' | 'dance';
   let scoutTimer = 0;
   let scrollTimer = 0;
   let lastImpact = -10000;
+  let lastThreat = -10000;
+  let lastHit = -10000;
+  let hitStreak = 0;
   let lastActivity = performance.now();
   let scrolling = false;
   let initialized = false;
@@ -74,7 +77,7 @@
   // A single bounded action timer, no per-frame physics loop.
   const rand = (min: number, max: number) => min + Math.random() * (max - min);
   const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
-  const size = () => scout?.offsetWidth || 72;
+  const size = () => scout?.offsetWidth || 88;
   const bounds = () => ({ x: Math.max(8, document.documentElement.clientWidth - size() - 8), y: Math.max(8, window.innerHeight - size() - 16) });
   const bounded = (p: Point): Point => { const max = bounds(); return { x: clamp(p.x, 8, max.x), y: clamp(p.y, 8, max.y) }; };
   const canRoam = () => scoutOn && active() && !scrolling && (window.visualViewport?.scale ?? 1) <= 1.05 &&
@@ -127,6 +130,23 @@
     }
     return best;
   };
+  const chooseEscape = (threat: Point) => {
+    const w=size(), max=bounds();
+    let best={point:bounded(position),cost:Infinity}, rank=-Infinity;
+    const away=Math.atan2(position.y+w/2-threat.y,position.x+w/2-threat.x);
+    for(let i=0;i<24;i++){
+      const angle=away+rand(-Math.PI*.8,Math.PI*.8);
+      const distance=rand(w*1.5,w*3.5);
+      const p=bounded(i<16 ? {x:position.x+Math.cos(angle)*distance,y:position.y+Math.sin(angle)*distance} : {x:rand(8,max.x),y:rand(8,max.y)});
+      const cost=score(p);
+      const separation=Math.hypot(p.x+w/2-threat.x,p.y+w/2-threat.y);
+      const moved=Math.hypot(p.x-position.x,p.y-position.y);
+      if(cost>=30 || moved<20) continue;
+      const value=separation-cost*w*.3+rand(0,12);
+      if(value>rank){rank=value;best={point:p,cost};}
+    }
+    return best;
+  };
   const soften = (cost: number) => {
     rail?.classList.toggle('over-content', cost >= 4);
     rail?.classList.toggle('over-controls', cost >= 30);
@@ -153,6 +173,38 @@
       else { state('idle'); schedule(nextAction, rand(400,1700)); }
     }, duration+50);
   };
+  const recover = () => {
+    playAction('recover', 950);
+  };
+  const escape = (threat: Point, direct: boolean) => {
+    if (!canRoam() || !scout || !initialized) return;
+    freeze();
+    // Commit the interrupted on-screen position before starting a new transition.
+    void scout.offsetWidth;
+    pendingImpact=undefined;
+    state('startled');
+    schedule(() => {
+      const dest=chooseEscape(threat);
+      const distance=Math.hypot(dest.point.x-position.x,dest.point.y-position.y);
+      if(dest.cost>=30 || distance<20) {
+        state('hide');
+        schedule(recover, hitStreak>=2 ? 2300 : 1000);
+        return;
+      }
+      const mid={x:(position.x+dest.point.x)/2,y:(position.y+dest.point.y)/2};
+      soften(Math.max(dest.cost,score(mid),score(position)));
+      if(Math.abs(dest.point.x-position.x)>6) direction=dest.point.x<position.x?-1:1;
+      scout.style.setProperty('--scout-facing',String(direction));
+      const duration=clamp(distance/(direct?380:270)*1000,260,1600);
+      state('flee');
+      place(dest.point,duration);
+      schedule(() => {
+        soften(dest.cost);
+        state('hide');
+        schedule(recover,hitStreak>=2?2300:rand(650,1250));
+      },duration+60);
+    },direct?180:110);
+  };
   function nextAction() {
     if (!canRoam()) return;
     if (pendingImpact) { const target=pendingImpact; pendingImpact=undefined; walk(target); return; }
@@ -161,7 +213,8 @@
     const chance=Math.random();
     if (actionCount % 7 === 0) playAction('salute', 850);
     else if (chance < .12) playAction('jump', 650);
-    else if (chance < .28) playAction('look', 900);
+    else if (chance < .21) playAction('dance', 1100);
+    else if (chance < .36) playAction('look', 900);
     else walk();
   }
   const startScout = () => {
@@ -190,12 +243,28 @@
   document.addEventListener('keydown', noteActivity);
   document.addEventListener('steel-impact', event => {
     noteActivity();
-    if (!canRoam() || performance.now()-lastImpact<4500) return;
+    if (!canRoam() || !scout || !initialized || rail?.hidden) return;
     const detail=(event as CustomEvent<Point>).detail;
     if (!detail || !Number.isFinite(detail.x) || !Number.isFinite(detail.y)) return;
-    lastImpact=performance.now();
-    pendingImpact={ x:detail.x,y:detail.y };
-    if (scout?.dataset.state !== 'walk') schedule(nextAction,250);
+    // Use the live rectangle, not the destination of an ongoing CSS transition.
+    const rect=scout.getBoundingClientRect();
+    const dx=Math.max(rect.left-detail.x,0,detail.x-rect.right);
+    const dy=Math.max(rect.top-detail.y,0,detail.y-rect.bottom);
+    const distance=Math.hypot(dx,dy), now=performance.now();
+    if(distance<=rect.width*.65){
+      const direct=distance===0;
+      if(now-lastThreat<400) return;
+      lastThreat=now;
+      if(direct){hitStreak=now-lastHit<6000?hitStreak+1:1;lastHit=now;}
+      else if(now-lastHit>=6000)hitStreak=0;
+      lastImpact=now;
+      escape(detail,direct);
+      return;
+    }
+    if(now-lastImpact<4500 || ['startled','flee','hide','recover'].includes(scout.dataset.state||'')) return;
+    lastImpact=now;
+    pendingImpact={x:detail.x,y:detail.y};
+    if(scout.dataset.state!=='walk')schedule(nextAction,250);
   });
   const pauseForScroll = () => {
     noteActivity();
@@ -265,7 +334,7 @@
   .steel-scout-rail.over-content{opacity:.62}
   .steel-scout-rail.over-controls{opacity:.25}
   .steel-scout-rail.is-scrolling{opacity:.18}
-  .steel-scout{position:absolute;left:0;top:0;width:clamp(64px,18vw,72px);height:clamp(64px,18vw,72px);transform:translate3d(var(--scout-x,8px),var(--scout-y,8px),0);transition:transform var(--scout-duration,0ms) linear;filter:drop-shadow(0 3px 2px #0007)}
+  .steel-scout{position:absolute;left:0;top:0;width:clamp(80px,23vw,96px);height:clamp(80px,23vw,96px);transform:translate3d(var(--scout-x,8px),var(--scout-y,8px),0);transition:transform var(--scout-duration,0ms) linear;filter:drop-shadow(0 3px 2px #0007)}
   .scout-sprite{display:block;width:100%;height:100%;background:url('/images/scout-sprites.webp') no-repeat 0% 0%;background-size:400% 100%;transform:scaleX(var(--scout-facing,1));transform-origin:50% 90%}
   .steel-scout[data-state="walk"] .scout-sprite{animation:scout-steps .44s steps(1,end) infinite}
   .steel-scout[data-state="salute"] .scout-sprite{background-position:100% 0}
@@ -276,6 +345,16 @@
   .steel-scout[data-state="inspect"]::after{content:"";position:absolute;left:18%;bottom:13%;width:5px;height:5px;border-radius:50%;background:#aafff1;box-shadow:0 0 7px #82e2e6,8px -6px #ffce84,-6px -3px #82e2e6;animation:scout-repair .65s ease-out 2}
   .steel-scout[data-state="sleep"] .scout-sprite{opacity:.65;transform:scaleX(var(--scout-facing,1)) rotate(-6deg)}
   .steel-scout[data-state="sleep"]::after{content:"z z";position:absolute;right:3%;top:0;color:#82e2e6;font:700 12px monospace}
+  .steel-scout[data-state="startled"] .scout-sprite{animation:scout-startled .18s ease-out;filter:brightness(1.35)}
+  .steel-scout[data-state="startled"]::after{content:"!";position:absolute;top:0;right:2%;color:#ffcb7e;font:900 19px/1 monospace;text-shadow:0 1px 4px #000}
+  .steel-scout[data-state="flee"] .scout-sprite{animation:scout-steps .22s steps(1,end) infinite;filter:drop-shadow(-4px 2px 3px #82e2e64f)}
+  .steel-scout[data-state="hide"] .scout-sprite{transform:scaleX(var(--scout-facing,1)) scaleY(.78);opacity:.8}
+  .steel-scout[data-state="hide"]::after{content:"…";position:absolute;right:2%;top:0;color:#bce7e3;font:900 17px monospace;text-shadow:0 1px 3px #000}
+  .steel-scout[data-state="recover"] .scout-sprite{animation:scout-look .9s ease-in-out}
+  .steel-scout[data-state="recover"]::after{content:"?";position:absolute;right:2%;top:0;color:#82e2e6;font:900 17px monospace;text-shadow:0 1px 3px #000}
+  .steel-scout[data-state="dance"] .scout-sprite{animation:scout-dance 1.1s ease-in-out}
+  @keyframes scout-startled{0%,100%{transform:scaleX(var(--scout-facing,1))}45%{transform:scaleX(var(--scout-facing,1)) translateY(-12px) rotate(-9deg)}}
+  @keyframes scout-dance{0%,100%{transform:scaleX(var(--scout-facing,1))}20%,60%{transform:scaleX(var(--scout-facing,1)) translateY(-7px) rotate(-9deg)}40%,80%{transform:scaleX(var(--scout-facing,1)) translateY(-7px) rotate(9deg)}}
   @keyframes scout-steps{0%,50%,100%{background-position:0% 0}25%{background-position:33.333333% 0}75%{background-position:66.666667% 0}}
   @keyframes scout-breathe{0%,100%{transform:scaleX(var(--scout-facing,1))}50%{transform:scaleX(var(--scout-facing,1)) translateY(-2px)}}
   @keyframes scout-look{0%,100%{transform:scaleX(var(--scout-facing,1))}30%{transform:scaleX(var(--scout-facing,1)) rotate(-5deg)}70%{transform:scaleX(var(--scout-facing,1)) rotate(5deg)}}

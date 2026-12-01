@@ -1,61 +1,96 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PublicationCard from '../components/PublicationCard.astro';
 
 const books = (await getCollection('books')).sort((a,b) => a.data.order - b.data.order);
 const commercial = books.filter(b => b.data.href && !b.data.event?.startsWith('技術書典'));
 const doujin = books.filter(b => b.data.href && b.data.event?.startsWith('技術書典'));
 const groups = [
-  { title: '同人書籍', description: '技術書典などで頒布している個人制作の技術書です。', entries: doujin, id: 'doujin' },
-  { title: '商業書籍', description: '出版社を通じて刊行している技術書です。', entries: commercial, id: 'commercial' },
+  { title: '商業書籍', label: 'COMMERCIAL BOOKS', description: '出版社を通じて刊行している技術書です。', entries: commercial, id: 'commercial' },
+  { title: '同人書籍', label: 'DOUJIN BOOKS', description: '技術書典で頒布している個人制作の技術書です。', entries: doujin, id: 'doujin' },
 ];
-const description = 'こぴぺたんの技術記事、個人開発、OSS、書籍制作を応援するためのページです。';
+const description = 'こぴぺたんろぐの技術記事、個人開発、OSS、書籍制作を応援するためのページです。Amazonほしい物リスト、商業出版、技術書典の書籍をご案内します。';
 ---
-<BaseLayout title="活動支援 | Copy & Paste Engineer" description={description}>
+<BaseLayout title="活動支援 | こぴぺたんろぐ" description={description}>
   <section class="section support-page">
-    <p class="eyebrow">Support</p>
+    <p class="eyebrow">SUPPORT / 活動支援</p>
     <h1>活動支援</h1>
-    <p class="lead">技術記事の執筆、個人開発、OSS、AIの研究、書籍制作を行っています。活動を応援していただけると励みになります。記事を読んでいただくだけでも嬉しいです。</p>
-    <div class="grid support-options">
-      <a class="card" href="https://www.amazon.jp/hz/wishlist/ls/1U9Q1SQXKE1TZ?ref_=wl_share" target="_blank" rel="noopener noreferrer">
-        <p class="meta">WISHLIST</p>
-        <h2>Amazonほしい物リスト ↗</h2>
-        <p>物品を通じて、開発や執筆などの活動を応援する方法です。</p>
-      </a>
-      <a class="card" href="#doujin">
-        <p class="meta">DOUJIN BOOKS</p>
-        <h2>同人書籍 →</h2>
-        <p>技術書典などの個人制作書籍を通じて応援できます。</p>
-      </a>
-      <a class="card" href="#commercial">
-        <p class="meta">COMMERCIAL BOOKS</p>
-        <h2>商業書籍 →</h2>
-        <p>出版社から刊行している書籍をご覧いただけます。</p>
-      </a>
-    </div>
-    {groups.map(group => (
+    <p class="lead">技術記事、個人開発、OSS、書籍制作を続けています。記事を読んでいただくだけでも嬉しいです。活動を応援していただける方は、こちらからご支援いただけます。</p>
+
+    <a class="wishlist-panel" href="https://www.amazon.jp/hz/wishlist/ls/1U9Q1SQXKE1TZ?ref_=wl_share" target="_blank" rel="noopener noreferrer">
+      <div class="wishlist-symbol" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="19" width="34" height="8" rx="1"/><path d="M10 27v15h28V27M24 19v23M24 19c-5-1-14-3-14-9a5 5 0 0 1 8-4c4 3 6 13 6 13Zm0 0c5-1 14-3 14-9a5 5 0 0 0-8-4c-4 3-6 13-6 13Z"/></svg>
+      </div>
+      <div class="wishlist-copy">
+        <p class="eyebrow">WISHLIST</p>
+        <h2>Amazonほしい物リスト</h2>
+        <p>開発や執筆に役立つ物品を通じて応援できます。</p>
+      </div>
+      <span class="button wishlist-action">リストを見る <span aria-hidden="true">↗</span></span>
+    </a>
+
+    <nav class="support-navigation" aria-label="書籍の種類">
+      {groups.map(group => (
+        <a href={'#' + group.id}>{group.title}<span class="count">{group.entries.length}冊</span><span aria-hidden="true">↓</span></a>
+      ))}
+    </nav>
+
+    {groups.map((group, i) => (
       <section class="support-books" id={group.id} aria-labelledby={group.id + '-title'}>
-        <div class="section-heading"><h2 id={group.id + '-title'}>{group.title}</h2></div>
-        <p>{group.description}</p>
-        <ul class="support-book-list">
-          {group.entries.map(book => (
-            <li><a href={book.data.href} target="_blank" rel="noopener noreferrer">{book.data.title} <span aria-hidden="true">↗</span></a>
-              <span class="meta">{book.data.event}{book.data.status ? ' · ' + book.data.status : ''}</span>
-            </li>
-          ))}
-        </ul>
+        <div class="section-heading">
+          <span class="section-index">{String(i + 1).padStart(2, '0')} /</span>
+          <h2 id={group.id + '-title'}>{group.title}</h2>
+          <span class="group-count">{group.entries.length}冊</span>
+        </div>
+        <p class="group-description">{group.description} 各カードから書籍の販売ページへ移動できます。</p>
+        <div class:list={['book-grid', 'support-book-grid', {'commercial-grid': group.id === 'commercial'}]}>
+          {group.entries.map(book => <PublicationCard book={book} heading="h3" />)}
+        </div>
+        {group.id === 'doujin' && <div class="group-actions"><a class="button ghost" href="https://techbookfest.org/organization/5zdy9h5eA5kDzByP9rserV" target="_blank" rel="noopener noreferrer">技術書典「こぴみずむ」を見る ↗</a></div>}
       </section>
     ))}
-    <a class="button ghost" href="/books/">書籍一覧・詳細を見る →</a>
+
+    <div class="support-footer">
+      <p>記事の閲覧や、SNSでの紹介も活動の励みになります。</p>
+      <div class="group-actions"><a class="button ghost" href="/books/">書籍一覧を見る →</a><a class="button ghost" href="/articles/">技術記事を読む →</a></div>
+    </div>
   </section>
 </BaseLayout>
 <style>
-  .support-page{max-width:1040px}
-  .support-options{margin:2rem 0 3.5rem}
-  .support-books{margin:3rem 0;scroll-margin-top:7rem}
-  .support-books > p{color:var(--muted)}
-  .support-book-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-  .support-book-list li{display:flex;justify-content:space-between;gap:.6rem 1rem;flex-wrap:wrap;padding:.85rem .25rem;border-bottom:1px solid var(--line)}
-  .support-book-list a{color:var(--signal);font-weight:700;overflow-wrap:anywhere}
-  .support-book-list a:hover{text-decoration:underline}
+  .support-page{max-width:1040px;margin-inline:auto}
+  .support-page>.lead{max-width:740px;margin-bottom:1.6rem}
+  .wishlist-panel{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:1.1rem;align-items:center;padding:1.2rem;border:1px solid var(--line-strong);border-left:4px solid var(--ember);background:var(--panel);box-shadow:0 3px 0 #080c0e}
+  .wishlist-panel:hover{border-color:var(--ember)}
+  .wishlist-symbol{display:grid;place-items:center;aspect-ratio:1;background:#182124;border:1px solid var(--line-strong);color:var(--ember)}
+  .wishlist-symbol svg{width:32px;height:32px}
+  .wishlist-copy{min-width:0}
+  .wishlist-copy .eyebrow{margin:0 0 .2rem}
+  .wishlist-copy h2{margin:0;font-size:clamp(1.05rem,2.5vw,1.45rem);line-height:1.4;overflow-wrap:anywhere}
+  .wishlist-copy p:last-child{color:var(--muted);font-size:.85rem;margin:.35rem 0 0}
+  .wishlist-action{white-space:nowrap;gap:.5rem}
+  .support-navigation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:1.1rem 0 2.4rem;width:auto;overflow:visible;padding:0;white-space:normal}
+  .support-navigation a{display:flex;align-items:center;justify-content:space-between;gap:.4rem;min-height:44px;padding:.65rem .8rem;border:1px solid var(--line-strong);border-radius:3px;color:var(--text);background:var(--surface);font-weight:750}
+  .support-navigation a:hover{border-color:var(--signal);background:var(--control)}
+  .support-navigation .count{margin-left:auto;color:var(--muted);font-size:.75rem;font-weight:500;white-space:nowrap}
+  .support-navigation a>span:last-child{color:var(--signal)}
+  .support-books{margin:2.6rem 0;scroll-margin-top:8rem}
+  .support-books .section-heading{align-items:center;flex-wrap:nowrap;gap:.5rem;margin-bottom:.7rem}
+  .group-count{margin-left:auto;color:var(--muted);white-space:nowrap;font-size:.82rem}
+  .group-description{color:var(--muted);font-size:.9rem;margin:.4rem 0 1.1rem}
+  .support-book-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+  .commercial-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .group-actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1rem}
+  .support-footer{padding:1rem 0;border-top:1px solid var(--line-strong);color:var(--muted);font-size:.9rem}
+  .support-footer p{margin:.3rem 0}
+  @media(max-width:640px){
+    .wishlist-panel{grid-template-columns:44px minmax(0,1fr);padding:.85rem;gap:.65rem}
+    .wishlist-symbol svg{width:25px;height:25px}
+    .wishlist-action{grid-column:1/-1;width:100%;justify-content:space-between}
+    .support-navigation{margin-bottom:1.7rem}
+    .support-navigation a{padding:.55rem .6rem;font-size:.8rem}
+    .support-books{margin:1.8rem 0}
+    .support-book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+    .group-actions .button{flex:1;min-width:0;text-align:center}
+  }
 </style>

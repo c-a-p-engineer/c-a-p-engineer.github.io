@@ -40,7 +40,7 @@
   const segments = new Set<HTMLElement>();
   const clear = () => { for (const item of segments) item.remove(); segments.clear(); };
   const active = () => !reduced.matches && !document.hidden;
-  const trace = (x1: number, y1: number, x2: number, y2: number, kind: 'drag' | 'scroll') => {
+  const trace = (x1: number, y1: number, x2: number, y2: number, kind: 'drag' | 'scroll' | 'scout') => {
     if (!trailOn || !active()) return;
     const length = Math.hypot(x2-x1, y2-y1);
     if (length < 3 || length > 220) return;
@@ -54,7 +54,9 @@
     part.style.left = x1 + 'px'; part.style.top = y1 + 'px';
     part.style.width = length + 'px';
     part.style.setProperty('--trace-angle', Math.atan2(y2-y1, x2-x1) + 'rad');
-    document.body.append(part); segments.add(part);
+    if (kind === 'scout' && rail) rail.append(part);
+    else document.body.append(part);
+    segments.add(part);
     window.setTimeout(() => { part.remove(); segments.delete(part); }, 620);
   };
   const excluded = 'a,button,input,textarea,select,label,summary,[role="button"],[role="link"],[contenteditable],article,p,h1,h2,h3,h4,h5,h6,li,td,th,pre,code,img,iframe,ins.adsbygoogle,[data-ad-slot],[data-impact-settings],[data-ambient-settings]';
@@ -82,7 +84,48 @@
   const bounded = (p: Point): Point => { const max = bounds(); return { x: clamp(p.x, 8, max.x), y: clamp(p.y, 8, max.y) }; };
   const canRoam = () => scoutOn && active() && !scrolling && (window.visualViewport?.scale ?? 1) <= 1.05 &&
     !document.activeElement?.matches('input,textarea,select,[contenteditable="true"]');
-  const state = (value: ScoutState) => { if (scout) scout.dataset.state = value; };
+  // Sample the actual on-screen position only during a dash. No idle animation loop.
+  let boostFrame = 0;
+  let lastBoostTime = 0;
+  let boostPoint: Point | undefined;
+  const stopBoostTrail = () => {
+    if (boostFrame) cancelAnimationFrame(boostFrame);
+    boostFrame=0;
+    boostPoint=undefined;
+  };
+  const boostTrail = (now: number) => {
+    boostFrame=0;
+    if (!trailOn || !canRoam() || !scout || scout.dataset.state !== 'flee' || rail?.hidden) {
+      boostPoint=undefined;
+      return;
+    }
+    if (now-lastBoostTime >= 32) {
+      lastBoostTime=now;
+      const rect=scout.getBoundingClientRect();
+      const p={x:rect.left+rect.width*.5,y:rect.top+rect.height*.78};
+      if (boostPoint) {
+        const dx=p.x-boostPoint.x,dy=p.y-boostPoint.y;
+        const length=Math.hypot(dx,dy);
+        if (length>=3 && length<=160) {
+          const ox=-dy/length*3,oy=dx/length*3;
+          trace(boostPoint.x+ox,boostPoint.y+oy,p.x+ox,p.y+oy,'scout');
+          trace(boostPoint.x-ox,boostPoint.y-oy,p.x-ox,p.y-oy,'scout');
+        }
+      }
+      boostPoint=p;
+    }
+    boostFrame=requestAnimationFrame(boostTrail);
+  };
+  const state = (value: ScoutState) => {
+    if (scout) scout.dataset.state = value;
+    stopBoostTrail();
+    if (value === 'flee' && trailOn && canRoam() && scout) {
+      const rect=scout.getBoundingClientRect();
+      boostPoint={x:rect.left+rect.width*.5,y:rect.top+rect.height*.78};
+      lastBoostTime=performance.now();
+      boostFrame=requestAnimationFrame(boostTrail);
+    }
+  };
   const schedule = (callback: () => void, delay: number) => {
     window.clearTimeout(scoutTimer);
     if (canRoam()) scoutTimer = window.setTimeout(() => { if (canRoam()) callback(); }, delay);
@@ -196,6 +239,7 @@
       if(Math.abs(dest.point.x-position.x)>6) direction=dest.point.x<position.x?-1:1;
       scout.style.setProperty('--scout-facing',String(direction));
       const duration=clamp(distance/(direct?380:270)*1000,260,1600);
+      scout.style.setProperty('--scout-back-angle', Math.atan2(position.y-dest.point.y,position.x-dest.point.x)+'rad');
       state('flee');
       place(dest.point,duration);
       schedule(() => {
@@ -302,11 +346,15 @@
       if (button) { button.textContent = title + (value ? ' ON' : ' OFF'); button.setAttribute('aria-pressed', String(value)); }
     }
     if (!trailOn || !active()) { clear(); endDrag(); }
+    if (rail) rail.classList.toggle('boost-enabled',trailOn);
     freeze();
     window.clearTimeout(scrollTimer);
     scrolling=false;
     rail?.classList.remove('is-scrolling');
     pendingImpact=undefined;
+    if (!scoutOn || !active()) {
+      for (const part of segments) if (part.classList.contains('steel-trace-scout')) { part.remove(); segments.delete(part); }
+    }
     if (rail) rail.hidden = !canRoam();
     if (canRoam()) startScout();
   };
@@ -328,13 +376,15 @@
   .steel-trace{position:fixed;height:2px;z-index:65;pointer-events:none;transform-origin:0 50%;transform:rotate(var(--trace-angle));animation:steel-trace-fade .62s ease-out forwards;border-radius:99px}
   .steel-trace-drag{background:linear-gradient(90deg,transparent,#ff9d43,#ffeed0);box-shadow:0 0 5px #ff9d4370}
   .steel-trace-scroll{height:3px;background:linear-gradient(90deg,transparent,#65d8df,#d0ffff);box-shadow:0 0 6px #66e0e577}
+  .steel-trace-scout{position:absolute;z-index:0;height:3px;background:linear-gradient(90deg,#40bfc8a0,#aafff9);box-shadow:0 0 5px #64e7e6,0 0 10px #54b8e577;animation:scout-trace-fade .32s linear forwards}
+  @keyframes scout-trace-fade{0%{opacity:.9}100%{opacity:0}}
   @keyframes steel-trace-fade{0%{opacity:.8}100%{opacity:0}}
   .steel-scout-rail{position:fixed;inset:0;z-index:45;pointer-events:none;opacity:0;transition:opacity .2s;contain:layout style;overflow:hidden}
   .steel-scout-rail.is-active{opacity:.96}
   .steel-scout-rail.over-content{opacity:.62}
   .steel-scout-rail.over-controls{opacity:.25}
   .steel-scout-rail.is-scrolling{opacity:.18}
-  .steel-scout{position:absolute;left:0;top:0;width:clamp(80px,23vw,96px);height:clamp(80px,23vw,96px);transform:translate3d(var(--scout-x,8px),var(--scout-y,8px),0);transition:transform var(--scout-duration,0ms) linear;filter:drop-shadow(0 3px 2px #0007)}
+  .steel-scout{position:absolute;z-index:1;left:0;top:0;width:clamp(80px,23vw,96px);height:clamp(80px,23vw,96px);transform:translate3d(var(--scout-x,8px),var(--scout-y,8px),0);transition:transform var(--scout-duration,0ms) linear;filter:drop-shadow(0 3px 2px #0007)}
   .scout-sprite{display:block;width:100%;height:100%;background:url('/images/scout-sprites.webp') no-repeat 0% 0%;background-size:400% 100%;transform:scaleX(var(--scout-facing,1));transform-origin:50% 90%}
   .steel-scout[data-state="walk"] .scout-sprite{animation:scout-steps .44s steps(1,end) infinite}
   .steel-scout[data-state="salute"] .scout-sprite{background-position:100% 0}
@@ -348,6 +398,8 @@
   .steel-scout[data-state="startled"] .scout-sprite{animation:scout-startled .18s ease-out;filter:brightness(1.35)}
   .steel-scout[data-state="startled"]::after{content:"!";position:absolute;top:0;right:2%;color:#ffcb7e;font:900 19px/1 monospace;text-shadow:0 1px 4px #000}
   .steel-scout[data-state="flee"] .scout-sprite{animation:scout-steps .22s steps(1,end) infinite;filter:drop-shadow(-4px 2px 3px #82e2e64f)}
+  .steel-scout-rail.boost-enabled .steel-scout[data-state="flee"]::before{content:"";position:absolute;z-index:-1;left:50%;top:78%;width:48%;height:9%;border-radius:50%;transform-origin:0 50%;transform:rotate(var(--scout-back-angle,3.14rad)) translateY(-50%);background:linear-gradient(90deg,#efffff,#8ff8ed 20%,#4fcbe580 65%,transparent);filter:drop-shadow(0 0 5px #78e7eb);animation:scout-boost-pulse .16s ease-in-out infinite alternate}
+  @keyframes scout-boost-pulse{from{opacity:.65}to{opacity:1}}
   .steel-scout[data-state="hide"] .scout-sprite{transform:scaleX(var(--scout-facing,1)) scaleY(.78);opacity:.8}
   .steel-scout[data-state="hide"]::after{content:"…";position:absolute;right:2%;top:0;color:#bce7e3;font:900 17px monospace;text-shadow:0 1px 3px #000}
   .steel-scout[data-state="recover"] .scout-sprite{animation:scout-look .9s ease-in-out}

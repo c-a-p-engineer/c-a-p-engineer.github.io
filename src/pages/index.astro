@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import { articles, techBookFestOgp } from '../lib';
+import { articles } from '../lib';
+import PublicationCard from '../components/PublicationCard.astro';
 
 const [projectEntries, bookEntries, recent] = [
   await getCollection('projects'),
@@ -90,6 +91,7 @@ const jsonLd = {
         <a class="field-button primary" href="/articles/">記事を読む <span aria-hidden="true">→</span></a>
         <a class="field-button" href="/projects/">Projects <span aria-hidden="true">→</span></a>
         <a class="field-search" href="/search/" aria-label="記事を検索">検索 <span aria-hidden="true">↗</span></a>
+        <a class="field-search support-link" href="/support/">活動支援 <span aria-hidden="true">↗</span></a>
       </div>
       <div class="crew" aria-label="共同制作者">
         <span class="crew-human"><img src="/images/copipetan-operator.webp" alt="" width="48" height="48" decoding="async" /> <span>こぴぺたん <small>HUMAN</small></span></span>
@@ -145,36 +147,20 @@ const jsonLd = {
     <div class="home-book-group">
     <h3 class="book-group-title">{group.title}</h3>
     <div class="book-grid home-book-grid">
-      {group.entries.map(b => {
-        const href = b.data.href || '/books/';
-        const external = isExternal(href);
-        const cover = b.data.coverImage || (b.data.status ? undefined : techBookFestOgp(href));
-        return <a class="book-card" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
-          {cover ? (
-            <div class={b.data.coverImage ? 'book-cover book-cover-image book-cover-publisher' : 'book-cover book-cover-image'}>
-              <img src={cover} alt="" loading="lazy" decoding="async" />
-              <span class="book-cover-badge">{b.data.event || 'TECH BOOK'}</span>
-            </div>
-          ) : (
-            <div class="book-cover" aria-hidden="true">
-              <span class="book-cover-label">{b.data.event || 'TECH BOOK'}</span>
-              <span class="book-cover-title">{b.data.title}</span>
-              <span class="book-cover-mark"></span>
-            </div>
-          )}
-          <div class="book-info">
-            <p class="meta">{b.data.event}{b.data.year ? ` · ${b.data.year}` : ''}{b.data.status ? ` · ${b.data.status}` : ''}</p>
-            <h4>{b.data.title}{external && <span aria-hidden="true"> ↗</span>}</h4>
-            <p>{b.data.description}</p>
-          </div>
-        </a>;
-      })}
+      {group.entries.map(book => <PublicationCard book={book} heading="h4" />)}
     </div>
     {group.title === "商業出版" && <p class="book-promo-news"><a href="https://news.nextpublishing.jp/news/detail/1642/" target="_blank" rel="noopener noreferrer">インプレスの刊行ニュース →</a></p>}
     </div>
     ))}
     <a class="field-button section-cta" href="/books/">すべての書籍を見る <span aria-hidden="true">→</span></a>
   </section>
+
+  <aside class="field-support" aria-labelledby="support-heading">
+    <div><p class="field-kicker"><span>SUPPORT / 活動支援</span></p>
+    <h2 id="support-heading">こぴぺたんと綴理の活動を応援する</h2>
+    <p>技術記事、OSS開発、書籍制作への応援はこちらから。Amazonほしい物リストや書籍をご案内します。</p></div>
+    <a class="field-button" href="/support/">活動支援ページへ <span aria-hidden="true">→</span></a>
+  </aside>
 
   {topTopics.length > 0 && (
     <section class="section topics-section">
@@ -415,4 +401,10 @@ const jsonLd = {
     .home-book-grid .book-cover-badge{left:.35rem;top:.35rem;font-size:.58rem}
     .section-cta{min-height:44px}
   }
+  .field-support{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:2rem 0;padding:1rem;border:1px solid #596a6b;border-left:3px solid var(--ember);background:linear-gradient(125deg,#293133,#171d20)}
+  .field-support h2{margin:0;font-size:1.15rem;line-height:1.45}
+  .field-support p:not(.field-kicker){margin:.35rem 0 0;color:#becaca;font-size:.87rem}
+  .field-support .field-button{flex:0 0 auto}
+  .support-link{color:#ffc089}
+  @media(max-width:640px){.field-support .field-button{width:100%}.field-actions .field-search{flex-basis:auto}.field-support{margin:1.8rem 0}}
 </style>

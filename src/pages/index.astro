@@ -74,40 +74,10 @@ const jsonLd = {
 >
   <div class="steel-home">
   <section class="steel-hero" aria-labelledby="home-heading">
-    <svg class="hangar-art" viewBox="0 0 680 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="armor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#707674"/><stop offset=".48" stop-color="#333a3c"/><stop offset="1" stop-color="#101619"/></linearGradient>
-        <linearGradient id="hangar-light" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e4a25e" stop-opacity=".36"/><stop offset="1" stop-color="#e4a25e" stop-opacity="0"/></linearGradient>
-        <radialGradient id="haze"><stop stop-color="#9da9aa" stop-opacity=".20"/><stop offset="1" stop-color="#9da9aa" stop-opacity="0"/></radialGradient>
-        <pattern id="floor-grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#879698" stroke-opacity=".12"/></pattern>
-      </defs>
-      <path fill="#11191c" d="M0 0H680V440H0Z"/>
-      <path fill="url(#floor-grid)" d="M0 0H680V440H0Z"/>
-      <g fill="none" stroke="#606b6d" stroke-width="5" opacity=".43"><path d="M40 0V440M192 0V440M652 0V440M0 72H680M0 313H680M0 30L192 110 652 8M192 110L400 0"/><path d="M550 0V84H580V0M548 84Q564 116 582 84"/></g>
-      <path d="M206 0H264L415 440H40Z M515 0H563L680 440H364Z" fill="url(#hangar-light)" opacity=".44"/>
-      <g transform="translate(245 12)" stroke="#111719" stroke-width="4" stroke-linejoin="round">
-        <path d="M105 275L83 321 75 404 137 414 169 326 179 282Z M257 273L300 326 317 405 253 414 222 325 219 280Z" fill="url(#armor)"/>
-        <path d="M70 112L19 140 5 238 40 267 80 216 105 154Z M292 108L345 132 374 218 347 260 303 218 274 155Z" fill="url(#armor)"/>
-        <path d="M32 228L13 312 40 336 67 306 80 233Z M329 231L359 221 389 292 370 332 335 310Z" fill="url(#armor)"/>
-        <path d="M99 106L146 76H237L281 111 297 223 254 284 116 284 80 226Z" fill="url(#armor)"/>
-        <path d="M141 80L155 36 181 14 237 27 255 68 236 99 162 100Z" fill="url(#armor)"/>
-        <path d="M160 47L231 42 241 56 165 64Z" fill="#ff9d32" stroke="#4f321b" stroke-width="3"/>
-        <path d="M124 121L184 103 246 115 256 168 184 194 113 162Z" fill="#252d30"/>
-        <path d="M141 132L224 132 216 146H148Z" fill="#546065"/>
-        <path d="M123 210L180 197 241 210 229 255 144 255Z" fill="#1a2225"/>
-        <path d="M32 154L65 137 80 149 68 171 28 178Z M303 146L337 139 354 165 320 180Z" fill="#66716f"/>
-        <path d="M105 284L139 299 125 334 96 323Z M247 284L283 305 293 331 263 336Z" fill="#53605f"/>
-        <path d="M75 394L135 397 142 419H57V409Z M253 397L316 394 332 419H246Z" fill="#242c2e"/>
-        <path d="M112 177L123 195M130 177L141 195M246 177L257 195" stroke="#d58c3e" stroke-width="5"/>
-        <g fill="#95a09b" stroke="none" font-family="monospace" font-size="13" font-weight="bold"><text x="279" y="126">R-017</text><text x="143" y="236">FIELD UNIT</text></g>
-      </g>
-      <ellipse cx="445" cy="345" rx="315" ry="110" fill="url(#haze)"/>
-      <ellipse cx="590" cy="125" rx="150" ry="80" fill="url(#haze)"/>
-      <g stroke="#ff9a48" stroke-width="2" opacity=".7"><path d="M590 325l18 -12M475 383l13 -9M635 244l9 -6M350 349l12 -8"/></g>
-    </svg>
+    <img class="hangar-art" src="/images/steel-hangar.webp" alt="" width="1279" height="720" fetchpriority="high" decoding="async" aria-hidden="true" />
     <div class="hero-copy">
       <p class="field-kicker"><span>HUMAN</span> × <b>AI</b> TECH BLOG</p>
-      <h1 id="home-heading">読め。<br class="mobile-break" />刺され。<em>残れ。</em></h1>
+      <h1 id="home-heading"><span>読め。刺され。</span><em>残れ。</em></h1>
       <p class="hero-lead">こぴぺたんと綴理が、作って試した技術を、<br class="desktop-break"/>サクサク読める形で叩き込む。</p>
       <div class="field-actions">
         <a class="field-button primary" href="/articles/">記事を読む <span aria-hidden="true">→</span></a>
@@ -115,7 +85,7 @@ const jsonLd = {
         <a class="field-search" href="/search/" aria-label="記事を検索">検索 <span aria-hidden="true">↗</span></a>
       </div>
       <div class="crew" aria-label="共同制作者">
-        <span><b aria-hidden="true">&lt;/&gt;</b> こぴぺたん <small>HUMAN</small></span>
+        <span class="crew-human"><img src="/images/copipetan-operator.webp" alt="" width="48" height="48" decoding="async" /> <span>こぴぺたん <small>HUMAN</small></span></span>
         <span class="crew-x" aria-hidden="true">×</span>
         <span><b aria-hidden="true">TS</b> 綴理 <small>AI</small></span>
       </div>
@@ -384,4 +354,36 @@ const jsonLd = {
   }
   @media(max-width:360px){.field-button{font-size:.85rem}.field-kicker{letter-spacing:.06em}.dispatch-card{grid-template-columns:minmax(0,1fr)}.dispatch-card img{display:none}}
   @media(prefers-reduced-motion:reduce){.field-button:active,.field-log:active,.dispatch-card:active{transform:none}}
+
+  /* FIELD REPORT / lightweight industrial UI */
+  .steel-hero{min-height:345px;border:1px solid #67706e;border-bottom:3px solid #bd6a2f;box-shadow:inset 0 0 0 3px #14191b,0 10px 28px #0005}
+  .hangar-art{width:100%;height:100%;object-fit:cover;object-position:center 43%;opacity:1}
+  .steel-hero::after{background:linear-gradient(90deg,#101416ed 0%,#101416bf 34%,#10141638 67%,#1014160a 100%),linear-gradient(0deg,#101416d9,transparent 35%)}
+  .steel-hero::before{content:"";position:absolute;z-index:1;pointer-events:none;width:64px;height:8px;right:12px;bottom:9px;background:repeating-linear-gradient(-45deg,#bd6a2f 0 8px,#262b2d 8px 14px);opacity:.9}
+  .steel-hero h1{font-size:clamp(2.35rem,6vw,5rem);font-weight:950;letter-spacing:-.07em;line-height:1.16}
+  .steel-hero h1 span,.steel-hero h1 em{display:inline-block;white-space:nowrap}
+  .steel-hero h1 em{border-bottom:0;text-decoration:underline;text-decoration-color:var(--ember);text-underline-offset:.14em;text-decoration-thickness:4px}
+  .field-button{box-shadow:inset 0 1px #c3cbc23d,inset 0 -1px #101416,0 3px 0 #070a0b}
+  .field-button.primary{background:linear-gradient(135deg,#b65323,#783217);border-color:#e5a36f}
+  .field-button:active{box-shadow:inset 0 0 0 1px var(--signal)}
+  .crew .crew-human{padding:0 .6rem 0 .15rem;gap:.35rem;min-height:44px}
+  .crew-human img{display:block;width:44px;height:44px;object-fit:contain;flex:none}
+  .crew>span:last-child{min-height:44px}
+  .field-log,.dispatch-card{box-shadow:inset 0 1px #a9b7b218,0 3px 0 #080c0e}
+  .field-log{border-left-color:#657a7a}
+  .log-number{background:linear-gradient(135deg,#334042,#182123)}
+  @media(max-width:640px){
+    .steel-hero{min-height:0;padding:1.25rem .9rem 1.4rem}
+    .hangar-art{object-position:72% center;opacity:1}
+    .steel-hero::after{background:linear-gradient(90deg,#101416e8 0%,#1014169e 44%,#10141635),linear-gradient(0deg,#101416e8 0%,#10141612 75%)}
+    .steel-hero h1{font-size:clamp(2rem,8.1vw,3.2rem);letter-spacing:-.055em}
+    .steel-hero h1 span{display:block}
+    .steel-hero h1 em{display:inline-block;margin-top:.06em}
+    .field-actions{margin:.85rem 0}
+    .field-search{flex-basis:auto;min-height:44px;padding:.35rem .1rem;font-size:.8rem}
+    .crew .crew-human{min-height:42px}
+    .crew-human img{width:40px;height:40px}
+    .crew>span:last-child{min-height:42px}
+  }
+  @media(max-width:390px){.field-search{flex-basis:100%;min-height:44px;padding:0}.steel-hero h1{font-size:clamp(2rem,8vw,2.5rem)}}
 </style>

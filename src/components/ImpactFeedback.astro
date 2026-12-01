@@ -100,6 +100,7 @@
       const part = document.createElement('i'); part.className = name; mark.append(part);
     }
     document.body.append(mark); marks.add(mark);
+    document.dispatchEvent(new CustomEvent('steel-impact', { detail: { x, y } }));
     window.setTimeout(() => { mark.remove(); marks.delete(mark); }, 1250);
     if (vibrationEnabled && canVibrate) { try { navigator.vibrate(12); } catch {} }
     play();

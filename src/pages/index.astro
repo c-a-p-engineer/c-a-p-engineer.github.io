@@ -1,13 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ArticleCard from '../components/ArticleCard.astro';
 import { getCollection } from 'astro:content';
 import { articles, techBookFestOgp } from '../lib';
 
 const [projectEntries, bookEntries, recent] = [
   await getCollection('projects'),
   await getCollection('books'),
-  (await articles()).slice(0, 3),
+  (await articles()).slice(0, 6),
 ];
 const projects = projectEntries.sort((a, b) => a.data.order - b.data.order);
 const books = bookEntries.sort((a, b) => a.data.order - b.data.order);
@@ -69,19 +68,95 @@ const jsonLd = {
 };
 ---
 <BaseLayout
-  title="Copy & Paste Engineer | AI・自動化・ソフトウェア開発の技術ブログ"
+  title="こぴぺたんろぐ | Copy & Paste Engineer — AI・自動化・ソフトウェア開発"
   description={description}
   jsonLd={jsonLd}
 >
-  <section class="hero">
-    <p class="eyebrow">AI / Software / Automation / OSS</p>
-    <h1>作って試した技術を、再現できる形で残す。</h1>
-    <p class="lead">AI協働開発、自動化、Docker、GitHub Actions、Python、Web開発を中心に、実装・検証・失敗から得た知見を公開しています。</p>
-    <div class="actions">
-      <a class="button" href="/articles/">技術記事を読む</a>
-      <a class="button ghost" href="/search/">記事を検索</a>
-      <a class="button ghost" href="/projects/">Projects</a>
+  <div class="steel-home">
+  <section class="steel-hero" aria-labelledby="home-heading">
+    <svg class="hangar-art" viewBox="0 0 680 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="armor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#707674"/><stop offset=".48" stop-color="#333a3c"/><stop offset="1" stop-color="#101619"/></linearGradient>
+        <linearGradient id="hangar-light" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e4a25e" stop-opacity=".36"/><stop offset="1" stop-color="#e4a25e" stop-opacity="0"/></linearGradient>
+        <radialGradient id="haze"><stop stop-color="#9da9aa" stop-opacity=".20"/><stop offset="1" stop-color="#9da9aa" stop-opacity="0"/></radialGradient>
+        <pattern id="floor-grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#879698" stroke-opacity=".12"/></pattern>
+      </defs>
+      <path fill="#11191c" d="M0 0H680V440H0Z"/>
+      <path fill="url(#floor-grid)" d="M0 0H680V440H0Z"/>
+      <g fill="none" stroke="#606b6d" stroke-width="5" opacity=".43"><path d="M40 0V440M192 0V440M652 0V440M0 72H680M0 313H680M0 30L192 110 652 8M192 110L400 0"/><path d="M550 0V84H580V0M548 84Q564 116 582 84"/></g>
+      <path d="M206 0H264L415 440H40Z M515 0H563L680 440H364Z" fill="url(#hangar-light)" opacity=".44"/>
+      <g transform="translate(245 12)" stroke="#111719" stroke-width="4" stroke-linejoin="round">
+        <path d="M105 275L83 321 75 404 137 414 169 326 179 282Z M257 273L300 326 317 405 253 414 222 325 219 280Z" fill="url(#armor)"/>
+        <path d="M70 112L19 140 5 238 40 267 80 216 105 154Z M292 108L345 132 374 218 347 260 303 218 274 155Z" fill="url(#armor)"/>
+        <path d="M32 228L13 312 40 336 67 306 80 233Z M329 231L359 221 389 292 370 332 335 310Z" fill="url(#armor)"/>
+        <path d="M99 106L146 76H237L281 111 297 223 254 284 116 284 80 226Z" fill="url(#armor)"/>
+        <path d="M141 80L155 36 181 14 237 27 255 68 236 99 162 100Z" fill="url(#armor)"/>
+        <path d="M160 47L231 42 241 56 165 64Z" fill="#ff9d32" stroke="#4f321b" stroke-width="3"/>
+        <path d="M124 121L184 103 246 115 256 168 184 194 113 162Z" fill="#252d30"/>
+        <path d="M141 132L224 132 216 146H148Z" fill="#546065"/>
+        <path d="M123 210L180 197 241 210 229 255 144 255Z" fill="#1a2225"/>
+        <path d="M32 154L65 137 80 149 68 171 28 178Z M303 146L337 139 354 165 320 180Z" fill="#66716f"/>
+        <path d="M105 284L139 299 125 334 96 323Z M247 284L283 305 293 331 263 336Z" fill="#53605f"/>
+        <path d="M75 394L135 397 142 419H57V409Z M253 397L316 394 332 419H246Z" fill="#242c2e"/>
+        <path d="M112 177L123 195M130 177L141 195M246 177L257 195" stroke="#d58c3e" stroke-width="5"/>
+        <g fill="#95a09b" stroke="none" font-family="monospace" font-size="13" font-weight="bold"><text x="279" y="126">R-017</text><text x="143" y="236">FIELD UNIT</text></g>
+      </g>
+      <ellipse cx="445" cy="345" rx="315" ry="110" fill="url(#haze)"/>
+      <ellipse cx="590" cy="125" rx="150" ry="80" fill="url(#haze)"/>
+      <g stroke="#ff9a48" stroke-width="2" opacity=".7"><path d="M590 325l18 -12M475 383l13 -9M635 244l9 -6M350 349l12 -8"/></g>
+    </svg>
+    <div class="hero-copy">
+      <p class="field-kicker"><span>HUMAN</span> × <b>AI</b> TECH BLOG</p>
+      <h1 id="home-heading">読め。<br class="mobile-break" />刺され。<em>残れ。</em></h1>
+      <p class="hero-lead">こぴぺたんと綴理が、作って試した技術を、<br class="desktop-break"/>サクサク読める形で叩き込む。</p>
+      <div class="field-actions">
+        <a class="field-button primary" href="/articles/">記事を読む <span aria-hidden="true">→</span></a>
+        <a class="field-button" href="/projects/">Projects <span aria-hidden="true">→</span></a>
+        <a class="field-search" href="/search/" aria-label="記事を検索">検索 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="crew" aria-label="共同制作者">
+        <span><b aria-hidden="true">&lt;/&gt;</b> こぴぺたん <small>HUMAN</small></span>
+        <span class="crew-x" aria-hidden="true">×</span>
+        <span><b aria-hidden="true">TS</b> 綴理 <small>AI</small></span>
+      </div>
     </div>
+  </section>
+
+  {recent[0] && (
+    <section class="dispatch" aria-label="最新の注目記事">
+      <a class="dispatch-card" href={`/${recent[0].data.legacySlug}/`}>
+        <div class="dispatch-copy">
+          <p class="field-kicker"><span>◈ FIELD REPORT / 最新記事</span></p>
+          <h2>{recent[0].data.title}</h2>
+          <p class="dispatch-summary">{recent[0].data.description}</p>
+          <span class="dispatch-link">記事を読む →</span>
+        </div>
+        <img src={`/thumbnails/${recent[0].data.legacySlug}.svg`} alt="" width="320" height="180" decoding="async" />
+      </a>
+    </section>
+  )}
+
+  <section class="section latest-field">
+    <div class="section-heading">
+      <span class="section-index">01 /</span>
+      <h2>最新の記事</h2>
+      <a class="section-more" href="/articles/">もっと見る →</a>
+    </div>
+    <div class="field-log-list">
+      {recent.slice(1).map((article, i) => (
+        <a class="field-log" href={`/${article.data.legacySlug}/`}>
+          <span class="log-number" aria-hidden="true">{String(i + 2).padStart(2, '0')}</span>
+          <span class="log-copy">
+            <span class="log-meta">{article.data.categories[0] || 'TECH'} / <time datetime={article.data.date.toISOString()}>{article.data.date.toLocaleDateString('ja-JP', {timeZone:'Asia/Tokyo'})}</time></span>
+            <strong>{article.data.title}</strong>
+            <span class="log-description">{article.data.description}</span>
+          </span>
+          <span class="log-arrow" aria-hidden="true">→</span>
+        </a>
+      ))}
+    </div>
+  </section>
+  <section class="publication-field" aria-label="商業出版">
     <a class="book-promo" href="https://nextpublishing.jp/book/19913.html" target="_blank" rel="noopener noreferrer" aria-label="商業出版『実践AI駆動開発』の出版社公式ページを見る">
       <span class="book-promo-cover" aria-hidden="true">
         <img src="https://nextpublishing.jp/wp-content/uploads/2026/10/N02661.jpg" alt="" loading="eager" decoding="async" />
@@ -95,19 +170,6 @@ const jsonLd = {
     </a>
     <p class="book-promo-news"><a href="https://news.nextpublishing.jp/news/detail/1642/" target="_blank" rel="noopener noreferrer">インプレスの刊行ニュースを読む →</a></p>
   </section>
-
-  <section class="section">
-    <div class="section-heading">
-      <span class="section-index">01</span>
-      <h2>Latest writing</h2>
-      <a class="section-more" href="/articles/">すべての記事 →</a>
-    </div>
-    <p class="section-lead">実装メモだけでなく、検証結果、失敗、設計判断まで含めて記録しています。</p>
-    <div class="home-article-grid">
-      {recent.map(article => <ArticleCard article={article} heading="h3" />)}
-    </div>
-  </section>
-
   {topTopics.length > 0 && (
     <section class="section topics-section">
       <div class="section-heading">
@@ -195,6 +257,7 @@ const jsonLd = {
       </a>
     </div>
   </section>
+  </div>
 </BaseLayout>
 
 <style>
@@ -233,4 +296,92 @@ const jsonLd = {
     .book-promo-cta{grid-column:2;justify-self:start}
     .home-article-grid,.topic-links{grid-template-columns:1fr}
   }
+
+  :global(html:has(.steel-home)){background:#101416}
+  :global(body:has(.steel-home)){
+    --bg:#101416;--surface:#202628;--surface-soft:#1b2022;--text:#f1f2ed;--muted:#adb7b7;
+    --line:#414b4d;--line-strong:#657073;--accent:#ff9b43;--accent-soft:#292c2a;
+    background:#101416;color:var(--text);
+  }
+  :global(body:has(.steel-home) .site-header){background:#14191bf5;border-bottom:2px solid #b76527;backdrop-filter:none}
+  :global(body:has(.steel-home) .brand::before){content:"</>";background:#272e30;color:#ffa44d;border-radius:2px}
+  :global(body:has(.steel-home) .brand){color:#f5f3ec}
+  :global(body:has(.steel-home) nav a){color:#c3cdcd}
+  :global(body:has(.steel-home) nav a:hover){color:#fff;background:#2c3638}
+  :global(body:has(.steel-home) footer){background:#14191b}
+  .steel-home{--ember:#ff9d43;--signal:#66e0e5;--steel:#22292b;--ink:#111719}
+  .steel-home :is(a,button):focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+  .steel-hero{position:relative;isolation:isolate;overflow:hidden;min-height:310px;display:flex;align-items:center;border:1px solid #5b6360;border-bottom:3px solid #a75523;padding:clamp(1.2rem,4vw,3rem);background:#151c1f;margin:0 0 1rem}
+  .steel-hero::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#101416 0%,#101416ee 38%,#10141648 80%),linear-gradient(0deg,#101416db,transparent 40%);pointer-events:none}
+  .hangar-art{position:absolute;z-index:-2;inset:0 0 0 auto;width:72%;height:100%;object-fit:cover}
+  .hero-copy{min-width:0;max-width:780px}
+  .field-kicker{font:700 .74rem/1.5 ui-monospace,monospace;letter-spacing:.12em;color:#c7ceca;margin:0 0 .65rem}
+  .field-kicker span{color:var(--signal)}
+  .field-kicker b{color:var(--ember)}
+  .steel-hero h1{margin:0 0 .7rem;font-size:clamp(2.4rem,6.1vw,5.2rem);font-weight:950;letter-spacing:-.065em;line-height:1.15;text-shadow:2px 3px #080b0c}
+  .steel-hero h1 em{font-style:normal;color:#f7f3e8;border-bottom:4px solid var(--ember)}
+  .mobile-break{display:none}
+  .hero-lead{margin:0;color:#c7cecd;font-size:clamp(.9rem,1.8vw,1.12rem);line-height:1.65}
+  .field-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;margin:1.2rem 0}
+  .field-button{position:relative;display:inline-flex;justify-content:space-between;align-items:center;gap:1rem;min-height:48px;min-width:130px;padding:.65rem 1rem;background:linear-gradient(145deg,#42494a,#202728);border:1px solid #858c88;border-bottom:3px solid #101719;color:#fff;font-weight:800;transition:transform .12s,background .12s,box-shadow .12s}
+  .field-button.primary{background:linear-gradient(145deg,#9c431e,#703015);border-color:#ffa45b;border-bottom-color:#442213}
+  .field-button:hover{border-color:var(--ember);box-shadow:inset 0 0 12px #ff9d4333}
+  .field-button:active,.field-log:active,.dispatch-card:active{transform:translateY(2px) scale(.99);box-shadow:inset 0 0 0 1px var(--signal)}
+  .field-search{color:var(--signal);padding:.65rem .2rem;font-weight:700;min-height:44px;display:inline-flex;align-items:center;gap:.3rem}
+  .crew{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.86rem;font-weight:750}
+  .crew>span:not(.crew-x){display:flex;gap:.45rem;align-items:center;padding:.35rem .6rem;background:#1c2528e6;border:1px solid #546164;border-left:2px solid var(--signal)}
+  .crew>span:last-child{border-left-color:var(--ember)}
+  .crew b{font:800 .8rem ui-monospace,monospace;color:var(--signal)}
+  .crew>span:last-child b{color:var(--ember)}
+  .crew small{font:.62rem ui-monospace,monospace;color:#aeb8b6}
+  .crew-x{color:#aab6b6}
+  .dispatch-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,35%);gap:1.1rem;align-items:center;padding:clamp(1rem,3vw,1.65rem);border:1px solid #677372;border-left:4px solid var(--signal);background:linear-gradient(125deg,#263033,#151b1e);transition:transform .12s,border-color .12s}
+  .dispatch-card:hover{border-color:var(--signal)}
+  .dispatch-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border:1px solid #657572;background:#101719}
+  .dispatch-card h2{font-size:clamp(1.35rem,3vw,2rem);line-height:1.35;margin:.3rem 0 .55rem;overflow-wrap:anywhere}
+  .dispatch-summary{color:#b8c4c4;font-size:.9rem;margin:0 0 .5rem;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .dispatch-link{color:var(--signal);font-size:.86rem;font-weight:800}
+  .steel-home .section{margin:2.6rem 0}
+  .steel-home .section-heading{border-bottom:1px solid #626b6b;margin-bottom:.8rem;align-items:center;flex-wrap:nowrap}
+  .steel-home .section-more{color:var(--signal);margin-left:auto;width:auto;white-space:nowrap;font-size:.82rem}
+  .steel-home .section-index{color:var(--ember);font-family:ui-monospace,monospace}
+  .field-log-list{display:grid;gap:.55rem}
+  .field-log{display:grid;grid-template-columns:42px minmax(0,1fr) 20px;gap:.85rem;align-items:center;padding:.8rem .9rem;border:1px solid #505c5e;border-left:3px solid #84908c;background:linear-gradient(145deg,#293133,#1b2123);transition:transform .12s,border-color .12s,background .12s}
+  .field-log:hover{border-color:var(--ember);background:#303839}
+  .log-number{display:grid;place-items:center;aspect-ratio:1;background:#182123;color:var(--signal);font:800 1rem ui-monospace,monospace;border:1px solid #475a5b}
+  .log-copy{min-width:0;display:grid;gap:.15rem}
+  .log-meta{font-size:.72rem;color:#acbab9}
+  .log-copy strong{font-size:1rem;line-height:1.4;overflow-wrap:anywhere}
+  .log-description{color:#b4c0c0;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .log-arrow{color:var(--ember);font-weight:800}
+  .publication-field{margin:2rem 0}
+  .steel-home .book-promo,.steel-home .topic-links a,.steel-home :global(.card){border-radius:2px;background:#22292b;border-color:#566063;color:#eff2ed}
+  .steel-home .book-promo:hover,.steel-home .topic-links a:hover,.steel-home :global(.card:hover){background:#30393a;border-color:var(--ember)}
+  .steel-home .book-promo-kicker,.steel-home .book-promo-cta,.steel-home .book-promo-news a{color:var(--signal)}
+  .steel-home .book-promo-copy>span:last-child,.steel-home :global(.card p:not(.meta)),.steel-home :global(.book-info p:last-child){color:#bbc7c6}
+  .steel-home :global(.tag){border-color:#556364;background:#2c3739;color:#c9dbda;border-radius:2px}
+  .steel-home .book-cover-image{background:#22292b}
+  .steel-home .book-cover-publisher{background:#22292b}
+  @media(max-width:640px){
+    .steel-hero{min-height:0;padding:1.2rem .9rem}
+    .hangar-art{width:100%;opacity:.85}
+    .steel-hero::after{background:linear-gradient(90deg,#101416f5 0%,#101416bf 48%,#10141655),linear-gradient(0deg,#101416b9,transparent 60%)}
+    .steel-hero h1{font-size:clamp(2.2rem,9vw,3.35rem);letter-spacing:-.055em;line-height:1.13}
+    .desktop-break{display:none}
+    .field-actions{gap:.45rem;margin:.95rem 0}
+    .field-button{flex:1;min-width:0;padding:.55rem .65rem;gap:.3rem;font-size:.95rem}
+    .field-search{flex-basis:100%;min-height:44px;padding:.35rem .15rem}
+    .crew{gap:.35rem;font-size:.78rem}
+    .crew small{display:none}
+    .dispatch-card{gap:.7rem;grid-template-columns:minmax(0,1fr) minmax(70px,29%);padding:.85rem}
+    .dispatch-card h2{font-size:1.2rem}
+    .dispatch-summary{font-size:.82rem}
+    .steel-home .section{margin:1.8rem 0}
+    .steel-home .section-heading{gap:.45rem}
+    .steel-home .section-heading h2{font-size:1.4rem}
+    .field-log{grid-template-columns:32px minmax(0,1fr) 15px;padding:.65rem;gap:.6rem}
+    .log-description{font-size:.8rem}
+  }
+  @media(max-width:360px){.field-button{font-size:.85rem}.field-kicker{letter-spacing:.06em}.dispatch-card{grid-template-columns:minmax(0,1fr)}.dispatch-card img{display:none}}
+  @media(prefers-reduced-motion:reduce){.field-button:active,.field-log:active,.dispatch-card:active{transform:none}}
 </style>

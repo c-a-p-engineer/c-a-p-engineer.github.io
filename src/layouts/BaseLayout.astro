@@ -25,7 +25,6 @@ const {
   robots,
 } = Astro.props as Props;
 
-const isHome = Astro.url.pathname === '/';
 const siteOrigin = Astro.site ?? new URL(Astro.url.origin);
 const canonicalUrl = new URL(Astro.url.pathname, siteOrigin);
 const imageUrl = image ? new URL(image, canonicalUrl).href : undefined;
@@ -40,7 +39,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     <meta name="description" content={description} />
     <meta name="author" content="c-a-p-engineer" />
     {robots && <meta name="robots" content={robots} />}
-    <meta name="theme-color" content={isHome ? "#101416" : "#f6f7f9"} />
+    <meta name="theme-color" content="#101416" />
     <link rel="icon" href="/favicon.svg" />
     <link rel="canonical" href={canonicalUrl.href} />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -71,9 +70,10 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     <header class="site-header">
       <a class="brand" href="/">こぴぺたんろぐ</a>
       <nav aria-label="Global navigation">
+        <a href="/articles/">記事</a>
+        <a href="/search/">検索</a>
+        <a href="/books/">書籍</a>
         <a href="/projects/">Projects</a>
-        <a href="/articles/">Articles</a>
-        <a href="/books/">Books</a>
         <a href="/about/">About</a>
         <a href="/support/">活動支援</a>
         <span class="nav-separator" aria-hidden="true"></span>
@@ -91,23 +91,23 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
 <style is:global>
   :root{
     font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif;
-    color:#191b20;
-    background:#f6f7f9;
+    color:#eff2ed;
+    background:#101416;
     line-height:1.75;
     font-synthesis:none;
-    --bg:#f6f7f9;
-    --surface:#ffffff;
-    --surface-soft:#fbfbfc;
-    --text:#191b20;
-    --muted:#667085;
-    --line:#e5e7eb;
-    --line-strong:#d5d9e0;
-    --accent:#4f46e5;
-    --accent-soft:#eef2ff;
+    --bg:#101416;
+    --surface:#202628;
+    --surface-soft:#1b2022;
+    --text:#eff2ed;
+    --muted:#adb7b7;
+    --line:#414b4d;
+    --line-strong:#657073;
+    --accent:#ff9d43;
+    --accent-soft:#293638;
     --page-width:1180px;
     --reading-width:760px;
-    --radius:16px;
-    --shadow:0 14px 40px rgba(25,27,32,.07);
+    --radius:3px;
+    --shadow:0 14px 40px #0005;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth;background:var(--bg)}
@@ -115,12 +115,12 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     margin:0;
     min-width:320px;
     color:var(--text);
-    background:linear-gradient(180deg,#fcfcfd 0,#f6f7f9 32rem);
+    background:#101416;
     -webkit-font-smoothing:antialiased;
     text-rendering:optimizeLegibility;
   }
   a{color:inherit;text-decoration:none}
-  a:focus-visible,button:focus-visible{outline:3px solid rgba(79,70,229,.35);outline-offset:3px;border-radius:6px}
+  a:focus-visible,button:focus-visible{outline:3px solid #66e0e5;outline-offset:3px;border-radius:6px}
   .site-header{
     position:sticky;
     top:0;
@@ -133,10 +133,10 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     max-width:none;
     margin:0;
     padding:.95rem max(1.25rem,calc((100vw - var(--page-width))/2 + 1.5rem));
-    border-bottom:1px solid rgba(213,217,224,.82);
-    background:rgba(252,252,253,.9);
-    backdrop-filter:blur(16px) saturate(150%);
-    -webkit-backdrop-filter:blur(16px) saturate(150%);
+    border-bottom:1px solid #b76527;
+    background:#14191b;
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
   }
   .brand{
     flex:0 0 auto;
@@ -145,15 +145,15 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     letter-spacing:-.025em;
   }
   .brand::before{
-    content:"C&P";
+    content:"</>";
     display:inline-grid;
     place-items:center;
     width:2rem;
     height:2rem;
     margin-right:.65rem;
     border-radius:9px;
-    background:#191b20;
-    color:#fff;
+    background:#272e30;
+    color:#ffa44d;
     font-size:.66rem;
     letter-spacing:.02em;
     vertical-align:middle;
@@ -162,13 +162,13 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
   nav a{
     padding:.45rem .6rem;
     border-radius:8px;
-    color:#596273;
+    color:#bfcaca;
     font-size:.9rem;
     font-weight:650;
     transition:background-color .16s ease,color .16s ease;
   }
-  nav a:hover{background:#fff;color:var(--text);text-decoration:none}
-  .nav-separator{width:1px;height:1rem;margin:0 .35rem;background:#d7dbe2}
+  nav a:hover{background:#303a3c;color:var(--text);text-decoration:none}
+  .nav-separator{width:1px;height:1rem;margin:0 .35rem;background:#546164}
   main{max-width:var(--page-width);min-height:80vh;margin:auto;padding:1.5rem}
   footer{
     display:flex;
@@ -182,7 +182,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     color:var(--muted);
     font-size:.88rem;
     border-top:1px solid var(--line);
-    background:rgba(255,255,255,.55);
+    background:#14191b;
   }
   footer a:hover{text-decoration:underline;text-underline-offset:.2em}
   .footer-links{display:flex;gap:1rem;flex-wrap:wrap}
@@ -204,7 +204,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     letter-spacing:-.06em;
     text-wrap:balance;
   }
-  .lead{max-width:46rem;margin:0;color:#535d6d;font-size:1.1rem;line-height:1.9}
+  .lead{max-width:46rem;margin:0;color:#c3cdcd;font-size:1.1rem;line-height:1.9}
   .actions{display:flex;gap:.7rem;flex-wrap:wrap;margin:1.65rem 0}
   .button{
     display:inline-flex;
@@ -212,17 +212,17 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     align-items:center;
     justify-content:center;
     padding:.68rem 1.05rem;
-    border:1px solid #3730a3;
+    border:1px solid #b96c39;
     border-radius:10px;
-    background:#3f3aa8;
+    background:#88401e;
     color:white;
     font-weight:750;
-    box-shadow:0 5px 16px rgba(63,58,168,.14);
+    box-shadow:0 5px 16px #0004;
     transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease;
   }
-  .button:hover{text-decoration:none;transform:translateY(-1px);background:#3730a3;box-shadow:0 8px 20px rgba(63,58,168,.19)}
-  .button.ghost{background:#fff;color:#353198;border-color:var(--line-strong);box-shadow:none}
-  .button.ghost:hover{background:#f8f8ff}
+  .button:hover{text-decoration:none;transform:translateY(-1px);background:#b96c39;box-shadow:0 8px 20px #0006}
+  .button.ghost{background:#30393a;color:#82e2e6;border-color:var(--line-strong);box-shadow:none}
+  .button.ghost:hover{background:#354143}
 
   .section{margin:clamp(4rem,8vw,6rem) 0}
   .section > h1{
@@ -244,7 +244,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
   }
   .section-heading h2{margin:0;font-size:clamp(1.55rem,3vw,2.05rem);line-height:1.2;letter-spacing:-.03em}
   .section-index{font-size:.72rem;font-weight:850;letter-spacing:.16em;color:var(--accent)}
-  .section-more{margin-left:auto;color:#4640bd;font-size:.9rem;font-weight:750}
+  .section-more{margin-left:auto;color:#82e2e6;font-size:.9rem;font-weight:750}
   .section-more:hover{text-decoration:underline;text-underline-offset:.22em}
 
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.1rem}
@@ -254,15 +254,15 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     padding:1.35rem;
     border:1px solid var(--line);
     border-radius:var(--radius);
-    background:rgba(255,255,255,.84);
-    box-shadow:0 1px 0 rgba(25,27,32,.02);
+    background:#22292b;
+    box-shadow:0 1px 0 #0003;
     transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background-color .16s ease;
   }
-  .card:hover{transform:translateY(-3px);border-color:#ccd1da;background:#fff;box-shadow:var(--shadow);text-decoration:none}
+  .card:hover{transform:translateY(-3px);border-color:#a86c3f;background:#30393a;box-shadow:var(--shadow);text-decoration:none}
   .card h2,.card h3{margin:.2rem 0 .65rem;line-height:1.35;letter-spacing:-.025em;text-wrap:balance}
   .card h2{font-size:1.25rem}
   .card h3{font-size:1.16rem}
-  .card p:not(.meta){margin:.55rem 0 0;color:#596273;line-height:1.72}
+  .card p:not(.meta){margin:.55rem 0 0;color:#bfcaca;line-height:1.72}
   .meta{margin:0;color:var(--muted);font-size:.82rem;font-variant-numeric:tabular-nums}
   .tag{
     display:inline-flex;
@@ -270,10 +270,10 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     min-height:24px;
     margin:.65rem .28rem 0 0;
     padding:.12rem .55rem;
-    border:1px solid #dfe2f3;
+    border:1px solid #536364;
     border-radius:999px;
     background:var(--accent-soft);
-    color:#4742a5;
+    color:#c9dbda;
     font-size:.74rem;
     font-weight:650;
   }
@@ -289,9 +289,9 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     padding:1.3rem;
     margin-bottom:.95rem;
     overflow:hidden;
-    border:1px solid #1b2042;
+    border:1px solid #566063;
     border-radius:14px;
-    background:linear-gradient(150deg,#171a34,#272b5e);
+    background:linear-gradient(150deg,#293538,#12191d);
     color:white;
     box-shadow:0 14px 30px rgba(23,26,52,.13);
     transition:transform .18s ease,box-shadow .18s ease;
@@ -299,9 +299,9 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
   .book-card:hover .book-cover{transform:translateY(-3px);box-shadow:0 18px 36px rgba(23,26,52,.18)}
   .book-cover-label{font-size:.68rem;letter-spacing:.15em;font-weight:800;opacity:.7}
   .book-cover-title{font-size:clamp(1.18rem,2.2vw,1.65rem);line-height:1.25;font-weight:850;letter-spacing:-.04em}
-  .book-cover-mark{height:4px;width:2.7rem;border-radius:999px;background:#fff;opacity:.9}
+  .book-cover-mark{height:4px;width:2.7rem;border-radius:999px;background:#30393a;opacity:.9}
   .book-info h3,.book-info h2{margin:.25rem 0 .45rem;line-height:1.35;letter-spacing:-.02em}
-  .book-info p:last-child{margin-bottom:0;color:#596273}
+  .book-info p:last-child{margin-bottom:0;color:#bfcaca}
 
   .connect-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
   .connect-card{
@@ -312,16 +312,16 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     gap:1rem;
     padding:1.2rem 1.3rem;
     border-radius:var(--radius);
-    background:#191b20;
+    background:#eff2ed;
     color:white;
     transition:transform .16s ease,background-color .16s ease;
   }
-  .connect-card:hover{transform:translateY(-2px);background:#252831;text-decoration:none}
+  .connect-card:hover{transform:translateY(-2px);background:#30393a;text-decoration:none}
   .connect-name{font-size:1.12rem;font-weight:800}
   .connect-handle{font-size:.86rem;opacity:.68}
 
   .article{max-width:820px;margin:clamp(2.8rem,7vw,5.5rem) auto 6rem}
-  .article > .meta{margin-bottom:.75rem;color:#7a8290}
+  .article > .meta{margin-bottom:.75rem;color:#adb7b7}
   .article > h1:first-of-type{
     max-width:17ch;
     margin:0 0 1rem;
@@ -346,13 +346,13 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
   .article > ul,.article > ol{padding-left:1.4rem;margin:1.15rem 0}
   .article > ul li,.article > ol li{margin:.35rem 0;padding-left:.15rem}
   .article > a,.article p a,.article li a,.article blockquote a{
-    color:#4338ca;
+    color:#82e2e6;
     text-decoration:underline;
     text-decoration-thickness:1px;
     text-underline-offset:.2em;
   }
-  .article strong{font-weight:780;color:#111318}
-  .article code:not(pre code){padding:.13em .38em;border:1px solid #e1e4e9;border-radius:5px;background:#f1f3f5;color:#30343b;font-size:.9em}
+  .article strong{font-weight:780;color:#f4f5f3}
+  .article code:not(pre code){padding:.13em .38em;border:1px solid #526064;border-radius:5px;background:#283437;color:#cce6e5;font-size:.9em}
   .article pre{
     max-width:100%;
     margin:1.6rem 0;
@@ -369,13 +369,13 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
   .article blockquote{
     margin:1.8rem 0;
     padding:.25rem 0 .25rem 1.15rem;
-    border-left:3px solid #8b86e7;
-    color:#4f5868;
+    border-left:3px solid #ff9d43;
+    color:#bfcaca;
   }
   .article blockquote p{margin:.55rem 0}
   .article table{display:block;max-width:100%;margin:1.7rem 0;overflow-x:auto;border-collapse:collapse;font-size:.92rem}
   .article th,.article td{padding:.65rem .75rem;border:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
-  .article th{background:#f1f3f6;font-weight:750}
+  .article th{background:#293538;font-weight:750}
   .article img{display:block;max-width:100%;height:auto;margin:1.9rem auto;border-radius:12px;border:1px solid var(--line)}
   .article hr{margin:3rem 0;border:0;border-top:1px solid var(--line)}
 
@@ -407,4 +407,37 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     html{scroll-behavior:auto}
     *,*::before,*::after{transition-duration:.001ms!important;animation-duration:.001ms!important;animation-iteration-count:1!important}
   }
+
+  /* Shared steel theme: chrome and controls are industrial; prose stays quiet. */
+  :root{color-scheme:dark;--signal:#82e2e6;--ember:#ff9d43;--panel:linear-gradient(145deg,#293133,#1b2123);--control:#303a3c;--control-hover:#3b484a;--ink:#101416}
+  .site-header{border-bottom:2px solid #b76527;gap:1rem}
+  .site-header nav a{border-radius:2px;min-height:44px;display:inline-flex;align-items:center}
+  .brand::before{border-radius:2px}
+  .button,.card,.connect-card,.tag{border-radius:3px}
+  .button{border-bottom:3px solid #442213;box-shadow:inset 0 1px #ffffff28,0 3px 0 #080b0c}
+  .button.ghost{background:var(--panel);border-bottom-color:#151b1d}
+  .card,.connect-card{background:var(--panel);border:1px solid var(--line-strong);border-left:3px solid #657a7a;box-shadow:0 3px 0 #080c0e}
+  .card:hover,.connect-card:hover{background:#30393a;border-color:var(--ember)}
+  .button:active,.card:active,.connect-card:active{transform:translateY(2px)}
+  .section:not(.steel-home .section){margin-top:clamp(1.7rem,4vw,3rem)}
+  .section > h1{overflow-wrap:anywhere}
+  .section-heading{border-bottom-color:#657073}
+  .section-heading h2{overflow-wrap:anywhere}
+  .article{color:var(--text);overflow-wrap:anywhere;line-height:1.85}
+  .article-entry-header h1{font-size:clamp(1.85rem,4.5vw,3.2rem);line-height:1.35;letter-spacing:-.035em;overflow-wrap:anywhere}
+  .article > h2{border-left:3px solid var(--ember);padding-left:.65rem}
+  .article pre{background:#151820;border-radius:4px;overflow-wrap:normal}
+  .article img{border-radius:4px}
+  .article :is(th,td) a{color:var(--signal);text-decoration:underline}
+  .article code:not(pre code){overflow-wrap:anywhere}
+  .article :is(h2,h3,h4){scroll-margin-top:7.5rem}
+  a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+  @media(max-width:820px){
+    .site-header{gap:.3rem;padding:.55rem 1rem .35rem}
+    .site-header nav a{padding:.35rem .55rem;font-size:.84rem}
+    .section:not(.steel-home .section){margin-top:1.6rem}
+    .article{margin-top:1.8rem}
+  }
+  @media(max-width:640px){.book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.card{border-radius:3px}}
+  @media(prefers-reduced-motion:reduce){.button:active,.card:active,.connect-card:active{transform:none}}
 </style>

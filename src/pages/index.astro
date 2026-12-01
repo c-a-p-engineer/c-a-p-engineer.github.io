@@ -86,18 +86,14 @@ const jsonLd = {
     <div class="hero-copy">
       <p class="field-kicker"><span>HUMAN</span> × <b>AI</b> TECH BLOG</p>
       <h1 id="home-heading"><span>読め。刺され。</span><em>残れ。</em></h1>
-      <p class="hero-lead">こぴぺたんと綴理が、作って試した技術を、<br class="desktop-break"/>サクサク読める形で叩き込む。</p>
+      <p class="hero-lead">実際に作って試した技術を、<br class="desktop-break"/>サクサク読める形で叩き込む。</p>
       <div class="field-actions">
         <a class="field-button primary" href="/articles/">記事を読む <span aria-hidden="true">→</span></a>
         <a class="field-button" href="/projects/">Projects <span aria-hidden="true">→</span></a>
         <a class="field-search" href="/search/" aria-label="記事を検索">検索 <span aria-hidden="true">↗</span></a>
         <a class="field-search support-link" href="/support/">活動支援 <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="crew" aria-label="共同制作者">
-        <span class="crew-human"><img src="/images/copipetan-operator.webp" alt="" width="48" height="48" decoding="async" /> <span>こぴぺたん <small>HUMAN</small></span></span>
-        <span class="crew-x" aria-hidden="true">×</span>
-        <span><b aria-hidden="true">TS</b> 綴理 <small>AI</small></span>
-      </div>
+
     </div>
   </section>
 
@@ -286,13 +282,13 @@ const jsonLd = {
   .field-button:hover{border-color:var(--ember);box-shadow:inset 0 0 12px #ff9d4333}
   .field-button:active,.field-log:active,.dispatch-card:active{transform:translateY(2px) scale(.99);box-shadow:inset 0 0 0 1px var(--signal)}
   .field-search{color:var(--signal);padding:.65rem .2rem;font-weight:700;min-height:44px;display:inline-flex;align-items:center;gap:.3rem}
-  .crew{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:.86rem;font-weight:750}
-  .crew>span:not(.crew-x){display:flex;gap:.45rem;align-items:center;padding:.35rem .6rem;background:#1c2528e6;border:1px solid #546164;border-left:2px solid var(--signal)}
-  .crew>span:last-child{border-left-color:var(--ember)}
-  .crew b{font:800 .8rem ui-monospace,monospace;color:var(--signal)}
-  .crew>span:last-child b{color:var(--ember)}
-  .crew small{font:.62rem ui-monospace,monospace;color:#aeb8b6}
-  .crew-x{color:#aab6b6}
+
+
+
+
+
+
+
   .dispatch-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,35%);gap:1.1rem;align-items:center;padding:clamp(1rem,3vw,1.65rem);border:1px solid #677372;border-left:4px solid var(--signal);background:linear-gradient(125deg,#263033,#151b1e);transition:transform .12s,border-color .12s}
   .dispatch-card:hover{border-color:var(--signal)}
   .dispatch-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border:1px solid #657572;background:#101719}
@@ -329,8 +325,8 @@ const jsonLd = {
     .field-actions{gap:.45rem;margin:.95rem 0}
     .field-button{flex:1;min-width:0;padding:.55rem .65rem;gap:.3rem;font-size:.95rem}
     .field-search{flex-basis:100%;min-height:44px;padding:.35rem .15rem}
-    .crew{gap:.35rem;font-size:.78rem}
-    .crew small{display:none}
+
+
     .dispatch-card{gap:.7rem;grid-template-columns:minmax(0,1fr) minmax(70px,29%);padding:.85rem}
     .dispatch-card h3{font-size:1.2rem}
     .dispatch-summary{font-size:.82rem}
@@ -354,9 +350,9 @@ const jsonLd = {
   .field-button{box-shadow:inset 0 1px #c3cbc23d,inset 0 -1px #101416,0 3px 0 #070a0b}
   .field-button.primary{background:linear-gradient(135deg,#b65323,#783217);border-color:#e5a36f}
   .field-button:active{box-shadow:inset 0 0 0 1px var(--signal)}
-  .crew .crew-human{padding:0 .6rem 0 .15rem;gap:.35rem;min-height:44px}
-  .crew-human img{display:block;width:44px;height:44px;object-fit:contain;flex:none}
-  .crew>span:last-child{min-height:44px}
+
+
+
   .field-log,.dispatch-card{box-shadow:inset 0 1px #a9b7b218,0 3px 0 #080c0e}
   .field-log{border-left-color:#657a7a}
   .log-number{background:linear-gradient(135deg,#334042,#182123)}
@@ -369,9 +365,9 @@ const jsonLd = {
     .steel-hero h1 em{display:inline-block;margin-top:.06em}
     .field-actions{margin:.85rem 0}
     .field-search{flex-basis:auto;min-height:44px;padding:.35rem .1rem;font-size:.8rem}
-    .crew .crew-human{min-height:42px}
-    .crew-human img{width:40px;height:40px}
-    .crew>span:last-child{min-height:42px}
+
+
+
   }
   @media(max-width:390px){.field-search{flex-basis:100%;min-height:44px;padding:0}.steel-hero h1{font-size:clamp(2rem,8vw,2.5rem)}}
 

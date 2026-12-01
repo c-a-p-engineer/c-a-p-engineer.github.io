@@ -132,24 +132,24 @@ const description = 'Copy & Paste Engineerの技術記事を、タイトル・�
 <style>
   .search-page{max-width:980px;margin-top:clamp(3rem,7vw,5.5rem)}
   .search-page > .lead{max-width:760px}
-  .search-form{margin:2.2rem 0 1.25rem;padding:1.2rem;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.84)}
-  .search-form > label{display:block;margin-bottom:.45rem;font-size:.82rem;font-weight:800;color:#596273}
+  .search-form{margin:2.2rem 0 1.25rem;padding:1.2rem;border:1px solid var(--line);border-radius:3px;background:var(--panel)}
+  .search-form > label{display:block;margin-bottom:.45rem;font-size:.82rem;font-weight:800;color:var(--muted)}
   .search-control{display:grid;grid-template-columns:1fr auto;gap:.65rem}
-  .search-control input{width:100%;min-height:48px;padding:.72rem .85rem;border:1px solid var(--line-strong);border-radius:10px;background:#fff;color:var(--text);font:inherit;font-size:1rem}
-  .search-control input:focus{outline:3px solid rgba(79,70,229,.2);border-color:#8b87d8}
-  .search-control button{min-width:88px;border:1px solid #3730a3;border-radius:10px;background:#3f3aa8;color:#fff;font:inherit;font-weight:750;cursor:pointer}
-  .search-help{margin:.65rem 0 0;color:#7a8290;font-size:.78rem}
+  .search-control input{width:100%;min-height:48px;padding:.72rem .85rem;border:1px solid var(--line-strong);border-radius:3px;background:var(--control);color:var(--text);font:inherit;font-size:1rem}
+  .search-control input:focus{outline:3px solid #66e0e5;border-color:var(--signal)}
+  .search-control button{min-width:88px;border:1px solid #b96c39;border-radius:3px;background:#88401e;color:#fff;font:inherit;font-weight:750;cursor:pointer}
+  .search-help{margin:.65rem 0 0;color:var(--muted);font-size:.78rem}
   .search-summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:1rem 0}
-  .search-summary p{margin:0;color:#667085;font-size:.9rem}
-  .search-summary a{color:#4640bd;font-size:.86rem;font-weight:750}
+  .search-summary p{margin:0;color:var(--muted);font-size:.9rem}
+  .search-summary a{color:var(--signal);font-size:.86rem;font-weight:750}
   .search-results{display:grid;gap:.8rem}
-  .search-result{display:block;padding:1.1rem 1.2rem;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.84);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
-  .search-result:hover{transform:translateY(-2px);border-color:#ccd1da;box-shadow:0 12px 28px rgba(25,27,32,.07);text-decoration:none}
+  .search-result{display:block;padding:1.1rem 1.2rem;border:1px solid var(--line);border-radius:3px;background:var(--panel);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+  .search-result:hover{transform:translateY(-2px);border-color:var(--ember);box-shadow:0 12px 28px rgba(25,27,32,.07);text-decoration:none}
   .search-result[hidden]{display:none}
   .search-result h2{margin:.2rem 0 .45rem;font-size:1.15rem;line-height:1.4;letter-spacing:-.02em}
-  .result-description{margin:0;color:#596273;line-height:1.65}
+  .result-description{margin:0;color:var(--muted);line-height:1.65}
   .result-labels{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.8rem}
-  .result-labels span{padding:.12rem .48rem;border:1px solid #e0e3ee;border-radius:999px;background:#f6f7ff;color:#5652a5;font-size:.68rem;font-weight:650}
+  .result-labels span{padding:.12rem .48rem;border:1px solid var(--line-strong);border-radius:3px;background:var(--control);color:var(--signal);font-size:.68rem;font-weight:650}
   @media(max-width:600px){
     .search-control{grid-template-columns:1fr}
     .search-control button{min-height:44px}

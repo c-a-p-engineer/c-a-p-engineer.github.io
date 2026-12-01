@@ -164,16 +164,16 @@ const jsonLd = {
 
 <style>
   .article-archive{margin-top:clamp(3rem,7vw,5.5rem)}
-  .archive-intro{display:flex;gap:1rem;align-items:flex-end;justify-content:space-between;margin:0 0 1.4rem;color:#596273}
+  .archive-intro{display:flex;gap:1rem;align-items:flex-end;justify-content:space-between;margin:0 0 1.4rem;color:var(--muted)}
   .archive-intro p{margin:0}
-  .archive-search{display:inline-block;margin-top:.45rem;color:#4640bd;font-size:.88rem;font-weight:750}
+  .archive-search{display:inline-block;margin-top:.45rem;color:var(--signal);font-size:.88rem;font-weight:750}
   .archive-search:hover{text-decoration:underline;text-underline-offset:.22em}
-  .filter-status{flex:0 0 auto;font-size:.86rem;font-weight:700;color:#666d7b}
+  .filter-status{flex:0 0 auto;font-size:.86rem;font-weight:700;color:var(--muted)}
   .taxonomy-panel{
     margin:0 0 1.6rem;
     border:1px solid var(--line);
-    border-radius:14px;
-    background:rgba(255,255,255,.72);
+    border-radius:3px;
+    background:var(--panel);
   }
   .taxonomy-panel > summary{
     cursor:pointer;
@@ -184,27 +184,27 @@ const jsonLd = {
   }
   .taxonomy-panel[open] > summary{border-bottom:1px solid var(--line)}
   .taxonomy-content{padding:1rem}
-  .taxonomy-group + .taxonomy-group{margin-top:1rem;padding-top:1rem;border-top:1px solid #eceef2}
-  .taxonomy-title{margin:0 0 .55rem;color:#747b88;font-size:.76rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  .taxonomy-group + .taxonomy-group{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--line)}
+  .taxonomy-title{margin:0 0 .55rem;color:var(--muted);font-size:.76rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
   .taxonomy-chips{display:flex;flex-wrap:wrap;gap:.42rem}
   .taxonomy-chips button,.filter-reset{
     appearance:none;
-    border:1px solid #dfe2e8;
-    border-radius:999px;
-    background:#fff;
-    color:#4d5665;
+    border:1px solid var(--line-strong);
+    border-radius:3px;
+    background:var(--control);
+    color:var(--text);
     cursor:pointer;
     font:inherit;
     font-size:.78rem;
     font-weight:650;
   }
   .taxonomy-chips button{padding:.28rem .62rem}
-  .taxonomy-chips button span{margin-left:.35rem;color:#9298a3;font-size:.69rem}
-  .taxonomy-chips button:hover,.taxonomy-chips button.is-active{border-color:#a7a4df;background:#f1f1ff;color:#38358c}
+  .taxonomy-chips button span{margin-left:.35rem;color:var(--muted);font-size:.69rem}
+  .taxonomy-chips button:hover,.taxonomy-chips button.is-active{border-color:var(--ember);background:var(--control-hover);color:var(--signal)}
   .taxonomy-more{margin-top:.65rem}
-  .taxonomy-more > summary{cursor:pointer;color:#5f6571;font-size:.78rem;font-weight:700}
+  .taxonomy-more > summary{cursor:pointer;color:var(--muted);font-size:.78rem;font-weight:700}
   .taxonomy-chips-more{margin-top:.65rem}
-  .filter-reset{margin-top:1rem;padding:.34rem .7rem;background:#f8f8fa}
+  .filter-reset{margin-top:1rem;padding:.34rem .7rem;background:var(--control)}
   .article-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
   .article-card[hidden]{display:none}
 

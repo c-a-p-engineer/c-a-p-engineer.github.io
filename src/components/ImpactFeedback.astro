@@ -1,53 +1,185 @@
-<button type="button" class="impact-toggle" data-impact-toggle aria-pressed="true" hidden>弾痕演出 ON</button>
+<span class="impact-settings" data-impact-settings hidden>
+  <button type="button" data-impact-toggle aria-pressed="true">弾痕 ON</button>
+  <button type="button" data-impact-sound aria-pressed="false">SE OFF</button>
+  <button type="button" data-impact-vibration aria-pressed="true">振動 ON</button>
+  <button type="button" data-impact-test aria-label="演出を試す。長押しで連射">試射 / 長押し</button>
+</span>
 <script>
+  const settings = document.querySelector<HTMLElement>('[data-impact-settings]');
   const toggle = document.querySelector<HTMLButtonElement>('[data-impact-toggle]');
+  const sound = document.querySelector<HTMLButtonElement>('[data-impact-sound]');
+  const vibration = document.querySelector<HTMLButtonElement>('[data-impact-vibration]');
+  const test = document.querySelector<HTMLButtonElement>('[data-impact-test]');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let enabled = true;
-  try { enabled = localStorage.getItem('impact-feedback') !== 'off'; } catch {}
-  const marks = new Set<HTMLElement>();
-  const clear = () => { for (const mark of marks) mark.remove(); marks.clear(); };
-  const sync = () => {
-    if (!toggle) return;
-    toggle.hidden = reduced.matches;
-    toggle.setAttribute('aria-pressed', String(enabled));
-    toggle.textContent = '弾痕演出 ' + (enabled ? 'ON' : 'OFF');
-    if (!enabled || reduced.matches) clear();
+  const read = (key: string, fallback: boolean) => {
+    try { const value = localStorage.getItem(key); return value === null ? fallback : value === 'on'; }
+    catch { return fallback; }
   };
-  toggle?.addEventListener('click', () => {
-    enabled = !enabled;
-    try { localStorage.setItem('impact-feedback', enabled ? 'on' : 'off'); } catch {}
-    sync();
-  });
-  reduced.addEventListener('change', sync);
-  sync();
-  document.addEventListener('click', (event) => {
-    if (!enabled || reduced.matches || event.defaultPrevented || event.detail === 0 || event.button !== 0) return;
-    if (!(event.target instanceof Element)) return;
-    if (event.target.closest('input,textarea,select,label,[contenteditable],pre,code,iframe,ins.adsbygoogle,[data-ad-slot],[data-impact-toggle]')) return;
-    if (window.getSelection()?.toString()) return;
-    if (marks.size >= 6) {
-      const oldest = marks.values().next().value;
-      if (oldest) { oldest.remove(); marks.delete(oldest); }
+  const save = (key: string, value: boolean) => {
+    try { localStorage.setItem(key, value ? 'on' : 'off'); } catch {}
+  };
+  let enabled = read('impact-feedback', true);
+  let soundEnabled = read('impact-sound', false);
+  let vibrationEnabled = read('impact-vibration', true);
+  const canVibrate = typeof navigator.vibrate === 'function';
+  const AudioCtor = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  let audio: AudioContext | undefined;
+  let output: GainNode | undefined;
+  let noise: AudioBuffer | undefined;
+  let holding: { id: number; x: number; y: number; fired: boolean } | undefined;
+  let delay: number | undefined;
+  let repeat: number | undefined;
+  let shots = 0;
+  let lastHold = { x: -100, y: -100, time: -1000 };
+  const marks = new Set<HTMLElement>();
+  const stop = () => {
+    if (delay !== undefined) window.clearTimeout(delay);
+    if (repeat !== undefined) window.clearInterval(repeat);
+    delay = repeat = undefined;
+    holding = undefined;
+  };
+  const clear = () => { for (const mark of marks) mark.remove(); marks.clear(); };
+  const label = (button: HTMLButtonElement | null, name: string, value: boolean) => {
+    if (!button) return;
+    button.textContent = name + (value ? ' ON' : ' OFF');
+    button.setAttribute('aria-pressed', String(value));
+  };
+  const sync = () => {
+    if (settings) settings.hidden = reduced.matches;
+    label(toggle, '弾痕', enabled);
+    label(sound, 'SE', soundEnabled);
+    label(vibration, '振動', vibrationEnabled);
+    if (sound) sound.disabled = !AudioCtor;
+    if (vibration) { vibration.disabled = !canVibrate; if (!canVibrate) vibration.textContent = '振動 非対応'; }
+    if (output && audio) output.gain.setValueAtTime(soundEnabled && enabled && !reduced.matches ? .25 : 0, audio.currentTime);
+    if (!enabled || reduced.matches) { stop(); clear(); }
+  };
+  const unlockAudio = () => {
+    if (!enabled || !soundEnabled || reduced.matches || !AudioCtor) return;
+    try {
+      if (!audio) {
+        audio = new AudioCtor();
+        output = audio.createGain();
+        output.gain.value = .25;
+        output.connect(audio.destination);
+        noise = audio.createBuffer(1, Math.ceil(audio.sampleRate * .16), audio.sampleRate);
+        const samples = noise.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+      }
+      if (audio.state === 'suspended') void audio.resume().catch(() => {});
+    } catch {}
+  };
+  const play = () => {
+    if (!soundEnabled || !audio || !output || !noise || audio.state !== 'running') return;
+    const t = audio.currentTime;
+    const burst = audio.createBufferSource();
+    burst.buffer = noise;
+    const filter = audio.createBiquadFilter();
+    filter.type = 'lowpass'; filter.frequency.setValueAtTime(4200, t); filter.frequency.exponentialRampToValueAtTime(300, t + .09);
+    const gain = audio.createGain(); gain.gain.setValueAtTime(.32, t); gain.gain.exponentialRampToValueAtTime(.001, t + .13);
+    burst.connect(filter).connect(gain).connect(output); burst.start(t); burst.stop(t + .14);
+    const thump = audio.createOscillator(); const thumpGain = audio.createGain();
+    thump.type = 'triangle'; thump.frequency.setValueAtTime(145, t); thump.frequency.exponentialRampToValueAtTime(46, t + .09);
+    thumpGain.gain.setValueAtTime(.23, t); thumpGain.gain.exponentialRampToValueAtTime(.001, t + .11);
+    thump.connect(thumpGain).connect(output); thump.start(t); thump.stop(t + .12);
+    // Two damped metallic resonances suggest a casing bouncing against steel.
+    for (const [offset, frequency, level] of [[.18, 2450, .095], [.26, 3100, .045]]) {
+      const osc = audio.createOscillator(), g = audio.createGain();
+      osc.type = 'sine'; osc.frequency.value = frequency;
+      const at = t + offset; g.gain.setValueAtTime(.001, at); g.gain.linearRampToValueAtTime(level, at + .002); g.gain.exponentialRampToValueAtTime(.001, at + .075);
+      osc.connect(g).connect(output); osc.start(at); osc.stop(at + .08);
     }
-    const mark = document.createElement('span');
-    mark.className = 'steel-impact';
-    mark.setAttribute('aria-hidden', 'true');
-    mark.style.left = event.clientX + 'px';
-    mark.style.top = event.clientY + 'px';
-    document.body.append(mark);
-    marks.add(mark);
-    window.setTimeout(() => { mark.remove(); marks.delete(mark); }, 850);
+  };
+  const impact = (x: number, y: number) => {
+    if (!enabled || reduced.matches || document.hidden) return;
+    if (marks.size >= 8) { const oldest = marks.values().next().value; if (oldest) { oldest.remove(); marks.delete(oldest); } }
+    const mark = document.createElement('span'); mark.className = 'steel-impact'; mark.setAttribute('aria-hidden', 'true');
+    mark.style.left = x + 'px'; mark.style.top = y + 'px';
+    mark.style.setProperty('--angle', Math.round(Math.random() * 360) + 'deg');
+    for (const name of ['impact-hole','impact-spark','impact-smoke','impact-casing']) {
+      const part = document.createElement('i'); part.className = name; mark.append(part);
+    }
+    document.body.append(mark); marks.add(mark);
+    window.setTimeout(() => { mark.remove(); marks.delete(mark); }, 1250);
+    if (vibrationEnabled && canVibrate) { try { navigator.vibrate(12); } catch {} }
+    play();
+  };
+  toggle?.addEventListener('click', () => { enabled = !enabled; save('impact-feedback', enabled); sync(); });
+  sound?.addEventListener('click', () => { soundEnabled = !soundEnabled; save('impact-sound', soundEnabled); unlockAudio(); sync(); });
+  vibration?.addEventListener('click', () => { vibrationEnabled = !vibrationEnabled; save('impact-vibration', vibrationEnabled); if (vibrationEnabled && canVibrate) { try { navigator.vibrate(12); } catch {} } sync(); });
+  reduced.addEventListener('change', sync);
+  const excluded = 'input,textarea,select,label,[contenteditable],pre,code,iframe,ins.adsbygoogle,[data-ad-slot],[data-impact-settings]';
+  const interactive = 'a,button,summary,[role="button"],[role="link"],article,p,h1,h2,h3,h4,h5,h6,li,td,th,img:not(.hangar-art)';
+  document.addEventListener('pointerdown', event => {
+    if (!enabled || reduced.matches || !event.isPrimary || event.button !== 0 || !(event.target instanceof Element)) return;
+    const isTest = !!event.target.closest('[data-impact-test]');
+    if (!isTest && event.target.closest(excluded)) return;
+    unlockAudio();
+    if (!isTest && event.target.closest(interactive)) return;
+    stop();
+    holding = { id: event.pointerId, x: event.clientX, y: event.clientY, fired: false };
+    delay = window.setTimeout(() => {
+      if (!holding || window.getSelection()?.toString()) { stop(); return; }
+      shots = 0;
+      const fire = () => {
+        if (!holding || document.hidden) { stop(); return; }
+        if (shots >= 12) { if (repeat !== undefined) window.clearInterval(repeat); repeat = undefined; return; }
+        holding.fired = true;
+        lastHold = { x: holding.x, y: holding.y, time: performance.now() };
+        impact(holding.x + (Math.random() - .5) * 14, holding.y + (Math.random() - .5) * 14);
+        shots++;
+      };
+      fire(); if (holding) repeat = window.setInterval(fire, 125);
+    }, 360);
   }, { passive: true });
+  document.addEventListener('pointermove', event => {
+    if (holding?.id === event.pointerId && Math.hypot(event.clientX - holding.x, event.clientY - holding.y) > 12) stop();
+  }, { passive: true });
+  document.addEventListener('pointerup', event => {
+    if (holding?.id === event.pointerId) {
+      if (holding.fired) lastHold = { x: holding.x, y: holding.y, time: performance.now() };
+      stop();
+    }
+  }, { passive: true });
+  document.addEventListener('pointercancel', stop, { passive: true });
+  window.addEventListener('blur', stop);
+  window.addEventListener('scroll', stop, { passive: true });
+  document.addEventListener('visibilitychange', stop);
+  document.addEventListener('contextmenu', event => {
+    if (!(event.target instanceof Element) || !event.target.closest('[data-impact-test]')) stop();
+  });
+  test?.addEventListener('contextmenu', event => event.preventDefault());
+  document.addEventListener('click', event => {
+    if (!enabled || reduced.matches || event.defaultPrevented || event.button !== 0 || !(event.target instanceof Element)) return;
+    const isTest = !!event.target.closest('[data-impact-test]');
+    if (!isTest && (event.detail === 0 || event.target.closest(excluded))) return;
+    if (window.getSelection()?.toString()) return;
+    if (performance.now() - lastHold.time < 450 && Math.hypot(event.clientX - lastHold.x, event.clientY - lastHold.y) < 24) return;
+    unlockAudio();
+    if (event.detail === 0 && isTest && test) {
+      const rect = test.getBoundingClientRect(); impact(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    } else impact(event.clientX, event.clientY);
+  }, { passive: true });
+  sync();
 </script>
 <style is:global>
-  .impact-toggle{appearance:none;background:var(--surface);border:1px solid var(--line-strong);color:var(--muted);font:inherit;font-size:.75rem;padding:.4rem .55rem;min-height:44px;cursor:pointer}
-  .impact-toggle[hidden]{display:none}
-  .impact-toggle:hover{border-color:var(--ember);color:var(--text)}
-  .steel-impact{position:fixed;z-index:70;width:30px;height:30px;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 48% 50%,#070809 0 18%,#343a3a 20% 26%,#999f97 30%,#252b2b 36%,transparent 56%);filter:drop-shadow(0 1px 1px #0009);animation:impact-fade .85s ease-out forwards}
-  .steel-impact::before{content:"";position:absolute;inset:-9px;background:conic-gradient(from 17deg,transparent 0 12%,#ffcf7c 13% 14%,transparent 15% 30%,#ffc06b 31% 32%,transparent 33% 58%,#ffdfab 59% 60%,transparent 61% 80%,#ff9d43 81% 82%,transparent 83%);mask-image:radial-gradient(circle,transparent 15%,#000 30%,transparent 70%);animation:impact-spark .18s ease-out forwards}
-  .steel-impact::after{content:"";position:absolute;inset:-5px;border:1px solid #b9c7c4;border-radius:50%;animation:impact-ring .28s ease-out forwards}
-  @keyframes impact-fade{0%{opacity:.95}55%{opacity:.85}100%{opacity:0}}
-  @keyframes impact-spark{0%{opacity:.9;transform:scale(.55)}100%{opacity:0;transform:scale(1.3)}}
-  @keyframes impact-ring{0%{opacity:.65;transform:scale(.55)}100%{opacity:0;transform:scale(1.5)}}
-  @media(prefers-reduced-motion:reduce){.steel-impact,.impact-toggle{display:none}}
+  .impact-settings{display:inline-flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+  .impact-settings[hidden]{display:none}
+  .impact-settings button{appearance:none;background:var(--surface);border:1px solid var(--line-strong);color:var(--muted);font:inherit;font-size:.75rem;padding:.4rem .55rem;min-height:44px;cursor:pointer}
+  .impact-settings button[aria-pressed="true"]{color:var(--signal)}
+  .impact-settings button:hover:not(:disabled){border-color:var(--ember);color:var(--text)}
+  .impact-settings button:disabled{opacity:.6;cursor:default}
+  .impact-settings [data-impact-test]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  .steel-impact{position:fixed;z-index:70;width:32px;height:32px;pointer-events:none;transform:translate(-50%,-50%);animation:impact-fade 1.25s ease-out forwards}
+  .steel-impact i{display:block;position:absolute;pointer-events:none}
+  .impact-hole{inset:0;border-radius:50%;background:radial-gradient(circle at 48% 50%,#030404 0 15%,#202524 19% 23%,#a4aaa1 26% 29%,#3c4240 32%,#15191a 38%,transparent 64%);filter:drop-shadow(0 1px 2px #000b);transform:rotate(var(--angle))}
+  .impact-hole::after{content:"";position:absolute;inset:2px;background:conic-gradient(transparent 0 12%,#8e928a 13% 14%,transparent 15% 30%,#797f79 31% 32%,transparent 33% 58%,#a1a59b 59% 60%,transparent 61% 80%,#6c746e 81% 82%,transparent 83%);mask-image:radial-gradient(circle,transparent 20%,#000 35%,transparent 70%)}
+  .impact-spark{inset:-13px;background:conic-gradient(from 17deg,transparent 0 12%,#ffcf7c 13% 14%,transparent 15% 30%,#ffc06b 31% 32%,transparent 33% 58%,#ffdfab 59% 60%,transparent 61% 80%,#ff9d43 81% 82%,transparent 83%);mask-image:radial-gradient(circle,transparent 15%,#000 30%,transparent 70%);animation:impact-spark .2s ease-out forwards}
+  .impact-smoke{inset:-9px;border-radius:50%;background:radial-gradient(ellipse at 40% 55%,#bbc2b76b, #84918c45 33%,transparent 67%);animation:impact-smoke .95s ease-out forwards}
+  .impact-casing{left:65%;top:44%;width:6px;height:14px;border:1px solid #6a4b19;border-radius:1px;background:linear-gradient(90deg,#8b5a24,#e6ba63 42%,#b17a31 74%,#6d4a1d);box-shadow:inset 0 -2px #e2c07a,inset 0 2px #503a1d;animation:impact-casing .58s cubic-bezier(.15,.4,.65,1) forwards}
+  @keyframes impact-fade{0%,65%{opacity:.95}100%{opacity:0}}
+  @keyframes impact-spark{0%{opacity:.95;transform:scale(.55) rotate(var(--angle))}100%{opacity:0;transform:scale(1.4) rotate(var(--angle))}}
+  @keyframes impact-smoke{0%{opacity:.65;transform:translate(0,0) scale(.35)}45%{opacity:.5;transform:translate(6px,-13px) scale(1.1)}100%{opacity:0;transform:translate(12px,-29px) scale(1.8)}}
+  @keyframes impact-casing{0%{opacity:0;transform:translate(0,0) rotate(-20deg)}12%{opacity:1}42%{transform:translate(29px,-28px) rotate(160deg)}78%{opacity:1;transform:translate(49px,22px) rotate(290deg)}100%{opacity:0;transform:translate(62px,35px) rotate(380deg)}}
+  @media(prefers-reduced-motion:reduce){.steel-impact,.impact-settings{display:none}}
 </style>

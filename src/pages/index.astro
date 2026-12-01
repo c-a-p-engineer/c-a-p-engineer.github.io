@@ -110,7 +110,7 @@ const jsonLd = {
       <a class="dispatch-card" href={`/${recent[0].data.legacySlug}/`}>
         <div class="dispatch-copy">
           <p class="field-kicker"><span>◈ FIELD REPORT / 最新記事</span></p>
-          <h2>{recent[0].data.title}</h2>
+          <h3>{recent[0].data.title}</h3>
           <p class="dispatch-summary">{recent[0].data.description}</p>
           <span class="dispatch-link">記事を読む →</span>
         </div>
@@ -170,6 +170,7 @@ const jsonLd = {
         </a>;
       })}
     </div>
+    {group.title === "商業出版" && <p class="book-promo-news"><a href="https://news.nextpublishing.jp/news/detail/1642/" target="_blank" rel="noopener noreferrer">インプレスの刊行ニュース →</a></p>}
     </div>
     ))}
     <a class="field-button section-cta" href="/books/">すべての書籍を見る <span aria-hidden="true">→</span></a>
@@ -309,7 +310,7 @@ const jsonLd = {
   .dispatch-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,35%);gap:1.1rem;align-items:center;padding:clamp(1rem,3vw,1.65rem);border:1px solid #677372;border-left:4px solid var(--signal);background:linear-gradient(125deg,#263033,#151b1e);transition:transform .12s,border-color .12s}
   .dispatch-card:hover{border-color:var(--signal)}
   .dispatch-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border:1px solid #657572;background:#101719}
-  .dispatch-card h2{font-size:clamp(1.35rem,3vw,2rem);line-height:1.35;margin:.3rem 0 .55rem;overflow-wrap:anywhere}
+  .dispatch-card h3{font-size:clamp(1.35rem,3vw,2rem);line-height:1.35;margin:.3rem 0 .55rem;overflow-wrap:anywhere}
   .dispatch-summary{color:#b8c4c4;font-size:.9rem;margin:0 0 .5rem;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
   .dispatch-link{color:var(--signal);font-size:.86rem;font-weight:800}
   .steel-home .section{margin:2.6rem 0}
@@ -345,7 +346,7 @@ const jsonLd = {
     .crew{gap:.35rem;font-size:.78rem}
     .crew small{display:none}
     .dispatch-card{gap:.7rem;grid-template-columns:minmax(0,1fr) minmax(70px,29%);padding:.85rem}
-    .dispatch-card h2{font-size:1.2rem}
+    .dispatch-card h3{font-size:1.2rem}
     .dispatch-summary{font-size:.82rem}
     .steel-home .section{margin:1.8rem 0}
     .steel-home .section-heading{gap:.45rem}

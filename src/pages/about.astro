@@ -43,9 +43,9 @@ const jsonLd = {
     <p class="lead">ソフトウェア、生成AI、OSS、自動化を中心に、実際に作って、試して、分かったことをコード・記事・書籍として残しています。</p>
 
     <div class="about-stats" aria-label="活動概要">
-      <div><strong>{projects.length}</strong><span>Projects</span></div>
-      <div><strong>{allArticles.length}</strong><span>Articles</span></div>
-      <div><strong>{books.length}</strong><span>Books</span></div>
+      <a href="/projects/" aria-label={`プロジェクト一覧（${projects.length}件）`}><strong>{projects.length}</strong><span>Projects</span><span class="stat-arrow" aria-hidden="true">→</span></a>
+      <a href="/articles/" aria-label={`記事一覧（${allArticles.length}件）`}><strong>{allArticles.length}</strong><span>Articles</span><span class="stat-arrow" aria-hidden="true">→</span></a>
+      <a href="/books/" aria-label={`書籍一覧（${books.length}件）`}><strong>{books.length}</strong><span>Books</span><span class="stat-arrow" aria-hidden="true">→</span></a>
     </div>
 
     <section class="about-block" aria-labelledby="about-work">
@@ -127,7 +127,12 @@ const jsonLd = {
   .about-page{max-width:1040px;margin-top:clamp(3rem,7vw,5.5rem)}
   .about-page > .lead{max-width:760px}
   .about-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:2.2rem 0 5rem}
-  .about-stats > div{padding:1.2rem 1.3rem;border:1px solid var(--line);border-radius:3px;background:var(--panel)}
+  .about-stats > a{position:relative;display:block;min-width:0;padding:1.2rem 1.3rem;border:1px solid var(--line);border-radius:3px;background:var(--panel);transition:border-color .15s,transform .15s,box-shadow .15s}
+  .about-stats > a:hover{border-color:var(--ember);box-shadow:0 3px 0 #080c0e}
+  .about-stats > a:active{transform:translateY(2px)}
+  .about-stats > a:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+  .about-stats .stat-arrow{position:absolute;right:1.1rem;top:1rem;color:var(--ember);font-size:1rem}
+  @media(prefers-reduced-motion:reduce){.about-stats > a:active{transform:none}}
   .about-stats strong{display:block;font-size:2rem;line-height:1.2;letter-spacing:-.04em}
   .about-stats span{color:var(--muted);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.08em}
   .about-block{margin:4.5rem 0}
@@ -150,7 +155,7 @@ const jsonLd = {
   @media(max-width:760px){
     .about-grid{grid-template-columns:1fr}
     .about-stats{grid-template-columns:1fr 1fr 1fr;gap:.65rem}
-    .about-stats > div{padding:1rem}
+    .about-stats > a{padding:1rem}
     .about-stats strong{font-size:1.55rem}
   }
   @media(max-width:560px){

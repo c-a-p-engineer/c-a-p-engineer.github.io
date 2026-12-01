@@ -10,7 +10,9 @@ const taxonomySlug = (value: string) => value.trim().toLowerCase().replace(/\s+/
 const resolvePublicPath = (value?: string) => {
   if (!value) return undefined;
   if (/^https?:\/\//.test(value) || value.startsWith('/')) return value;
-  return `/${value}`;
+  if (value.startsWith('images/')) return `/${value}`;
+  const fileName = value.split('/').filter(Boolean).at(-1);
+  return fileName ? `/legacy-assets/${entry.data.legacySlug}/${fileName}` : undefined;
 };
 
 export async function getStaticPaths() {
@@ -85,7 +87,7 @@ const articleJsonLd = {
   publisher: { '@id': authorId },
   isPartOf: {
     '@type': 'Blog',
-    name: 'Copy & Paste Engineer',
+    name: 'こぴぺたんろぐ',
     url: new URL('/', siteOrigin).href,
   },
   wordCount: proseCharacters,

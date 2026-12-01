@@ -3,7 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import { techBookFestOgp } from '../lib';
 interface Props {
   book: CollectionEntry<'books'>;
-  heading?: 'h2' | 'h4';
+  heading?: 'h2' | 'h3' | 'h4';
 }
 const { book, heading = 'h2' } = Astro.props;
 const Heading = heading;
@@ -35,7 +35,7 @@ const external = Boolean(href && /^https?:\/\//.test(href));
   .publisher-cover{padding:.35rem;background:linear-gradient(130deg,#344149,#171f23)}
   .publication-info{padding:.7rem .75rem .85rem}
   .publication-meta{margin:0;color:var(--muted);font-size:.7rem;line-height:1.4}
-  h2,h4{margin:.3rem 0;font-size:1rem;line-height:1.45;overflow-wrap:anywhere}
+  h2,h3,h4{margin:.3rem 0;font-size:1rem;line-height:1.45;overflow-wrap:anywhere}
   .publication-description{margin:.25rem 0 0;color:var(--muted);font-size:.82rem;line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-  @media(max-width:640px){.publication-info{padding:.55rem}h2,h4{font-size:.88rem}.publication-description{font-size:.75rem}}
+  @media(max-width:640px){.publication-info{padding:.55rem}h2,h3,h4{font-size:.88rem}.publication-description{font-size:.75rem}}
 </style>

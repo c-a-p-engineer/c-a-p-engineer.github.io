@@ -1,5 +1,6 @@
 ---
 import ImpactFeedback from '../components/ImpactFeedback.astro';
+import SteelAmbient from '../components/SteelAmbient.astro';
 
 interface Props {
   title?: string;
@@ -87,7 +88,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     <main><slot /></main>
     <footer>
       <span>© {new Date().getFullYear()} Copy & Paste Engineer</span>
-      <span class="footer-links"><ImpactFeedback /><a href="/support/">活動支援</a><a href="/rss.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="https://x.com/c_a_p_engineer" target="_blank" rel="noopener noreferrer">X</a><a href="https://github.com/c-a-p-engineer" target="_blank" rel="noopener noreferrer">GitHub</a></span>
+      <span class="footer-links"><ImpactFeedback /><SteelAmbient /><a href="/support/">活動支援</a><a href="/rss.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="https://x.com/c_a_p_engineer" target="_blank" rel="noopener noreferrer">X</a><a href="https://github.com/c-a-p-engineer" target="_blank" rel="noopener noreferrer">GitHub</a></span>
     </footer>
   </body>
 </html>

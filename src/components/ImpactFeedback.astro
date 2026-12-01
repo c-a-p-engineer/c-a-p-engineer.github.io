@@ -108,7 +108,7 @@
   sound?.addEventListener('click', () => { soundEnabled = !soundEnabled; save('impact-sound', soundEnabled); unlockAudio(); sync(); });
   vibration?.addEventListener('click', () => { vibrationEnabled = !vibrationEnabled; save('impact-vibration', vibrationEnabled); if (vibrationEnabled && canVibrate) { try { navigator.vibrate(12); } catch {} } sync(); });
   reduced.addEventListener('change', sync);
-  const excluded = 'input,textarea,select,label,[contenteditable],pre,code,iframe,ins.adsbygoogle,[data-ad-slot],[data-impact-settings]';
+  const excluded = 'input,textarea,select,label,[contenteditable],pre,code,iframe,ins.adsbygoogle,[data-ad-slot],[data-impact-settings],[data-ambient-settings]';
   const interactive = 'a,button,summary,[role="button"],[role="link"],article,p,h1,h2,h3,h4,h5,h6,li,td,th,img:not(.hangar-art)';
   document.addEventListener('pointerdown', event => {
     if (!enabled || reduced.matches || !event.isPrimary || event.button !== 0 || !(event.target instanceof Element)) return;

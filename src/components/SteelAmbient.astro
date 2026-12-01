@@ -4,27 +4,35 @@
 </span>
 <span class="steel-scout-rail" data-scout-rail aria-hidden="true" hidden>
   <span class="steel-scout" data-steel-scout>
-    <svg viewBox="0 0 48 48" width="48" height="48" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="24" cy="44" rx="13" ry="3" fill="#080b0c" opacity=".6"/>
-      <path d="M24 10V4h6" stroke="#a0aaa6" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="31" cy="4" r="2" fill="#ffae55"/>
-      <g class="scout-feet" stroke="#6d7a7a" stroke-width="2">
-        <rect x="12" y="33" width="9" height="9" rx="3" fill="#293335"/>
-        <rect x="27" y="33" width="9" height="9" rx="3" fill="#293335"/>
+    <svg viewBox="0 0 64 64" width="64" height="64" fill="none" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="32" cy="61" rx="20" ry="2.5" fill="#080b0c" opacity=".65"/>
+      <g class="scout-feet" stroke="#182326" stroke-width="1.6">
+        <g class="scout-foot-left"><path d="M19 47h12v10l-3 3H14v-6z" fill="#98a7a4"/><path d="M14 55h14v5H14z" fill="#bc6333"/><path d="M21 48v5" stroke="#4c6163"/></g>
+        <g class="scout-foot-right"><path d="M33 47h12l5 7v6H36l-3-3z" fill="#98a7a4"/><path d="M36 55h14v5H36z" fill="#bc6333"/><path d="M43 48v5" stroke="#4c6163"/></g>
       </g>
-      <rect x="14" y="25" width="20" height="12" rx="3" fill="#495354" stroke="#a5aeaa"/>
-      <path d="M16 28h16M20 34h8" stroke="#1b2426" stroke-width="2"/>
-      <rect x="5" y="15" width="6" height="13" rx="2" fill="#363f40" stroke="#899696"/>
-      <rect x="37" y="15" width="6" height="13" rx="2" fill="#363f40" stroke="#899696"/>
-      <path d="M13 10h22l4 5v13l-4 4H13l-4-4V15z" fill="#6d7878" stroke="#a8b0ad"/>
-      <rect x="12" y="15" width="24" height="13" rx="4" fill="#10191c" stroke="#b2bdba"/>
-      <g class="scout-eyes" fill="#85f2ef">
-        <rect x="16" y="19" width="5" height="5" rx="2"/>
-        <rect x="27" y="19" width="5" height="5" rx="2"/>
+      <path d="M25 34h14l5 9-3 9H23l-3-9z" fill="#526365" stroke="#1b282b" stroke-width="1.7"/>
+      <path d="M26 45h12l3 6-9 3-9-3z" fill="#c1c9c3" stroke="#263638" stroke-width="1.3"/>
+      <path d="M23 36h18l-3 8H26z" fill="#38494e" stroke="#11191d" stroke-width="1.5"/>
+      <path d="M29 37h6v5h-6z" fill="#ffad55"/>
+      <path d="M9 35l6-6 11 5-5 11H8zM55 35l-6-6-11 5 5 11h13z" fill="#cad1c9" stroke="#263638" stroke-width="1.7"/>
+      <path d="M8 37h10l2 8-4 7H9l-3-5zM56 37H46l-2 8 4 7h7l3-5z" fill="#728482" stroke="#263638" stroke-width="1.5"/>
+      <path d="M9 47h9v5H9zM46 47h9v5h-9z" fill="#394d50"/>
+      <path d="M11 32l6-2 4 3-3 5H9zM53 32l-6-2-4 3 3 5h9z" fill="#9aab91"/>
+      <g class="scout-head">
+        <path d="M15 10l8-6h18l8 6 6 12-3 12-10 6H22l-10-6-3-12z" fill="#d8ded4" stroke="#263638" stroke-width="1.8"/>
+        <path d="M14 12L7 4l1 14 5 5 4-8z" fill="#9bab92" stroke="#263638" stroke-width="1.6"/>
+        <path d="M48 12l5-9 4 2-5 15z" fill="#9bab92" stroke="#263638" stroke-width="1.6"/>
+        <path d="M23 6h18l3 11H20z" fill="#8a9d91" stroke="#43575a" stroke-width="1.2"/>
+        <path d="M29 7h6l2 6h-10z" fill="#ffad55"/>
+        <path d="M15 18l10-4h14l10 4-2 11-8 3H25l-8-3z" fill="#142326" stroke="#516768" stroke-width="1.5"/>
+        <g class="scout-eyes" fill="#8cfff3">
+          <path d="M20 21l10-2-1 5-8 1z"/>
+          <path d="M44 21l-10-2 1 5 8 1z"/>
+        </g>
+        <path d="M25 28h14l3 6-10 5-10-5z" fill="#aab8b3" stroke="#45595a" stroke-width="1.3"/>
+        <path d="M28 31h8M29 34h6" stroke="#33484a" stroke-width="1.6"/>
+        <path d="M15 27l4 3-1 4-5-3zM49 27l-4 3 1 4 5-3z" fill="#d98745"/>
       </g>
-      <path d="M22 25h4" stroke="#85f2ef" stroke-width="1.4" stroke-linecap="round"/>
-      <path d="M15 12h5M28 12h5" stroke="#ffae55" stroke-width="2"/>
-      <circle cx="24" cy="35" r="1.8" fill="#ffae55"/>
     </svg>
   </span>
 </span>
@@ -91,7 +99,7 @@
     rail.hidden = false;
     rail.classList.add('is-active');
     // On wide screens stay outside the reading column; on small screens use the bottom edge briefly.
-    const range = wide.matches ? Math.max(0, window.innerHeight - 160) : Math.min(130, Math.max(0, window.innerWidth - 80));
+    const range = wide.matches ? Math.max(0, window.innerHeight - 160) : Math.min(126, Math.max(0, window.innerWidth - 80));
     scoutPosition = initial ? 0 : Math.max(0, Math.min(range, scoutPosition + direction * (wide.matches ? 60 : 22)));
     scout.style.setProperty('--scout-pos', scoutPosition + 'px');
     scout.classList.toggle('is-reverse', direction < 0);
@@ -157,18 +165,21 @@
   .steel-trace-drag{background:linear-gradient(90deg,transparent,#ff9d43,#ffeed0);box-shadow:0 0 5px #ff9d4370}
   .steel-trace-scroll{height:3px;background:linear-gradient(90deg,transparent,#65d8df,#d0ffff);box-shadow:0 0 6px #66e0e577}
   @keyframes steel-trace-fade{0%{opacity:.8}100%{opacity:0}}
-  .steel-scout-rail{position:fixed;z-index:45;right:4px;bottom:max(6px,env(safe-area-inset-bottom));width:168px;height:32px;pointer-events:none;opacity:0;transition:opacity .25s;contain:layout style;overflow:hidden}
+  .steel-scout-rail{position:fixed;z-index:45;right:4px;bottom:max(6px,env(safe-area-inset-bottom));width:168px;height:42px;pointer-events:none;opacity:0;transition:opacity .25s;contain:layout style;overflow:hidden}
   .steel-scout-rail.is-active{opacity:.88}
-  .steel-scout{position:absolute;right:0;bottom:0;width:32px;height:32px;transform:translateX(calc(-1 * var(--scout-pos,0px)));transition:transform .45s cubic-bezier(.2,.7,.3,1)}
+  .steel-scout{position:absolute;right:0;bottom:0;width:42px;height:42px;transform:translateX(calc(-1 * var(--scout-pos,0px)));transition:transform .45s cubic-bezier(.2,.7,.3,1)}
   .steel-scout svg{display:block;width:100%;height:100%}
   .steel-scout.is-reverse svg{transform:scaleX(-1)}
-  .steel-scout.is-moving .scout-feet{animation:scout-walk .28s ease-in-out 3 alternate;transform-origin:center}
+  .steel-scout.is-moving .scout-foot-left{animation:scout-walk .22s ease-in-out 5 alternate;transform-origin:center}
+  .steel-scout.is-moving .scout-foot-right{animation:scout-walk .22s ease-in-out 5 alternate-reverse;transform-origin:center}
+  .steel-scout.is-moving .scout-head{animation:scout-bob .22s ease-in-out 5 alternate;transform-origin:center}
+  @keyframes scout-bob{from{transform:translateY(0)}to{transform:translateY(-.7px)}}
   .steel-scout.is-moving .scout-eyes{animation:scout-blink .25s 1}
   @keyframes scout-walk{from{transform:translateY(-1px)}to{transform:translateY(1px)}}
   @keyframes scout-blink{0%,100%{opacity:1}50%{opacity:.15}}
   @media(min-width:1280px){
-    .steel-scout-rail{right:max(3px,calc((100vw - 1180px)/4 - 20px));bottom:18px;width:40px;height:calc(100vh - 120px)}
-    .steel-scout{width:40px;height:40px;transform:translateY(calc(-1 * var(--scout-pos,0px)))}
+    .steel-scout-rail{right:max(3px,calc((100vw - 1180px)/4 - 20px));bottom:18px;width:48px;height:calc(100vh - 120px)}
+    .steel-scout{width:48px;height:48px;transform:translateY(calc(-1 * var(--scout-pos,0px)))}
   }
   @media(prefers-reduced-motion:reduce){.steel-trace,.steel-scout-rail,.ambient-settings{display:none}}
 </style>

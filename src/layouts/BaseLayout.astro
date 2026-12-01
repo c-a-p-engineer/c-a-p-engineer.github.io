@@ -25,6 +25,7 @@ const {
   robots,
 } = Astro.props as Props;
 
+const isHome = Astro.url.pathname === '/';
 const siteOrigin = Astro.site ?? new URL(Astro.url.origin);
 const canonicalUrl = new URL(Astro.url.pathname, siteOrigin);
 const imageUrl = image ? new URL(image, canonicalUrl).href : undefined;
@@ -39,7 +40,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     <meta name="description" content={description} />
     <meta name="author" content="c-a-p-engineer" />
     {robots && <meta name="robots" content={robots} />}
-    <meta name="theme-color" content="#f6f7f9" />
+    <meta name="theme-color" content={isHome ? "#101416" : "#f6f7f9"} />
     <link rel="icon" href="/favicon.svg" />
     <link rel="canonical" href={canonicalUrl.href} />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -68,7 +69,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href="/">Copy & Paste Engineer</a>
+      <a class="brand" href="/">{isHome ? "こぴぺたんろぐ" : "Copy & Paste Engineer"}</a>
       <nav aria-label="Global navigation">
         <a href="/projects/">Projects</a>
         <a href="/articles/">Articles</a>

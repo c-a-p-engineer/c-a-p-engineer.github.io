@@ -1,0 +1,41 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { techBookFestOgp } from '../lib';
+interface Props {
+  book: CollectionEntry<'books'>;
+  heading?: 'h2' | 'h4';
+}
+const { book, heading = 'h2' } = Astro.props;
+const Heading = heading;
+const { title, description, href, coverImage, event, year, status } = book.data;
+const cover = coverImage || techBookFestOgp(href);
+const external = Boolean(href && /^https?:\/\//.test(href));
+---
+<a class="publication-card" href={href || '/books/'} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
+  <div class="publication-cover" aria-hidden="true">
+    <div class="publication-fallback"><span>TECH BOOK / {event || 'PUBLICATION'}</span><strong>{title}</strong><span>こぴぺたんろぐ</span></div>
+    {cover && <img class:list={['publication-image', {'publisher-cover': Boolean(coverImage)}]} src={cover} alt="" width="1200" height="630" loading="lazy" decoding="async" onerror="this.hidden=true" />}
+  </div>
+  <div class="publication-info">
+    <p class="publication-meta">{event}{year ? ` · ${year}` : ''}{status ? ` · ${status}` : ''}</p>
+    <Heading>{title}{external && <span aria-hidden="true"> ↗</span>}</Heading>
+    <p class="publication-description">{description}</p>
+  </div>
+</a>
+<style>
+  .publication-card{display:block;min-width:0;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);overflow:hidden;transition:border-color .15s,transform .15s;box-shadow:0 3px 0 #0002}
+  .publication-card:hover{border-color:var(--accent)}
+  .publication-card:active{transform:translateY(2px)}
+  .publication-cover{position:relative;aspect-ratio:1200/630;overflow:hidden;background:#1a2327}
+  .publication-fallback{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;gap:.25rem;padding:.65rem;background:linear-gradient(135deg,#303f45,#141b1e);color:#f4f5f3;overflow:hidden}
+  .publication-fallback span{font-size:.62rem;letter-spacing:.07em;color:#8cd5d7}
+  .publication-fallback strong{font-size:clamp(.78rem,1.7vw,1.3rem);line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+  .publication-image{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;background:#13191c}
+  .publication-image[hidden]{display:none}
+  .publisher-cover{padding:.35rem;background:linear-gradient(130deg,#344149,#171f23)}
+  .publication-info{padding:.7rem .75rem .85rem}
+  .publication-meta{margin:0;color:var(--muted);font-size:.7rem;line-height:1.4}
+  h2,h4{margin:.3rem 0;font-size:1rem;line-height:1.45;overflow-wrap:anywhere}
+  .publication-description{margin:.25rem 0 0;color:var(--muted);font-size:.82rem;line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  @media(max-width:640px){.publication-info{padding:.55rem}h2,h4{font-size:.88rem}.publication-description{font-size:.75rem}}
+</style>

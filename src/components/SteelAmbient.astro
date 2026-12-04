@@ -53,6 +53,7 @@
   let scrollTimer = 0;
   let lastImpact = -10000;
   let lastThreat = -10000;
+  let lastCasingThreat = -10000;
   let lastHit = -10000;
   let hitStreak = 0;
   let lastActivity = performance.now();
@@ -179,6 +180,8 @@
   const score = (point: Point) => {
     const w = size(), samples = [[.15,.15],[.85,.15],[.5,.5],[.15,.85],[.85,.85]];
     let cost = 0;
+    // Keep the scout's feet clear of the floor whenever spent shells are present.
+    if (point.y + w > innerHeight - 46 && document.querySelector('.impact-floor-casing')) cost += 35;
     for (const [dx,dy] of samples) {
       const el = document.elementFromPoint(point.x + w*dx, point.y + w*dy);
       if (el?.closest(hard)) cost += 30;
@@ -343,6 +346,30 @@
     if (personality === 'shy' || personality === 'lazy') return;
     pendingImpact={x:detail.x,y:detail.y};
     if(scout.dataset.state!=='walk')schedule(nextAction,250);
+  });
+  document.addEventListener('steel-casing-motion', event => {
+    if (!canRoam() || !scout || !initialized || rail?.hidden) return;
+    const now = performance.now();
+    if (now-lastCasingThreat < 1500 || now-lastThreat < 450 || ['startled','flee','hide'].includes(scout.dataset.state || '')) return;
+    const points = (event as CustomEvent<(Point & { landed: boolean })[]>).detail;
+    if (!Array.isArray(points)) return;
+    const rect = scout.getBoundingClientRect();
+    let nearest: Point | undefined, distance = Infinity;
+    for (const point of points) {
+      if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) continue;
+      const dx = Math.max(rect.left-point.x,0,point.x-rect.right);
+      const dy = Math.max(rect.top-point.y,0,point.y-rect.bottom);
+      const d = Math.hypot(dx,dy);
+      const range = rect.width * (point.landed ? .3 : personality === 'shy' ? .85 : .55);
+      if (d <= range && d < distance) { nearest = point; distance = d; }
+    }
+    if (nearest) {
+      lastCasingThreat = now;
+      lastThreat = now;
+      lastImpact = now;
+      pendingImpact = undefined;
+      escape(nearest, false);
+    }
   });
   const pauseForScroll = () => {
     noteActivity();

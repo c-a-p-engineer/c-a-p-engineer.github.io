@@ -33,6 +33,25 @@
   let suppressUntil = 0;
   const marks = new Set<HTMLElement>();
   const casings = new Set<HTMLElement>();
+  const fallingCasings = new Map<HTMLElement, number>();
+  let casingFrame = 0;
+  let lastCasingSample = 0;
+  const sampleCasings = (now: number) => {
+    casingFrame = 0;
+    if (now - lastCasingSample >= 70) {
+      lastCasingSample = now;
+      const points: { x: number; y: number; landed: boolean }[] = [];
+      for (const [shell, until] of fallingCasings) {
+        if (!shell.isConnected) { fallingCasings.delete(shell); continue; }
+        const rect = shell.getBoundingClientRect();
+        const landed = now >= until;
+        points.push({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, landed });
+        if (landed) fallingCasings.delete(shell);
+      }
+      if (points.length) document.dispatchEvent(new CustomEvent('steel-casing-motion', { detail: points }));
+    }
+    if (fallingCasings.size) casingFrame = requestAnimationFrame(sampleCasings);
+  };
   const damages = new Map<HTMLElement, { overlay: HTMLElement; hits: number }>();
   const damageLayer = document.createElement('div');
   damageLayer.className = 'impact-damage-layer';
@@ -90,7 +109,7 @@
   const dropCasing = (x: number, y: number) => {
     if (casings.size >= 100) {
       const oldest = casings.values().next().value;
-      if (oldest) { oldest.remove(); casings.delete(oldest); }
+      if (oldest) { oldest.remove(); casings.delete(oldest); fallingCasings.delete(oldest); }
     }
     const shell = document.createElement('i');
     shell.className = 'impact-floor-casing';
@@ -105,11 +124,16 @@
     shell.style.setProperty('--rest-angle', Math.round(62 + Math.random()*70) + 'deg');
     document.body.append(shell);
     casings.add(shell);
+    fallingCasings.set(shell, performance.now() + 850);
+    if (!casingFrame) casingFrame = requestAnimationFrame(sampleCasings);
   };
   const stop = () => { gesture = undefined; };
   const clear = () => {
     for (const mark of marks) mark.remove(); marks.clear();
     for (const casing of casings) casing.remove(); casings.clear();
+    fallingCasings.clear();
+    if (casingFrame) cancelAnimationFrame(casingFrame);
+    casingFrame = 0;
     damageObserver?.disconnect();
     for (const record of damages.values()) record.overlay.remove(); damages.clear();
   };
@@ -172,7 +196,7 @@
     const mark = document.createElement('span'); mark.className = 'steel-impact'; mark.setAttribute('aria-hidden', 'true');
     mark.style.left = x + 'px'; mark.style.top = y + 'px';
     mark.style.setProperty('--angle', Math.round(Math.random() * 360) + 'deg');
-    for (const name of ['impact-hole','impact-spark','impact-smoke','impact-casing']) {
+    for (const name of ['impact-hole','impact-spark','impact-smoke']) {
       const part = document.createElement('i'); part.className = name; mark.append(part);
     }
     document.body.append(mark); marks.add(mark);
@@ -246,10 +270,10 @@
   .impact-damage-layer{position:fixed;inset:0;z-index:64;pointer-events:none;overflow:hidden}
   .impact-damaged{position:absolute;overflow:hidden;pointer-events:none;box-sizing:border-box;border-radius:3px}
   .impact-damaged[data-level="2"]{box-shadow:inset 0 0 0 2px #a5754970,inset 0 0 19px #110a0766}
-  .impact-damaged[data-level="3"]{box-shadow:inset 0 0 0 2px #ef9a578c,inset 0 0 35px #110a0799}
-  .impact-damaged[data-level="3"]::after{content:"";position:absolute;inset:0;background:linear-gradient(26deg,transparent 0 12%,#ffaf6b80 12.15% 12.5%,#120d0b99 12.65% 13%,transparent 13.2%),linear-gradient(143deg,transparent 0 80%,#1a100dc0 80.2% 80.8%,#a3785480 81% 81.2%,transparent 81.4%);pointer-events:none}
+  .impact-damaged[data-level="3"]{box-shadow:inset 0 0 0 1px #94654055,inset 0 0 23px #110a0759}
+  .impact-damaged[data-level="3"]::after{content:"";position:absolute;inset:0;background:linear-gradient(26deg,transparent 0 12%,#a67c5840 12.12% 12.23%,#120d0b66 12.25% 12.4%,transparent 12.5%),linear-gradient(143deg,transparent 0 80%,#1a100d66 80.1% 80.26%,#a3785433 80.3% 80.42%,transparent 80.5%);opacity:.48;pointer-events:none}
   .impact-persistent-hole{position:absolute;width:30px;height:30px;transform:translate(-50%,-50%) rotate(var(--angle));background:radial-gradient(circle,#080a0ae8 0 12%,#33251de0 15% 23%,#b5a89b99 25% 30%,#24170f88 32% 42%,transparent 66%);border-radius:50%}
   .impact-damaged[data-level="2"] .impact-persistent-hole,.impact-damaged[data-level="3"] .impact-persistent-hole{width:38px;height:38px}
-  .impact-damaged[data-level="3"] .impact-persistent-hole::after{content:"";position:absolute;inset:-12px;background:conic-gradient(transparent 0 9%,#1b100dbb 9% 10%,transparent 10% 38%,#100a08aa 38% 39%,transparent 39% 63%,#d3a57999 63% 64%,transparent 64% 87%,#180f0bb0 87% 88%,transparent 88%);mask-image:radial-gradient(circle,#000 0 30%,transparent 72%)}
+  .impact-damaged[data-level="3"] .impact-persistent-hole::after{content:"";position:absolute;inset:-7px;background:conic-gradient(transparent 0 9%,#1b100d88 9% 9.5%,transparent 9.5% 38%,#100a0877 38% 38.5%,transparent 38.5% 63%,#a5805866 63% 63.5%,transparent 63.5% 87%,#180f0b88 87% 87.5%,transparent 87.5%);mask-image:radial-gradient(circle,#000 0 25%,transparent 68%);opacity:.55}
   @media(prefers-reduced-motion:reduce){.steel-impact,.impact-settings,.impact-floor-casing,.impact-damage-layer{display:none}}
 </style>

@@ -1,14 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1279 720" width="1279" height="720">
   <defs>
     <radialGradient id="steam">
-      <stop offset="0" stop-color="#d5ddd9" stop-opacity=".56"/>
-      <stop offset=".34" stop-color="#b8c5c5" stop-opacity=".34"/>
-      <stop offset=".7" stop-color="#9baeb2" stop-opacity=".14"/>
-      <stop offset="1" stop-color="#a5b7ba" stop-opacity="0"/>
+      <stop offset="0" stop-color="#e1e8e6" stop-opacity=".85"/>
+      <stop offset=".36" stop-color="#c8d5d6" stop-opacity=".58"/>
+      <stop offset=".72" stop-color="#9aaeb5" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#abbec5" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="warm">
-      <stop offset="0" stop-color="#f6bd8e" stop-opacity=".45"/>
-      <stop offset=".42" stop-color="#c9b1a1" stop-opacity=".23"/>
+      <stop offset="0" stop-color="#f9d0aa" stop-opacity=".76"/>
+      <stop offset=".42" stop-color="#cfc4b9" stop-opacity=".5"/>
+      <stop offset=".76" stop-color="#b7b2ac" stop-opacity=".18"/>
       <stop offset="1" stop-color="#adafb2" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="visor">
@@ -17,54 +18,60 @@
       <stop offset="1" stop-color="#ff923d" stop-opacity="0"/>
     </radialGradient>
     <g id="cloud">
-      <ellipse cx="-23" cy="4" rx="44" ry="28" fill="url(#steam)"/>
-      <ellipse cx="17" cy="-15" rx="50" ry="32" fill="url(#steam)"/>
-      <ellipse cx="43" cy="10" rx="42" ry="26" fill="url(#steam)"/>
-      <ellipse cx="0" cy="18" rx="38" ry="24" fill="url(#steam)"/>
+      <ellipse cx="-35" cy="10" rx="52" ry="37" fill="url(#steam)"/>
+      <ellipse cx="6" cy="-22" rx="60" ry="43" fill="url(#steam)"/>
+      <ellipse cx="45" cy="-3" rx="55" ry="35" fill="url(#steam)"/>
+      <ellipse cx="2" cy="25" rx="47" ry="33" fill="url(#steam)"/>
+      <ellipse cx="-14" cy="-45" rx="39" ry="31" fill="url(#steam)"/>
     </g>
     <g id="warm-cloud">
-      <ellipse cx="-23" cy="4" rx="44" ry="28" fill="url(#warm)"/>
-      <ellipse cx="17" cy="-15" rx="50" ry="32" fill="url(#warm)"/>
-      <ellipse cx="43" cy="10" rx="42" ry="26" fill="url(#warm)"/>
+      <ellipse cx="-28" cy="7" rx="53" ry="36" fill="url(#warm)"/>
+      <ellipse cx="13" cy="-24" rx="60" ry="44" fill="url(#warm)"/>
+      <ellipse cx="47" cy="9" rx="50" ry="35" fill="url(#warm)"/>
     </g>
   </defs>
   <style>
-    .puff{transform-box:fill-box;transform-origin:center;opacity:0;animation:rise var(--duration,8s) linear var(--delay,0s) infinite}
-    .floor{transform-box:fill-box;transform-origin:center;opacity:0;animation:drift var(--duration,10s) ease-in-out var(--delay,0s) infinite}
+    .puff{transform-box:fill-box;transform-origin:center;opacity:0;animation:rise var(--duration,6s) linear var(--delay,0s) infinite}
+    .floor{transform-box:fill-box;transform-origin:center;opacity:0;animation:drift var(--duration,8s) ease-in-out var(--delay,0s) infinite}
     .visor{animation:glow 4.8s ease-in-out infinite}
     @keyframes rise{
-      0%{opacity:0;transform:translate(0,18px) scale(.55)}
-      18%{opacity:.66}
-      52%{opacity:.49;transform:translate(var(--drift,26px),-55px) scale(1.06)}
-      80%{opacity:.19}
-      100%{opacity:0;transform:translate(var(--end,52px),-142px) scale(1.65)}
+      0%{opacity:0;transform:translate(0,15px) scale(.48)}
+      17%{opacity:.91}
+      40%{opacity:.78;transform:translate(var(--drift,28px),-72px) scale(1.05)}
+      68%{opacity:.48;transform:translate(var(--end,52px),-145px) scale(1.42)}
+      100%{opacity:0;transform:translate(var(--end,52px),-235px) scale(1.9)}
     }
     @keyframes drift{
-      0%{opacity:0;transform:translate(-20px,8px) scale(.82)}
-      30%{opacity:.52}
-      65%{opacity:.38}
-      100%{opacity:0;transform:translate(105px,-18px) scale(1.55)}
+      0%{opacity:0;transform:translate(-35px,8px) scale(.8)}
+      25%{opacity:.66}
+      62%{opacity:.49}
+      100%{opacity:0;transform:translate(155px,-35px) scale(1.65)}
     }
     @keyframes glow{0%,100%{opacity:.24}50%{opacity:.72}}
     @media(prefers-reduced-motion:reduce){.puff,.floor,.visor{animation:none;opacity:0}}
   </style>
-  <!-- Each emitter uses coordinates of the original 1279 × 720 hero image. -->
-  <g transform="translate(618 620)">
-    <use href="#cloud" class="puff" style="--duration:8.4s;--delay:-4.6s;--drift:-22px;--end:-48px"/>
-    <use href="#cloud" class="puff" style="--duration:9.2s;--delay:-.8s;--drift:14px;--end:30px"/>
+  <!-- Image-space anchors include mid-height outlets: the hero crops the floor at wide aspect ratios. -->
+  <g transform="translate(650 558)">
+    <use href="#cloud" class="puff" style="--duration:6.8s;--delay:-3.4s;--drift:-36px;--end:-68px"/>
+    <use href="#cloud" class="puff" style="--duration:7.6s;--delay:-.5s;--drift:17px;--end:48px"/>
   </g>
-  <g transform="translate(876 634) scale(.94)">
-    <use href="#cloud" class="puff" style="--duration:8s;--delay:-2.2s;--drift:22px;--end:42px"/>
+  <g transform="translate(785 623) scale(1.06)">
+    <use href="#cloud" class="puff" style="--duration:6.2s;--delay:-1.6s;--drift:28px;--end:60px"/>
+    <use href="#cloud" class="puff" style="--duration:7.4s;--delay:-4.9s;--drift:-18px;--end:-34px"/>
   </g>
-  <g transform="translate(1197 596) scale(1.15)">
-    <use href="#warm-cloud" class="puff" style="--duration:7.6s;--delay:-3.4s;--drift:-18px;--end:-38px"/>
-    <use href="#cloud" class="puff" style="--duration:9s;--delay:-6.2s;--drift:8px;--end:20px"/>
+  <g transform="translate(1129 512) scale(.85)">
+    <use href="#warm-cloud" class="puff" style="--duration:6.1s;--delay:-2.8s;--drift:35px;--end:72px"/>
+    <use href="#cloud" class="puff" style="--duration:7.3s;--delay:-5.2s;--drift:10px;--end:29px"/>
   </g>
-  <g transform="translate(685 657) scale(1.32 .64)">
-    <use href="#cloud" class="floor" style="--duration:11s;--delay:-5s"/>
+  <g transform="translate(1238 599) scale(1.15)">
+    <use href="#warm-cloud" class="puff" style="--duration:6.4s;--delay:-1.3s;--drift:-24px;--end:-65px"/>
+    <use href="#cloud" class="puff" style="--duration:7.2s;--delay:-4.4s;--drift:-5px;--end:-37px"/>
   </g>
-  <g transform="translate(1018 655) scale(1.08 .65)">
-    <use href="#cloud" class="floor" style="--duration:12s;--delay:-2s"/>
+  <g transform="translate(690 649) scale(1.4 .63)">
+    <use href="#cloud" class="floor" style="--duration:9s;--delay:-4s"/>
+  </g>
+  <g transform="translate(1008 655) scale(1.16 .65)">
+    <use href="#cloud" class="floor" style="--duration:10s;--delay:-2s"/>
   </g>
   <ellipse class="visor" cx="945" cy="100" rx="30" ry="10" transform="rotate(-19 945 100)" fill="url(#visor)"/>
 </svg>

@@ -13,10 +13,20 @@
       <stop offset="1" stop-color="#adafb2" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="visor">
-      <stop offset="0" stop-color="#ffc373" stop-opacity=".74"/>
-      <stop offset=".38" stop-color="#ff923d" stop-opacity=".32"/>
-      <stop offset="1" stop-color="#ff923d" stop-opacity="0"/>
+      <stop offset="0" stop-color="#fff3bd" stop-opacity=".95"/>
+      <stop offset=".25" stop-color="#ffb34c" stop-opacity=".75"/>
+      <stop offset=".62" stop-color="#ff7624" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#ff7624" stop-opacity="0"/>
     </radialGradient>
+    <filter id="visor-bloom" x="-65%" y="-200%" width="230%" height="500%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <linearGradient id="visor-core" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff9139"/>
+      <stop offset=".35" stop-color="#fff7d2"/>
+      <stop offset=".7" stop-color="#fff0ad"/>
+      <stop offset="1" stop-color="#ff9b37"/>
+    </linearGradient>
     <g id="cloud">
       <ellipse cx="-35" cy="10" rx="52" ry="37" fill="url(#steam)"/>
       <ellipse cx="6" cy="-22" rx="60" ry="43" fill="url(#steam)"/>
@@ -33,7 +43,8 @@
   <style>
     .puff{transform-box:fill-box;transform-origin:center;opacity:0;animation:rise var(--duration,6s) linear var(--delay,0s) infinite}
     .floor{transform-box:fill-box;transform-origin:center;opacity:0;animation:drift var(--duration,8s) ease-in-out var(--delay,0s) infinite}
-    .visor{animation:glow 4.8s ease-in-out infinite}
+    .visor{animation:glow 5.6s ease-in-out infinite}
+    .visor-core{animation:core-glow 5.6s ease-in-out infinite}
     @keyframes rise{
       0%{opacity:0;transform:translate(0,15px) scale(.48)}
       17%{opacity:.91}
@@ -47,8 +58,9 @@
       62%{opacity:.49}
       100%{opacity:0;transform:translate(155px,-35px) scale(1.65)}
     }
-    @keyframes glow{0%,100%{opacity:.24}50%{opacity:.72}}
-    @media(prefers-reduced-motion:reduce){.puff,.floor,.visor{animation:none;opacity:0}}
+    @keyframes glow{0%,100%{opacity:.25}38%,62%{opacity:1}}
+    @keyframes core-glow{0%,100%{opacity:.48}38%,62%{opacity:1}}
+    @media(prefers-reduced-motion:reduce){.puff,.floor,.visor,.visor-core{animation:none;opacity:0}}
   </style>
   <!-- Image-space anchors include mid-height outlets: the hero crops the floor at wide aspect ratios. -->
   <g transform="translate(650 558)">
@@ -73,5 +85,10 @@
   <g transform="translate(1008 655) scale(1.16 .65)">
     <use href="#cloud" class="floor" style="--duration:10s;--delay:-2s"/>
   </g>
-  <ellipse class="visor" cx="945" cy="100" rx="30" ry="10" transform="rotate(-19 945 100)" fill="url(#visor)"/>
+  <!-- Glow follows the illuminated orange slit in the original hero artwork. -->
+  <g class="visor">
+    <ellipse cx="945" cy="100" rx="47" ry="24" transform="rotate(-19 945 100)" fill="url(#visor)"/>
+    <path d="M925 105 L963 92" fill="none" stroke="#ff9b37" stroke-width="10" stroke-linecap="round" filter="url(#visor-bloom)"/>
+  </g>
+  <path class="visor-core" d="M925 105 L963 92" fill="none" stroke="url(#visor-core)" stroke-width="3.2" stroke-linecap="round"/>
 </svg>

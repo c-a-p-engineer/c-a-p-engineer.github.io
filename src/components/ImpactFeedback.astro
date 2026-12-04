@@ -99,13 +99,13 @@
   sound?.addEventListener('click', () => { soundEnabled = !soundEnabled; save('impact-sound', soundEnabled); unlockAudio(); sync(); });
   vibration?.addEventListener('click', () => { vibrationEnabled = !vibrationEnabled; save('impact-vibration', vibrationEnabled); if (vibrationEnabled && canVibrate) { try { navigator.vibrate(12); } catch {} } sync(); });
   reduced.addEventListener('change', sync);
-  const excluded = 'input,textarea,select,label,[contenteditable],pre,code,iframe,ins.adsbygoogle,[data-ad-slot],[data-impact-settings],[data-ambient-settings]';
-  const interactive = 'a,button,summary,[role="button"],[role="link"],article,p,h1,h2,h3,h4,h5,h6,li,td,th,img:not(.hangar-art)';
+  const excluded = 'input,textarea,select,label,[contenteditable],iframe,ins.adsbygoogle,[data-ad-slot],[data-impact-settings],[data-ambient-settings]';
+  const interactive = 'a,button,summary,[role="button"],[role="link"],[role="checkbox"],[role="switch"],[role="slider"],[role="tab"],[role="menuitem"],[data-no-impact]';
   document.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
     suppressUntil = 0;
     gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
-    if (event.target instanceof Element && !event.target.closest(excluded)) unlockAudio();
+    if (event.target instanceof Element && !event.target.closest(excluded) && !event.target.closest(interactive)) unlockAudio();
   }, { passive: true });
   document.addEventListener('pointermove', event => {
     if (gesture?.id === event.pointerId && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 10) gesture.moved = true;

@@ -7,6 +7,12 @@ const equipment = [
   { id: 'boost', label: 'ブースター', desc: '小型推進ユニット。' },
   { id: 'cargo', label: '補給コンテナ', desc: '整備用の荷物を運ぶ装備。' },
 ];
+const personalities = [
+  { id: 'curious', label: '好奇心旺盛', desc: '気になる場所を見に行く。' },
+  { id: 'shy', label: '臆病', desc: '遠くの衝撃にも驚く。' },
+  { id: 'serious', label: '真面目', desc: '敬礼をよくする。' },
+  { id: 'lazy', label: 'のんびり', desc: '休憩や睡眠を好む。' },
+];
 const actions = [
   { id: 'salute', label: '敬礼', duration: 850 },
   { id: 'walk', label: '足踏み', duration: 1800 },
@@ -32,12 +38,22 @@ const actions = [
           </div>
         </div>
         <p class="bay-status" data-hangar-status role="status">標準機 / 待機中</p>
+        <div class="maintenance">
+          <label for="scout-health">機体コンディション <output data-hangar-health>100%</output></label>
+          <progress id="scout-health" max="100" value="100"></progress>
+          <button type="button" data-hangar-repair>機体を整備する</button>
+          <p class="meta">巡回中に直撃を受けると低下します。整備すると回復します。</p>
+        </div>
       </div>
       <div class="hangar-controls">
         <h2>装備変更</h2>
         <p class="meta">装備は見た目のみ。端末内に保存されます。</p>
         <div class="equipment-grid">
           {equipment.map(item => <button type="button" class="equipment-button" data-hangar-equipment={item.id} data-label={item.label} aria-pressed={item.id === 'standard' ? 'true' : 'false'}><strong>{item.label}</strong><small>{item.desc}</small></button>)}
+        </div>
+        <h2>性格設定</h2>
+        <div class="equipment-grid">
+          {personalities.map(item => <button type="button" class="equipment-button" data-hangar-personality={item.id} aria-pressed={item.id === 'curious' ? 'true' : 'false'}><strong>{item.label}</strong><small>{item.desc}</small></button>)}
         </div>
         <h2>動作テスト</h2>
         <div class="action-grid">
@@ -54,6 +70,38 @@ const actions = [
   const choices = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hangar-equipment]'));
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const actions = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hangar-action]'));
+  const profiles = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hangar-personality]'));
+  const healthMeter = document.querySelector<HTMLProgressElement>('#scout-health');
+  const healthText = document.querySelector<HTMLOutputElement>('[data-hangar-health]');
+  const repair = document.querySelector<HTMLButtonElement>('[data-hangar-repair]');
+  let health = 100;
+  let personality = 'curious';
+  try {
+    personality = localStorage.getItem('steel-scout-personality') || personality;
+    const saved = localStorage.getItem('steel-scout-health');
+    if (saved !== null && Number.isFinite(Number(saved))) health = Math.max(0, Math.min(100, Number(saved)));
+  } catch {}
+  const syncHealth = () => {
+    if (healthMeter) healthMeter.value = health;
+    if (healthText) healthText.value = health + '%';
+    if (unit) unit.dataset.damaged = String(health < 40);
+    if (repair) repair.disabled = health === 100;
+  };
+  const chooseProfile = (value: string, persist: boolean) => {
+    const button = profiles.find(b => b.dataset.hangarPersonality === value) || profiles[0];
+    if (!button) return;
+    profiles.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    if (persist) { try { localStorage.setItem('steel-scout-personality', button.dataset.hangarPersonality || 'curious'); } catch { if (status) status.textContent = 'この端末では性格を保存できません'; } }
+  };
+  chooseProfile(personality, false);
+  profiles.forEach(b => b.addEventListener('click', () => chooseProfile(b.dataset.hangarPersonality || 'curious', true)));
+  repair?.addEventListener('click', () => {
+    health = 100;
+    try { localStorage.setItem('steel-scout-health', String(health)); } catch { if (status) status.textContent = 'この端末では整備結果を保存できません'; syncHealth(); return; }
+    syncHealth();
+    if (status) status.textContent = '整備完了 / 異常なし';
+  });
+  syncHealth();
   let equipmentLabel = '標準機';
   let timeout = 0;
   const select = (id: string, persist: boolean) => {
@@ -105,6 +153,12 @@ const actions = [
   .bay-stage{display:grid;place-items:center;flex:1;min-height:260px;background:radial-gradient(ellipse at 50% 85%,#45727944,transparent 50%),repeating-linear-gradient(90deg,transparent 0 39px,#82e2e611 39px 40px),repeating-linear-gradient(0deg,transparent 0 39px,#82e2e611 39px 40px)}
   .bay-stage .hangar-unit{position:relative;left:auto;top:auto;width:clamp(148px,24vw,220px);height:clamp(148px,24vw,220px);transform:none;transition:none}
   .bay-status{margin:0;padding:.7rem 1rem;font-size:.85rem;color:#82e2e6;border-top:1px solid var(--line)}
+  .maintenance{padding:.8rem 1rem;border-top:1px solid var(--line);display:grid;gap:.4rem}
+  .maintenance label{display:flex;justify-content:space-between;gap:.5rem;font-size:.85rem;color:#82e2e6}
+  .maintenance progress{width:100%;height:12px;accent-color:#82e2e6}
+  .maintenance button{min-height:44px;background:#263638;border:1px solid var(--line-strong);color:var(--text);font:inherit;cursor:pointer}
+  .maintenance button:disabled{opacity:.5;cursor:default}
+  .maintenance p{font-size:.75rem}
   .hangar-controls{min-width:0;padding:1rem;border:1px solid var(--line);background:var(--surface)}
   .hangar-controls h2{font-size:1.15rem;margin:.2rem 0 .5rem}
   .equipment-grid,.action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.7rem 0 1.25rem}

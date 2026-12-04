@@ -24,6 +24,22 @@
     const saved = localStorage.getItem('steel-scout-equipment') || 'standard';
     if (scout) scout.dataset.equipment = equipment.includes(saved) ? saved : 'standard';
   } catch { if (scout) scout.dataset.equipment = 'standard'; }
+  const personalities = ['curious', 'shy', 'serious', 'lazy'] as const;
+  type Personality = typeof personalities[number];
+  let personality: Personality = 'curious';
+  let health = 100;
+  try {
+    const value = localStorage.getItem('steel-scout-personality');
+    if (personalities.some(p => p === value)) personality = value as Personality;
+    const saved = localStorage.getItem('steel-scout-health');
+    if (saved !== null && Number.isFinite(Number(saved))) health = Math.max(0, Math.min(100, Number(saved)));
+  } catch {}
+  if (scout) scout.dataset.damaged = String(health < 40);
+  const damage = () => {
+    health = Math.max(0, health - 10);
+    if (scout) scout.dataset.damaged = String(health < 40);
+    try { localStorage.setItem('steel-scout-health', String(health)); } catch {}
+  };
   let drag: { id: number; x: number; y: number; time: number } | undefined;
   let previousScroll = window.scrollY;
   let lastScrollEffect = 0;
@@ -258,9 +274,12 @@
   function nextAction() {
     if (!canRoam()) return;
     if (pendingImpact) { const target=pendingImpact; pendingImpact=undefined; walk(target); return; }
-    if (performance.now()-lastActivity > 60000) { state('sleep'); schedule(nextAction, 8000); return; }
+    if (performance.now()-lastActivity > (personality === 'lazy' ? 20000 : 60000)) { state('sleep'); schedule(nextAction, 8000); return; }
     actionCount++;
     const chance=Math.random();
+    if (personality === 'lazy' && chance < .40) { playAction('sleep', 3500); return; }
+    if (personality === 'serious' && chance < .38) { playAction('salute', 850); return; }
+    if (personality === 'shy' && chance < .28) { playAction('look', 1100); return; }
     if (actionCount % 7 === 0) playAction('salute', 850);
     else if (chance < .12) playAction('jump', 650);
     else if (chance < .21) playAction('dance', 1100);
@@ -303,11 +322,11 @@
     const dx=Math.max(rect.left-detail.x,0,detail.x-rect.right);
     const dy=Math.max(rect.top-detail.y,0,detail.y-rect.bottom);
     const distance=Math.hypot(dx,dy), now=performance.now();
-    if(distance<=rect.width*.65){
+    if(distance<=rect.width*(personality === 'shy' ? 1.2 : .65)){
       const direct=distance===0;
       if(now-lastThreat<400) return;
       lastThreat=now;
-      if(direct){hitStreak=now-lastHit<6000?hitStreak+1:1;lastHit=now;}
+      if(direct){damage();hitStreak=now-lastHit<6000?hitStreak+1:1;lastHit=now;}
       else if(now-lastHit>=6000)hitStreak=0;
       lastImpact=now;
       escape(detail,direct);
@@ -315,6 +334,7 @@
     }
     if(now-lastImpact<4500 || ['startled','flee','hide','recover'].includes(scout.dataset.state||'')) return;
     lastImpact=now;
+    if (personality === 'shy' || personality === 'lazy') return;
     pendingImpact={x:detail.x,y:detail.y};
     if(scout.dataset.state!=='walk')schedule(nextAction,250);
   });
@@ -420,6 +440,7 @@
   @keyframes scout-look{0%,100%{transform:scaleX(var(--scout-facing,1))}30%{transform:scaleX(var(--scout-facing,1)) rotate(-5deg)}70%{transform:scaleX(var(--scout-facing,1)) rotate(5deg)}}
   @keyframes scout-hop{0%,100%{transform:scaleX(var(--scout-facing,1))}40%{transform:scaleX(var(--scout-facing,1)) translateY(-14px) rotate(-5deg)}75%{transform:scaleX(var(--scout-facing,1)) scaleY(.92)}}
   @keyframes scout-repair{0%{opacity:0;transform:scale(.5)}25%{opacity:.9}100%{opacity:0;transform:translate(-7px,-9px) scale(1.5)}}
+  .steel-scout[data-damaged="true"] .scout-equipment::after{content:"!";position:absolute;left:4%;top:2%;color:#ff9d43;font:900 17px monospace;text-shadow:0 1px 3px #000}
   .scout-equipment{position:absolute;pointer-events:none;z-index:2;display:block;inset:0;transform:scaleX(var(--scout-facing,1))}
   [data-equipment="antenna"] .scout-equipment::before{content:"";position:absolute;left:65%;top:5%;width:4%;height:18%;border-radius:3px;background:#84979b;transform:rotate(20deg);box-shadow:0 -5px 0 #82e2e6,0 -6px 8px #82e2e6}
   [data-equipment="shield"] .scout-equipment::before{content:"";position:absolute;left:9%;top:40%;width:22%;height:34%;background:linear-gradient(135deg,#e8ebdf,#6f8587 50%,#35464a);border:2px solid #101416;clip-path:polygon(8% 0,92% 0,100% 69%,50% 100%,0 69%);box-shadow:inset 4px 0 #ff9d43}

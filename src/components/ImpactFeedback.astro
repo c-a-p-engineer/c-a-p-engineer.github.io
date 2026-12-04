@@ -53,7 +53,86 @@
     }
     if (fallingCasings.size) casingFrame = requestAnimationFrame(sampleCasings);
   };
-  const damages = new Map<HTMLElement, { overlay: HTMLElement; hits: number }>();
+  type DamageRecord = { overlay: HTMLElement; hits: number; glyphs: Range[]; cracks: SVGSVGElement };
+  const damages = new Map<HTMLElement, DamageRecord>();
+  const fallingGlyphs = new Set<HTMLElement>();
+  // Custom highlights hide only the selected glyphs visually; DOM text, links and accessibility remain intact.
+  const highlightApi = CSS as typeof CSS & { highlights?: { set: (key: string, value: unknown) => void; delete: (key: string) => boolean } };
+  const HighlightCtor = (window as unknown as { Highlight?: new (...ranges: Range[]) => unknown }).Highlight;
+  const syncGlyphs = () => {
+    if (!HighlightCtor || !highlightApi.highlights) return;
+    const ranges = [...damages.values()].flatMap(record => record.glyphs).filter(range => range.startContainer.isConnected);
+    if (ranges.length) highlightApi.highlights.set('steel-lost-glyphs', new HighlightCtor(...ranges));
+    else highlightApi.highlights.delete('steel-lost-glyphs');
+  };
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const addCracks = (record: DamageRecord, x: number, y: number, rect: DOMRect, level: number) => {
+    const px = Math.max(1, Math.min(99, (x-rect.left)/rect.width*100));
+    const py = Math.max(1, Math.min(99, (y-rect.top)/rect.height*100));
+    const rays = level === 4 ? 5 : level === 3 ? 4 : 3;
+    for (let i=0;i<rays;i++) {
+      const angle = i/rays*Math.PI*2 + Math.random()*.8;
+      const length = (level === 4 ? 42 : level === 3 ? 30 : 20) + Math.random()*12;
+      const points = [[px,py]];
+      for (let j=1;j<=4;j++) {
+        const d=length*j/4, jitter=(Math.random()-.5)*6;
+        points.push([px+Math.cos(angle)*d-Math.sin(angle)*jitter,py+Math.sin(angle)*d+Math.cos(angle)*jitter]);
+      }
+      const d = 'M'+points.map(p=>p.map(n=>n.toFixed(2)).join(' ')).join(' L');
+      const branch=points[2], end=[branch[0]+Math.cos(angle+.8)*length*.35,branch[1]+Math.sin(angle+.8)*length*.35];
+      const crack=document.createElementNS(svgNS,'path');
+      crack.setAttribute('d',d+' M'+branch.join(' ')+' L'+end.join(' '));
+      crack.setAttribute('vector-effect','non-scaling-stroke');
+      crack.setAttribute('class','impact-branch-crack');
+      record.cracks.append(crack);
+    }
+    while (record.cracks.childElementCount > 12) record.cracks.firstElementChild?.remove();
+  };
+  const shedLetters = (component: HTMLElement, record: DamageRecord, x: number, y: number, count: number) => {
+    if (record.glyphs.length >= 24 || !component.isConnected) return;
+    const walker = document.createTreeWalker(component, NodeFilter.SHOW_TEXT);
+    const candidates: { node: Text; distance: number }[] = [];
+    let node: Node | null, scanned=0;
+    while ((node=walker.nextNode()) && scanned++<48) {
+      if (!(node instanceof Text) || !node.data.trim() || node.parentElement?.closest('script,style,svg,[aria-hidden="true"],[data-no-impact]')) continue;
+      const range=document.createRange(); range.selectNodeContents(node);
+      const r=range.getBoundingClientRect();
+      if (!r.width || !r.height || r.bottom<0 || r.top>innerHeight) continue;
+      candidates.push({node,distance:Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom))});
+    }
+    candidates.sort((a,b)=>a.distance-b.distance);
+    const options: { range: Range; glyph: string; rect: DOMRect; distance: number; style: CSSStyleDeclaration }[]=[];
+    for (const {node} of candidates.slice(0,3)) {
+      const style=getComputedStyle(node.parentElement!);
+      const chars=Array.from(node.data); let offset=0;
+      const step=Math.max(1,Math.ceil(chars.length/72));
+      for (let i=0;i<chars.length;i++) {
+        const glyph=chars[i], start=offset; offset+=glyph.length;
+        if (i%step || !glyph.trim() || record.glyphs.some(r=>r.startContainer===node && r.startOffset===start)) continue;
+        const range=document.createRange();range.setStart(node,start);range.setEnd(node,offset);
+        const rect=range.getBoundingClientRect();
+        if (!rect.width || !rect.height || rect.bottom<0 || rect.top>innerHeight || rect.right<0 || rect.left>innerWidth) continue;
+        options.push({range,glyph,rect,style,distance:Math.hypot(rect.left+rect.width/2-x,rect.top+rect.height/2-y)});
+      }
+    }
+    options.sort((a,b)=>a.distance-b.distance);
+    for (const option of options.slice(0,Math.min(count,24-record.glyphs.length))) {
+      record.glyphs.push(option.range);
+      if (fallingGlyphs.size>=40) {
+        const oldest=fallingGlyphs.values().next().value;
+        if(oldest){oldest.remove();fallingGlyphs.delete(oldest);}
+      }
+      const piece=document.createElement('span');piece.className='impact-falling-glyph';piece.setAttribute('aria-hidden','true');piece.textContent=option.glyph;
+      Object.assign(piece.style,{left:option.rect.left+'px',top:option.rect.top+'px',fontSize:option.style.fontSize,fontFamily:option.style.fontFamily,fontWeight:option.style.fontWeight,color:option.style.color,lineHeight:option.rect.height+'px'});
+      piece.style.setProperty('--glyph-x',Math.round((Math.random()-.5)*120)+'px');
+      piece.style.setProperty('--glyph-y',Math.max(40,innerHeight-option.rect.top+30)+'px');
+      piece.style.setProperty('--glyph-turn',Math.round(Math.random()*320-160)+'deg');
+      piece.style.setProperty('--glyph-life',Math.round(800+Math.random()*500)+'ms');
+      document.body.append(piece);fallingGlyphs.add(piece);
+      window.setTimeout(()=>{piece.remove();fallingGlyphs.delete(piece);},1400);
+    }
+    syncGlyphs();
+  };
   const damageLayer = document.createElement('div');
   damageLayer.className = 'impact-damage-layer';
   damageLayer.setAttribute('aria-hidden', 'true');
@@ -61,7 +140,7 @@
   const targetSelector = '.article-card,.publication-card,.search-result,.card,.connect-card,.steel-hero,.field-support,.hangar-bay,.hangar-controls,.article-entry-header,.article > pre,.article > table,.article img,.article > p,.article > ul,.article > ol,.article > blockquote';
   const updateDamage = () => {
     for (const [target, record] of damages) {
-      if (!target.isConnected) { record.overlay.remove(); damages.delete(target); continue; }
+      if (!target.isConnected) { record.overlay.remove(); damages.delete(target); syncGlyphs(); continue; }
       const rect = target.getBoundingClientRect();
       const visible = rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 && rect.top < innerHeight && rect.left < innerWidth;
       record.overlay.hidden = !visible;
@@ -84,12 +163,17 @@
     if (!record) {
       if (damages.size >= 30) {
         const oldest = damages.entries().next().value;
-        if (oldest) { damageObserver?.unobserve(oldest[0]); oldest[1].overlay.remove(); damages.delete(oldest[0]); }
+        if (oldest) { damageObserver?.unobserve(oldest[0]); oldest[1].overlay.remove(); damages.delete(oldest[0]); syncGlyphs(); }
       }
       const overlay = document.createElement('div');
       overlay.className = 'impact-damaged';
       damageLayer.append(overlay);
-      record = { overlay, hits: 0 };
+      const cracks=document.createElementNS(svgNS,'svg');
+      cracks.setAttribute('viewBox','0 0 100 100');
+      cracks.setAttribute('preserveAspectRatio','none');
+      cracks.setAttribute('class','impact-component-cracks');
+      overlay.append(cracks);
+      record = { overlay, hits: 0, glyphs: [], cracks };
       damages.set(component, record);
       damageObserver?.observe(component);
     }
@@ -105,8 +189,11 @@
       hole.style.left = Math.max(0,Math.min(100,(x-rect.left)/rect.width*100)) + '%';
       hole.style.top = Math.max(0,Math.min(100,(y-rect.top)/rect.height*100)) + '%';
       hole.style.setProperty('--angle', Math.round(Math.random()*360) + 'deg');
-      if (record.overlay.children.length >= 12) record.overlay.firstElementChild?.remove();
+      const holes=record.overlay.querySelectorAll('.impact-persistent-hole');
+      if (holes.length >= 12) holes[0]?.remove();
       record.overlay.append(hole);
+      if (breakthrough) addCracks(record,x,y,rect,level);
+      if (previousHits !== record.hits && (breakthrough || level >= 3)) shedLetters(component,record,x,y,level === 4 ? 6 : level === 3 ? 3 : 1);
     }
     updateDamage();
     return { level, breakthrough };
@@ -182,6 +269,8 @@
     casingFrame = 0;
     damageObserver?.disconnect();
     for (const record of damages.values()) record.overlay.remove(); damages.clear();
+    for (const glyph of fallingGlyphs) glyph.remove(); fallingGlyphs.clear();
+    syncGlyphs();
   };
   const label = (button: HTMLButtonElement | null, name: string, value: boolean) => {
     if (!button) return;
@@ -339,5 +428,12 @@
   .impact-damaged[data-level="4"] .impact-persistent-hole:last-child::after{content:"";position:absolute;inset:-8px;background:radial-gradient(circle,#ffe4b1 0 3%,#ff9d435c 5%,transparent 17%);animation:destruction-ember 4s ease-in-out infinite;pointer-events:none}
   @keyframes destruction-vent{0%{opacity:0;transform:translateY(4px) scale(.65)}24%{opacity:.7}85%,100%{opacity:0;transform:translate(8px,-30px) scale(1.6)}}
   @keyframes destruction-ember{0%,48%,100%{opacity:0}72%{opacity:.8}}
-  @media(prefers-reduced-motion:reduce){.steel-impact,.impact-settings,.impact-floor-casing,.impact-damage-layer,.impact-destruction{display:none}}
+  ::highlight(steel-lost-glyphs){color:transparent;text-shadow:none}
+  .impact-component-cracks{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+  .impact-branch-crack{fill:none;stroke:#0a0d0e;stroke-width:1.2px;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(.5px .7px 0 #b7a18b66);opacity:.78;animation:impact-crack-appear .35s ease-out both}
+  .impact-damaged[data-level="4"] .impact-branch-crack{stroke-width:1.65px;opacity:.9}
+  @keyframes impact-crack-appear{from{opacity:0;stroke-dasharray:1 250}to{stroke-dasharray:250 0}}
+  .impact-falling-glyph{position:fixed;z-index:72;pointer-events:none;white-space:pre;transform-origin:center;text-shadow:0 1px 3px #000;animation:impact-glyph-fall var(--glyph-life) cubic-bezier(.32,.04,.67,.85) both}
+  @keyframes impact-glyph-fall{0%{opacity:1;transform:translate(0,0) rotate(0)}18%{opacity:1;transform:translate(calc(var(--glyph-x)*.3),-13px) rotate(calc(var(--glyph-turn)*.3))}85%{opacity:.9}100%{opacity:0;transform:translate(var(--glyph-x),var(--glyph-y)) rotate(var(--glyph-turn))}}
+  @media(prefers-reduced-motion:reduce){.steel-impact,.impact-settings,.impact-floor-casing,.impact-damage-layer,.impact-destruction,.impact-falling-glyph{display:none}}
 </style>

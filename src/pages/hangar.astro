@@ -1,12 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-const equipment = [
-  { id: 'standard', label: '標準機', desc: 'いつもの巡回装備。' },
-  { id: 'antenna', label: '通信アンテナ', desc: '通信・索敵用のセンサー。' },
-  { id: 'shield', label: '防護シールド', desc: '小さな装甲板を追加。' },
-  { id: 'boost', label: 'ブースター', desc: '小型推進ユニット。' },
-  { id: 'cargo', label: '補給コンテナ', desc: '整備用の荷物を運ぶ装備。' },
-];
 const personalities = [
   { id: 'curious', label: '好奇心旺盛', desc: '気になる場所を見に行く。' },
   { id: 'shy', label: '臆病', desc: '遠くの衝撃にも驚く。' },
@@ -24,20 +17,20 @@ const actions = [
   { id: 'startled', label: 'びっくり', duration: 250 },
 ];
 ---
-<BaseLayout title="ロボくん格納庫 | こぴぺたんろぐ" description="ブログを巡回するロボくんの格納庫。装備を選んで動作を試すことができます。">
+<BaseLayout title="ロボくん格納庫 | こぴぺたんろぐ" description="ブログを巡回するロボくんの格納庫。整備、交流、性格設定、動作テストを楽しめます。">
   <section class="section hangar-page">
     <p class="eyebrow">SCOUT HANGAR / 01</p>
     <h1>ロボくん格納庫</h1>
-    <p class="lead">ブログの巡回ロボくんを整備しよう。装備を選んで、動作テスト。選んだ装備はブログにも反映されます。</p>
+    <p class="lead">巡回から戻ったロボくんと交流しよう。整備や性格設定、動作テストができます。</p>
     <div class="hangar-console">
       <div class="hangar-bay">
         <div class="bay-top"><span>SCOUT // 01</span><span>● STANDBY</span></div>
         <div class="bay-stage">
-          <div class="steel-scout hangar-unit" data-hangar-unit data-state="idle" data-equipment="standard" aria-hidden="true">
-            <span class="scout-sprite"></span><span class="scout-equipment"></span>
+          <div class="steel-scout hangar-unit" data-hangar-unit data-state="idle" aria-hidden="true">
+            <span class="scout-sprite"></span><span class="scout-indicator"></span>
           </div>
         </div>
-        <p class="bay-status" data-hangar-status role="status">標準機 / 待機中</p>
+        <p class="bay-status" data-hangar-status role="status">ロボくん / 待機中</p>
         <div class="maintenance">
           <label for="scout-health">機体コンディション <output data-hangar-health>100%</output></label>
           <progress id="scout-health" max="100" value="100"></progress>
@@ -46,14 +39,18 @@ const actions = [
         </div>
       </div>
       <div class="hangar-controls">
-        <h2>装備変更</h2>
-        <p class="meta">装備は見た目のみ。端末内に保存されます。</p>
-        <div class="equipment-grid">
-          {equipment.map(item => <button type="button" class="equipment-button" data-hangar-equipment={item.id} data-label={item.label} aria-pressed={item.id === 'standard' ? 'true' : 'false'}><strong>{item.label}</strong><small>{item.desc}</small></button>)}
+        <h2>交流</h2>
+        <div class="name-field"><label for="scout-name">ロボくんの名前</label><input id="scout-name" data-hangar-name maxlength="20" value="ロボくん" autocomplete="off" /><button type="button" data-hangar-name-save>保存</button></div>
+        <p class="meta">この端末の交流回数：<output data-hangar-friendship>0</output> 回</p>
+        <div class="action-grid">
+          <button type="button" data-hangar-interact="salute">挨拶する</button>
+          <button type="button" data-hangar-interact="jump">なでる</button>
+          <button type="button" data-hangar-interact="charge">充電してあげる</button>
+          <button type="button" data-hangar-interact="sleep">休ませる</button>
         </div>
         <h2>性格設定</h2>
-        <div class="equipment-grid">
-          {personalities.map(item => <button type="button" class="equipment-button" data-hangar-personality={item.id} aria-pressed={item.id === 'curious' ? 'true' : 'false'}><strong>{item.label}</strong><small>{item.desc}</small></button>)}
+        <div class="profile-grid">
+          {personalities.map(item => <button type="button" class="profile-button" data-hangar-personality={item.id} aria-pressed={item.id === 'curious' ? 'true' : 'false'}><strong>{item.label}</strong><small>{item.desc}</small></button>)}
         </div>
         <h2>動作テスト</h2>
         <div class="action-grid">
@@ -62,18 +59,64 @@ const actions = [
         <a class="button ghost" href="/">巡回エリアへ戻る →</a>
       </div>
     </div>
+    <section class="hangar-records" aria-labelledby="records-title">
+      <div class="section-heading"><span class="section-index">02 /</span><h2 id="records-title">巡回記録・実績</h2></div>
+      <div class="record-grid">
+        <div class="record"><span>巡回ページ数</span><strong data-stat="visits">0</strong></div>
+        <div class="record"><span>敬礼</span><strong data-stat="action-salute">0</strong></div>
+        <div class="record"><span>スキャン</span><strong data-stat="action-scan">0</strong></div>
+        <div class="record"><span>ダンス</span><strong data-stat="action-dance">0</strong></div>
+        <div class="record"><span>緊急回避</span><strong data-stat="action-flee">0</strong></div>
+        <div class="record"><span>整備回数</span><strong data-stat="repairs">0</strong></div>
+      </div>
+      <div class="achievement-grid">
+        <div class="achievement" data-achievement="visits" data-threshold="5">巡回隊員 <small>5ページ巡回</small></div>
+        <div class="achievement" data-achievement="friendship" data-threshold="10">仲良し <small>10回交流</small></div>
+        <div class="achievement" data-achievement="action-scan" data-threshold="3">名探偵 <small>3回スキャン</small></div>
+        <div class="achievement" data-achievement="repairs" data-threshold="1">整備士 <small>機体を整備</small></div>
+      </div>
+      <p class="meta">記録はこのブラウザ内だけに保存されます。動作テストは巡回記録に加算されません。</p>
+    </section>
   </section>
 </BaseLayout>
 <script>
   const unit = document.querySelector<HTMLElement>('[data-hangar-unit]');
   const status = document.querySelector<HTMLElement>('[data-hangar-status]');
-  const choices = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hangar-equipment]'));
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const actions = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hangar-action]'));
   const profiles = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hangar-personality]'));
   const healthMeter = document.querySelector<HTMLProgressElement>('#scout-health');
   const healthText = document.querySelector<HTMLOutputElement>('[data-hangar-health]');
   const repair = document.querySelector<HTMLButtonElement>('[data-hangar-repair]');
+  const nameInput = document.querySelector<HTMLInputElement>('[data-hangar-name]');
+  const nameSave = document.querySelector<HTMLButtonElement>('[data-hangar-name-save]');
+  const friendshipText = document.querySelector<HTMLOutputElement>('[data-hangar-friendship]');
+  const readStat = (key: string) => {
+    try { const n = Number(localStorage.getItem('steel-scout-' + key) || 0); return Number.isFinite(n) ? Math.max(0, n) : 0; } catch { return 0; }
+  };
+  const syncStats = () => {
+    document.querySelectorAll<HTMLElement>('[data-stat]').forEach(el => { el.textContent = String(readStat(el.dataset.stat || '')); });
+    if (friendshipText) friendshipText.value = String(readStat('friendship'));
+    document.querySelectorAll<HTMLElement>('[data-achievement]').forEach(el => {
+      const achieved = readStat(el.dataset.achievement || '') >= Number(el.dataset.threshold);
+      el.classList.toggle('achieved', achieved);
+      el.setAttribute('aria-label', (el.textContent || '') + (achieved ? ' 達成' : ' 未達成'));
+    });
+  };
+  const count = (key: string) => {
+    try { localStorage.setItem('steel-scout-' + key, String(Math.min(999999, readStat(key) + 1))); } catch {}
+    syncStats();
+  };
+  let robotName = 'ロボくん';
+  try { robotName = (localStorage.getItem('steel-scout-name') || robotName).slice(0,20); } catch {}
+  if (nameInput) nameInput.value = robotName;
+  nameSave?.addEventListener('click', () => {
+    robotName = (nameInput?.value.trim() || 'ロボくん').slice(0,20);
+    if (nameInput) nameInput.value = robotName;
+    try { localStorage.setItem('steel-scout-name', robotName); } catch {}
+    if (status) status.textContent = robotName + ' / 待機中';
+  });
+  syncStats();
   let health = 100;
   let personality = 'curious';
   try {
@@ -99,28 +142,27 @@ const actions = [
     health = 100;
     try { localStorage.setItem('steel-scout-health', String(health)); } catch { if (status) status.textContent = 'この端末では整備結果を保存できません'; syncHealth(); return; }
     syncHealth();
+    count('repairs');
     if (status) status.textContent = '整備完了 / 異常なし';
   });
   syncHealth();
-  let equipmentLabel = '標準機';
   let timeout = 0;
-  const select = (id: string, persist: boolean) => {
-    const choice = choices.find(b => b.dataset.hangarEquipment === id) || choices[0];
-    if (!unit || !choice) return;
-    const value = choice.dataset.hangarEquipment || 'standard';
-    unit.dataset.equipment = value;
-    equipmentLabel = choice.dataset.label || '標準機';
-    choices.forEach(b => b.setAttribute('aria-pressed', String(b === choice)));
-    if (status) status.textContent = equipmentLabel + ' / 待機中';
-    if (persist) { try { localStorage.setItem('steel-scout-equipment', value); } catch { if (status) status.textContent = equipmentLabel + ' / この端末では設定を保存できません'; } }
-  };
-  let initial = 'standard';
-  try { initial = localStorage.getItem('steel-scout-equipment') || initial; } catch {}
-  select(initial, false);
-  choices.forEach(button => button.addEventListener('click', () => {
+  const interact = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hangar-interact]'));
+  const messages: Record<string, string> = { salute: 'こんにちは！', jump: 'うれしい！', charge: '充電中…ありがとう！', sleep: 'おやすみなさい…' };
+  interact.forEach(button => button.addEventListener('click', () => {
+    const action = button.dataset.hangarInteract || 'salute';
+    count('friendship');
     clearTimeout(timeout);
-    if (unit) unit.dataset.state = 'idle';
-    select(button.dataset.hangarEquipment || 'standard', true);
+    if (unit && !motion.matches) {
+      unit.dataset.state = 'idle';
+      void unit.offsetWidth;
+      unit.dataset.state = action;
+    }
+    if (status) status.textContent = robotName + ' / ' + (messages[action] || '');
+    timeout = window.setTimeout(() => {
+      if (unit) unit.dataset.state = 'idle';
+      if (status) status.textContent = robotName + ' / 待機中';
+    }, action === 'sleep' ? 2500 : 1600);
   }));
   actions.forEach(button => button.addEventListener('click', () => {
     if (!unit || motion.matches) return;
@@ -128,10 +170,10 @@ const actions = [
     unit.dataset.state = 'idle';
     void unit.offsetWidth;
     unit.dataset.state = button.dataset.hangarAction || 'idle';
-    if (status) status.textContent = equipmentLabel + ' / ' + button.dataset.label;
+    if (status) status.textContent = robotName + ' / ' + button.dataset.label;
     timeout = window.setTimeout(() => {
       unit.dataset.state = 'idle';
-      if (status) status.textContent = equipmentLabel + ' / 待機中';
+      if (status) status.textContent = robotName + ' / 待機中';
     }, Number(button.dataset.duration) || 1000);
   }));
   const syncMotion = () => {
@@ -139,8 +181,8 @@ const actions = [
     if (motion.matches && unit) {
       clearTimeout(timeout);
       unit.dataset.state = 'idle';
-      if (status) status.textContent = equipmentLabel + ' / 動きの低減設定中';
-    } else if (status) status.textContent = equipmentLabel + ' / 待機中';
+      if (status) status.textContent = robotName + ' / 動きの低減設定中';
+    } else if (status) status.textContent = robotName + ' / 待機中';
   };
   motion.addEventListener('change', syncMotion);
   syncMotion();
@@ -151,7 +193,7 @@ const actions = [
   .hangar-bay{display:flex;flex-direction:column;min-width:0;min-height:340px;border:1px solid var(--line-strong);background:#141b1e;overflow:hidden}
   .bay-top{display:flex;justify-content:space-between;gap:.5rem;padding:.7rem 1rem;font:700 .78rem monospace;color:#82e2e6;border-bottom:1px solid var(--line)}
   .bay-stage{display:grid;place-items:center;flex:1;min-height:260px;background:radial-gradient(ellipse at 50% 85%,#45727944,transparent 50%),repeating-linear-gradient(90deg,transparent 0 39px,#82e2e611 39px 40px),repeating-linear-gradient(0deg,transparent 0 39px,#82e2e611 39px 40px)}
-  .bay-stage .hangar-unit{position:relative;left:auto;top:auto;width:clamp(148px,24vw,220px);height:clamp(148px,24vw,220px);transform:none;transition:none}
+  .bay-stage .hangar-unit{position:relative;left:auto;top:auto;width:clamp(180px,32vw,300px);height:clamp(180px,32vw,300px);transform:none;transition:none}
   .bay-status{margin:0;padding:.7rem 1rem;font-size:.85rem;color:#82e2e6;border-top:1px solid var(--line)}
   .maintenance{padding:.8rem 1rem;border-top:1px solid var(--line);display:grid;gap:.4rem}
   .maintenance label{display:flex;justify-content:space-between;gap:.5rem;font-size:.85rem;color:#82e2e6}
@@ -160,14 +202,25 @@ const actions = [
   .maintenance button:disabled{opacity:.5;cursor:default}
   .maintenance p{font-size:.75rem}
   .hangar-controls{min-width:0;padding:1rem;border:1px solid var(--line);background:var(--surface)}
+  .name-field{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem;margin:.7rem 0}
+  .name-field label{grid-column:1/-1;color:var(--muted);font-size:.82rem}
+  .name-field input{min-width:0;background:#14191b;border:1px solid var(--line-strong);color:var(--text);padding:.6rem;font:inherit}
+  .hangar-records{margin-top:2.5rem}
+  .record-grid,.achievement-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:.65rem;margin:1rem 0}
+  .record,.achievement{background:var(--surface);border:1px solid var(--line);padding:.8rem;display:grid;gap:.3rem}
+  .record span,.achievement small{font-size:.78rem;color:var(--muted)}
+  .record strong{font:700 1.5rem monospace;color:#82e2e6}
+  .achievement{opacity:.55}
+  .achievement.achieved{opacity:1;border-color:#ff9d43}
+  .achievement.achieved::before{content:"✓ 達成";color:#ffb770;font-size:.75rem}
   .hangar-controls h2{font-size:1.15rem;margin:.2rem 0 .5rem}
-  .equipment-grid,.action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.7rem 0 1.25rem}
+  .profile-grid,.action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.7rem 0 1.25rem}
   .hangar-controls button{font:inherit;min-height:44px;cursor:pointer;border:1px solid var(--line-strong);background:#14191b;color:var(--text);padding:.55rem;text-align:left}
   .hangar-controls button[aria-pressed="true"]{border-color:#ff9d43;color:#ffb770;background:#33281e}
   .hangar-controls button:hover:not(:disabled){border-color:#82e2e6}
   .hangar-controls button:disabled{opacity:.5;cursor:default}
-  .equipment-button strong,.equipment-button small{display:block}
-  .equipment-button small{color:var(--muted);font-size:.75rem}
+  .profile-button strong,.profile-button small{display:block}
+  .profile-button small{color:var(--muted);font-size:.75rem}
   @media(max-width:700px){.hangar-console{grid-template-columns:1fr}.hangar-bay{min-height:290px}}
   @media(prefers-reduced-motion:reduce){.hangar-unit :global(.scout-sprite){animation:none!important}.hangar-unit{transition:none!important}}
 </style>

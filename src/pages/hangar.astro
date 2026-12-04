@@ -1,0 +1,119 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+const equipment = [
+  { id: 'standard', label: '標準機', desc: 'いつもの巡回装備。' },
+  { id: 'antenna', label: '通信アンテナ', desc: '通信・索敵用のセンサー。' },
+  { id: 'shield', label: '防護シールド', desc: '小さな装甲板を追加。' },
+  { id: 'boost', label: 'ブースター', desc: '小型推進ユニット。' },
+  { id: 'cargo', label: '補給コンテナ', desc: '整備用の荷物を運ぶ装備。' },
+];
+const actions = [
+  { id: 'salute', label: '敬礼', duration: 850 },
+  { id: 'walk', label: '足踏み', duration: 1800 },
+  { id: 'jump', label: 'ジャンプ', duration: 650 },
+  { id: 'dance', label: 'ダンス', duration: 1100 },
+  { id: 'scan', label: 'スキャン', duration: 1400 },
+  { id: 'charge', label: '充電', duration: 1600 },
+  { id: 'sleep', label: 'おやすみ', duration: 2500 },
+  { id: 'startled', label: 'びっくり', duration: 250 },
+];
+---
+<BaseLayout title="ロボくん格納庫 | こぴぺたんろぐ" description="ブログを巡回するロボくんの格納庫。装備を選んで動作を試すことができます。">
+  <section class="section hangar-page">
+    <p class="eyebrow">SCOUT HANGAR / 01</p>
+    <h1>ロボくん格納庫</h1>
+    <p class="lead">ブログの巡回ロボくんを整備しよう。装備を選んで、動作テスト。選んだ装備はブログにも反映されます。</p>
+    <div class="hangar-console">
+      <div class="hangar-bay">
+        <div class="bay-top"><span>SCOUT // 01</span><span>● STANDBY</span></div>
+        <div class="bay-stage">
+          <div class="steel-scout hangar-unit" data-hangar-unit data-state="idle" data-equipment="standard" aria-hidden="true">
+            <span class="scout-sprite"></span><span class="scout-equipment"></span>
+          </div>
+        </div>
+        <p class="bay-status" data-hangar-status role="status">標準機 / 待機中</p>
+      </div>
+      <div class="hangar-controls">
+        <h2>装備変更</h2>
+        <p class="meta">装備は見た目のみ。端末内に保存されます。</p>
+        <div class="equipment-grid">
+          {equipment.map(item => <button type="button" class="equipment-button" data-hangar-equipment={item.id} data-label={item.label} aria-pressed={item.id === 'standard' ? 'true' : 'false'}><strong>{item.label}</strong><small>{item.desc}</small></button>)}
+        </div>
+        <h2>動作テスト</h2>
+        <div class="action-grid">
+          {actions.map(item => <button type="button" data-hangar-action={item.id} data-label={item.label} data-duration={item.duration}>{item.label}</button>)}
+        </div>
+        <a class="button ghost" href="/">巡回エリアへ戻る →</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+<script>
+  const unit = document.querySelector<HTMLElement>('[data-hangar-unit]');
+  const status = document.querySelector<HTMLElement>('[data-hangar-status]');
+  const choices = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hangar-equipment]'));
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const actions = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hangar-action]'));
+  let equipmentLabel = '標準機';
+  let timeout = 0;
+  const select = (id: string, persist: boolean) => {
+    const choice = choices.find(b => b.dataset.hangarEquipment === id) || choices[0];
+    if (!unit || !choice) return;
+    const value = choice.dataset.hangarEquipment || 'standard';
+    unit.dataset.equipment = value;
+    equipmentLabel = choice.dataset.label || '標準機';
+    choices.forEach(b => b.setAttribute('aria-pressed', String(b === choice)));
+    if (status) status.textContent = equipmentLabel + ' / 待機中';
+    if (persist) { try { localStorage.setItem('steel-scout-equipment', value); } catch { if (status) status.textContent = equipmentLabel + ' / この端末では設定を保存できません'; } }
+  };
+  let initial = 'standard';
+  try { initial = localStorage.getItem('steel-scout-equipment') || initial; } catch {}
+  select(initial, false);
+  choices.forEach(button => button.addEventListener('click', () => {
+    clearTimeout(timeout);
+    if (unit) unit.dataset.state = 'idle';
+    select(button.dataset.hangarEquipment || 'standard', true);
+  }));
+  actions.forEach(button => button.addEventListener('click', () => {
+    if (!unit || motion.matches) return;
+    clearTimeout(timeout);
+    unit.dataset.state = 'idle';
+    void unit.offsetWidth;
+    unit.dataset.state = button.dataset.hangarAction || 'idle';
+    if (status) status.textContent = equipmentLabel + ' / ' + button.dataset.label;
+    timeout = window.setTimeout(() => {
+      unit.dataset.state = 'idle';
+      if (status) status.textContent = equipmentLabel + ' / 待機中';
+    }, Number(button.dataset.duration) || 1000);
+  }));
+  const syncMotion = () => {
+    actions.forEach(button => { button.disabled = motion.matches; });
+    if (motion.matches && unit) {
+      clearTimeout(timeout);
+      unit.dataset.state = 'idle';
+      if (status) status.textContent = equipmentLabel + ' / 動きの低減設定中';
+    } else if (status) status.textContent = equipmentLabel + ' / 待機中';
+  };
+  motion.addEventListener('change', syncMotion);
+  syncMotion();
+</script>
+<style>
+  .hangar-page{max-width:1040px;margin-inline:auto}
+  .hangar-console{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1rem}
+  .hangar-bay{display:flex;flex-direction:column;min-width:0;min-height:340px;border:1px solid var(--line-strong);background:#141b1e;overflow:hidden}
+  .bay-top{display:flex;justify-content:space-between;gap:.5rem;padding:.7rem 1rem;font:700 .78rem monospace;color:#82e2e6;border-bottom:1px solid var(--line)}
+  .bay-stage{display:grid;place-items:center;flex:1;min-height:260px;background:radial-gradient(ellipse at 50% 85%,#45727944,transparent 50%),repeating-linear-gradient(90deg,transparent 0 39px,#82e2e611 39px 40px),repeating-linear-gradient(0deg,transparent 0 39px,#82e2e611 39px 40px)}
+  .bay-stage .hangar-unit{position:relative;left:auto;top:auto;width:clamp(148px,24vw,220px);height:clamp(148px,24vw,220px);transform:none;transition:none}
+  .bay-status{margin:0;padding:.7rem 1rem;font-size:.85rem;color:#82e2e6;border-top:1px solid var(--line)}
+  .hangar-controls{min-width:0;padding:1rem;border:1px solid var(--line);background:var(--surface)}
+  .hangar-controls h2{font-size:1.15rem;margin:.2rem 0 .5rem}
+  .equipment-grid,.action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.7rem 0 1.25rem}
+  .hangar-controls button{font:inherit;min-height:44px;cursor:pointer;border:1px solid var(--line-strong);background:#14191b;color:var(--text);padding:.55rem;text-align:left}
+  .hangar-controls button[aria-pressed="true"]{border-color:#ff9d43;color:#ffb770;background:#33281e}
+  .hangar-controls button:hover:not(:disabled){border-color:#82e2e6}
+  .hangar-controls button:disabled{opacity:.5;cursor:default}
+  .equipment-button strong,.equipment-button small{display:block}
+  .equipment-button small{color:var(--muted);font-size:.75rem}
+  @media(max-width:700px){.hangar-console{grid-template-columns:1fr}.hangar-bay{min-height:290px}}
+  @media(prefers-reduced-motion:reduce){.hangar-unit :global(.scout-sprite){animation:none!important}.hangar-unit{transition:none!important}}
+</style>

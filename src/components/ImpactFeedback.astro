@@ -2,7 +2,7 @@
   <button type="button" data-impact-toggle aria-pressed="true">弾痕 ON</button>
   <button type="button" data-impact-sound aria-pressed="false">SE OFF</button>
   <button type="button" data-impact-vibration aria-pressed="true">振動 ON</button>
-  <button type="button" data-impact-test aria-label="演出を試す。長押しで連射">試射 / 長押し</button>
+  <button type="button" data-impact-test aria-label="演出を1回試す">試射</button>
 </span>
 <script>
   const settings = document.querySelector<HTMLElement>('[data-impact-settings]');
@@ -26,18 +26,10 @@
   let audio: AudioContext | undefined;
   let output: GainNode | undefined;
   let noise: AudioBuffer | undefined;
-  let holding: { id: number; x: number; y: number; fired: boolean } | undefined;
-  let delay: number | undefined;
-  let repeat: number | undefined;
-  let shots = 0;
-  let lastHold = { x: -100, y: -100, time: -1000 };
+  let gesture: { id: number; x: number; y: number; moved: boolean } | undefined;
+  let suppressUntil = 0;
   const marks = new Set<HTMLElement>();
-  const stop = () => {
-    if (delay !== undefined) window.clearTimeout(delay);
-    if (repeat !== undefined) window.clearInterval(repeat);
-    delay = repeat = undefined;
-    holding = undefined;
-  };
+  const stop = () => { gesture = undefined; };
   const clear = () => { for (const mark of marks) mark.remove(); marks.clear(); };
   const label = (button: HTMLButtonElement | null, name: string, value: boolean) => {
     if (!button) return;
@@ -112,50 +104,30 @@
   const excluded = 'input,textarea,select,label,[contenteditable],pre,code,iframe,ins.adsbygoogle,[data-ad-slot],[data-impact-settings],[data-ambient-settings]';
   const interactive = 'a,button,summary,[role="button"],[role="link"],article,p,h1,h2,h3,h4,h5,h6,li,td,th,img:not(.hangar-art)';
   document.addEventListener('pointerdown', event => {
-    if (!enabled || reduced.matches || !event.isPrimary || event.button !== 0 || !(event.target instanceof Element)) return;
-    const isTest = !!event.target.closest('[data-impact-test]');
-    if (!isTest && event.target.closest(excluded)) return;
-    unlockAudio();
-    if (!isTest && event.target.closest(interactive)) return;
-    stop();
-    holding = { id: event.pointerId, x: event.clientX, y: event.clientY, fired: false };
-    delay = window.setTimeout(() => {
-      if (!holding || window.getSelection()?.toString()) { stop(); return; }
-      shots = 0;
-      const fire = () => {
-        if (!holding || document.hidden) { stop(); return; }
-        if (shots >= 12) { if (repeat !== undefined) window.clearInterval(repeat); repeat = undefined; return; }
-        holding.fired = true;
-        lastHold = { x: holding.x, y: holding.y, time: performance.now() };
-        impact(holding.x + (Math.random() - .5) * 14, holding.y + (Math.random() - .5) * 14);
-        shots++;
-      };
-      fire(); if (holding) repeat = window.setInterval(fire, 125);
-    }, 360);
+    if (!event.isPrimary || event.button !== 0) return;
+    suppressUntil = 0;
+    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+    if (event.target instanceof Element && (!event.target.closest(excluded) || event.target.closest('[data-impact-test]'))) unlockAudio();
   }, { passive: true });
   document.addEventListener('pointermove', event => {
-    if (holding?.id === event.pointerId && Math.hypot(event.clientX - holding.x, event.clientY - holding.y) > 12) stop();
+    if (gesture?.id === event.pointerId && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 10) gesture.moved = true;
   }, { passive: true });
   document.addEventListener('pointerup', event => {
-    if (holding?.id === event.pointerId) {
-      if (holding.fired) lastHold = { x: holding.x, y: holding.y, time: performance.now() };
-      stop();
-    }
+    if (gesture?.id !== event.pointerId) return;
+    if (gesture.moved || Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 10) suppressUntil = performance.now() + 450;
+    stop();
   }, { passive: true });
-  document.addEventListener('pointercancel', stop, { passive: true });
-  window.addEventListener('blur', stop);
-  window.addEventListener('scroll', stop, { passive: true });
-  document.addEventListener('visibilitychange', stop);
-  document.addEventListener('contextmenu', event => {
-    if (!(event.target instanceof Element) || !event.target.closest('[data-impact-test]')) stop();
-  });
-  test?.addEventListener('contextmenu', event => event.preventDefault());
+  const cancelGesture = () => { if (gesture) suppressUntil = performance.now() + 450; stop(); };
+  document.addEventListener('pointercancel', cancelGesture, { passive: true });
+  window.addEventListener('blur', cancelGesture);
+  window.addEventListener('scroll', cancelGesture, { passive: true });
+  document.addEventListener('visibilitychange', cancelGesture);
   document.addEventListener('click', event => {
     if (!enabled || reduced.matches || event.defaultPrevented || event.button !== 0 || !(event.target instanceof Element)) return;
     const isTest = !!event.target.closest('[data-impact-test]');
-    if (!isTest && (event.detail === 0 || event.target.closest(excluded))) return;
+    if (!isTest && (event.detail === 0 || event.target.closest(excluded) || event.target.closest(interactive))) return;
     if (window.getSelection()?.toString()) return;
-    if (performance.now() - lastHold.time < 450 && Math.hypot(event.clientX - lastHold.x, event.clientY - lastHold.y) < 24) return;
+    if (event.detail !== 0 && performance.now() < suppressUntil) return;
     unlockAudio();
     if (event.detail === 0 && isTest && test) {
       const rect = test.getBoundingClientRect(); impact(rect.left + rect.width / 2, rect.top + rect.height / 2);

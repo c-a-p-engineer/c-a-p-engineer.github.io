@@ -138,14 +138,14 @@ const jsonLd = [author, articleJsonLd, breadcrumbJsonLd];
       <h1>{entry.data.title}</h1>
       <p class="article-entry-summary">{entry.data.description}</p>
       {(entry.data.categories.length > 0 || entry.data.tags.length > 0) && (
-        <p class="article-entry-taxonomy" aria-label="記事の分類">
-          {entry.data.categories.map(category => (
-            <a class="tag" href={`/categories/${taxonomySlug(category)}/`}>{category}</a>
-          ))}
-          {entry.data.tags.map(tag => (
-            <a class="tag" href={`/tags/${taxonomySlug(tag)}/`}>{tag}</a>
-          ))}
-        </p>
+        <div class="article-entry-taxonomy" aria-label="記事の分類">
+          {entry.data.categories.length > 0 && <div class="article-taxonomy-row"><span class="taxonomy-caption">カテゴリ</span><div class="taxonomy-values">{entry.data.categories.map(category => (
+            <a class="taxonomy-category" href={`/categories/${taxonomySlug(category)}/`}>{category}</a>
+          ))}</div></div>}
+          {entry.data.tags.length > 0 && <div class="article-taxonomy-row"><span class="taxonomy-caption">タグ</span><div class="taxonomy-values">{entry.data.tags.map(tag => (
+            <a class="taxonomy-tag" href={`/tags/${taxonomySlug(tag)}/`}>{tag}</a>
+          ))}</div></div>}
+        </div>
       )}
       <AiExplain
         id={`ai-explain-top-${entry.data.legacySlug}`}
@@ -194,7 +194,11 @@ const jsonLd = [author, articleJsonLd, breadcrumbJsonLd];
   .article-entry-header{margin-bottom:2.2rem;padding-bottom:.2rem;border-bottom:1px solid var(--line)}
   .article-entry-meta{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
   .article-entry-summary{max-width:46rem;margin:.9rem 0 .2rem;color:var(--muted);font-size:1.02rem;line-height:1.85}
-  .article-entry-taxonomy{margin:.25rem 0 0}
+  .article-entry-taxonomy{display:grid;gap:.45rem;margin:.7rem 0 0;font-size:.82rem}
+  .article-taxonomy-row{display:grid;grid-template-columns:5em minmax(0,1fr);align-items:start;gap:.5rem}
+  .taxonomy-caption{color:var(--muted);font-weight:700;padding-top:.3rem}
+  .taxonomy-values{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+  .taxonomy-values a{padding:.2rem .6rem;text-decoration:none}
   .article-followup{max-width:960px;margin:0 auto 6rem;padding-top:2.2rem;border-top:1px solid var(--line-strong)}
   .followup-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.2rem}
   .followup-heading .eyebrow{margin-bottom:.3rem}

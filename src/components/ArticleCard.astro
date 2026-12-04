@@ -22,8 +22,7 @@ const resolveImage = (value?: string) => {
 
 const generatedThumbnail = `/thumbnails/${legacySlug}.svg`;
 const thumbnail = resolveImage(image) ?? generatedThumbnail;
-const labels = [...categories, ...tags].filter((value, index, self) => self.indexOf(value) === index);
-const fallbackLabel = labels[0] || 'TECH';
+const fallbackLabel = categories[0] || tags[0] || 'TECH';
 ---
 <a
   class="article-card"
@@ -46,7 +45,7 @@ const fallbackLabel = labels[0] || 'TECH';
         onerror={`this.onerror=null;this.src='${generatedThumbnail}'`}
       />
     )}
-    {labels[0] && <span class="article-thumb-badge">{labels[0]}</span>}
+    {categories[0] ? <span class="article-thumb-badge taxonomy-category" title="カテゴリ">{categories[0]}</span> : tags[0] && <span class="article-thumb-badge taxonomy-tag" title="タグ">{tags[0]}</span>}
   </div>
 
   <div class="article-card-body">
@@ -55,10 +54,10 @@ const fallbackLabel = labels[0] || 'TECH';
     </p>
     <Heading>{title}</Heading>
     {description && <p class="article-description">{description}</p>}
-    {labels.length > 0 && (
+    {(categories.length > 0 || tags.length > 0) && (
       <div class="article-labels" aria-label="記事の分類">
-        {labels.slice(0, 2).map(label => <span>{label}</span>)}
-        {labels.length > 2 && <span>+{labels.length - 2}</span>}
+        {categories.length > 0 && <div class="article-taxonomy-group" aria-label="カテゴリ"><span class="taxonomy-caption">カテゴリ</span>{categories.slice(0, 2).map(label => <span class="taxonomy-category">{label}</span>)}{categories.length > 2 && <span class="taxonomy-more">+{categories.length - 2}</span>}</div>}
+        {tags.length > 0 && <div class="article-taxonomy-group" aria-label="タグ"><span class="taxonomy-caption">タグ</span>{tags.slice(0, 2).map(label => <span class="taxonomy-tag">{label}</span>)}{tags.length > 2 && <span class="taxonomy-more">+{tags.length - 2}</span>}</div>}
       </div>
     )}
   </div>
@@ -157,16 +156,13 @@ const fallbackLabel = labels[0] || 'TECH';
     -webkit-box-orient:vertical;
     -webkit-line-clamp:3;
   }
-  .article-labels{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:auto;padding-top:.9rem}
-  .article-labels span{
-    padding:.13rem .48rem;
-    border:1px solid var(--line-strong);
-    border-radius:3px;
-    background:var(--control);
-    color:var(--signal);
-    font-size:.68rem;
-    font-weight:650;
-  }
+  .article-labels{display:grid;gap:.35rem;margin-top:auto;padding-top:.75rem}
+  .article-taxonomy-group{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem;font-size:.68rem}
+  .article-taxonomy-group .taxonomy-caption{color:var(--muted);min-width:3.1em}
+  .article-taxonomy-group :is(.taxonomy-category,.taxonomy-tag){padding:.13rem .42rem}
+  .taxonomy-more{color:var(--muted)}
+  .article-thumb-badge.taxonomy-category{background:#392b20;color:#ffc18a;border-color:#c78b51}
+  .article-thumb-badge.taxonomy-tag{background:#1c3035;color:#a2e8ed;border-color:#496c73}
   @media(max-width:560px){
     .article-card{border-radius:3px}
     .article-card-body{padding:1rem}

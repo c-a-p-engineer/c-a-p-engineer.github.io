@@ -418,6 +418,12 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
   .site-header nav a{border-radius:2px;min-height:44px;display:inline-flex;align-items:center}
   .brand::before{border-radius:2px}
   .button,.card,.connect-card,.tag{border-radius:3px}
+  .taxonomy-category,.taxonomy-tag{display:inline-flex;align-items:center;gap:.25em;max-width:100%;overflow-wrap:anywhere;font-weight:650;line-height:1.5}
+  .taxonomy-category{border:1px solid #c78b51;border-radius:3px;background:#392b20;color:#ffc18a}
+  .taxonomy-tag{border:1px solid #496c73;border-radius:999px;background:#1c3035;color:#a2e8ed}
+  .taxonomy-category::before{content:"";display:inline-block;width:.7em;height:.56em;flex:none;background:currentColor;clip-path:polygon(0 0,43% 0,54% 23%,100% 23%,100% 100%,0 100%)}
+  .taxonomy-tag::before{content:"#";font-weight:800;flex:none}
+  a.taxonomy-category:hover,a.taxonomy-tag:hover{border-color:currentColor;text-decoration:underline}
   .button{border-bottom:3px solid #442213;box-shadow:inset 0 1px #ffffff28,0 3px 0 #080b0c}
   .button.ghost{background:var(--panel);border-bottom-color:#151b1d}
   .card,.connect-card{background:var(--panel);border:1px solid var(--line-strong);border-left:3px solid #657a7a;box-shadow:0 3px 0 #080c0e}

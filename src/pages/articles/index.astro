@@ -199,6 +199,10 @@ const jsonLd = {
     font-weight:650;
   }
   .taxonomy-chips button{padding:.28rem .62rem}
+  .taxonomy-chips button[data-filter-kind="category"]{border-color:#c78b51;border-radius:3px;background:#392b20;color:#ffc18a}
+  .taxonomy-chips button[data-filter-kind="tag"]{border-color:#496c73;border-radius:999px;background:#1c3035;color:#a2e8ed}
+  .taxonomy-chips button[data-filter-kind="category"]::before{content:"";display:inline-block;width:.7em;height:.56em;margin-right:.35em;background:currentColor;clip-path:polygon(0 0,43% 0,54% 23%,100% 23%,100% 100%,0 100%)}
+  .taxonomy-chips button[data-filter-kind="tag"]::before{content:"#";margin-right:.25em}
   .taxonomy-chips button span{margin-left:.35rem;color:var(--muted);font-size:.69rem}
   .taxonomy-chips button:hover,.taxonomy-chips button.is-active{border-color:var(--ember);background:var(--control-hover);color:var(--signal)}
   .taxonomy-more{margin-top:.65rem}

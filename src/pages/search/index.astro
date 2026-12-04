@@ -42,10 +42,8 @@ const description = 'Copy & Paste Engineerの技術記事を、タイトル・�
           {article.data.description && <p class="result-description">{article.data.description}</p>}
           {(article.data.categories.length > 0 || article.data.tags.length > 0) && (
             <div class="result-labels" aria-label="記事の分類">
-              {[...article.data.categories, ...article.data.tags]
-                .filter((value, index, self) => self.indexOf(value) === index)
-                .slice(0, 5)
-                .map(label => <span>{label}</span>)}
+              {article.data.categories.length > 0 && <div class="result-taxonomy-row" aria-label="カテゴリ"><span class="taxonomy-caption">カテゴリ</span>{article.data.categories.slice(0, 3).map(label => <span class="taxonomy-category">{label}</span>)}{article.data.categories.length > 3 && <span>+{article.data.categories.length - 3}</span>}</div>}
+              {article.data.tags.length > 0 && <div class="result-taxonomy-row" aria-label="タグ"><span class="taxonomy-caption">タグ</span>{article.data.tags.slice(0, 4).map(label => <span class="taxonomy-tag">{label}</span>)}{article.data.tags.length > 4 && <span>+{article.data.tags.length - 4}</span>}</div>}
             </div>
           )}
         </a>
@@ -148,8 +146,10 @@ const description = 'Copy & Paste Engineerの技術記事を、タイトル・�
   .search-result[hidden]{display:none}
   .search-result h2{margin:.2rem 0 .45rem;font-size:1.15rem;line-height:1.4;letter-spacing:-.02em}
   .result-description{margin:0;color:var(--muted);line-height:1.65}
-  .result-labels{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.8rem}
-  .result-labels span{padding:.12rem .48rem;border:1px solid var(--line-strong);border-radius:3px;background:var(--control);color:var(--signal);font-size:.68rem;font-weight:650}
+  .result-labels{display:grid;gap:.35rem;margin-top:.8rem}
+  .result-taxonomy-row{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem;font-size:.7rem}
+  .result-taxonomy-row .taxonomy-caption{color:var(--muted);min-width:3.1em}
+  .result-taxonomy-row :is(.taxonomy-category,.taxonomy-tag){padding:.12rem .48rem}
   @media(max-width:600px){
     .search-control{grid-template-columns:1fr}
     .search-control button{min-height:44px}

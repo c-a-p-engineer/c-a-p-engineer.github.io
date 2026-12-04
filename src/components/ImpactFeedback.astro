@@ -32,6 +32,7 @@
   let gesture: { id: number; x: number; y: number; moved: boolean } | undefined;
   let suppressUntil = 0;
   const marks = new Set<HTMLElement>();
+  const bursts = new Set<HTMLElement>();
   const casings = new Set<HTMLElement>();
   const fallingCasings = new Map<HTMLElement, number>();
   let casingFrame = 0;
@@ -78,7 +79,7 @@
   window.addEventListener('resize', requestDamageUpdate, { passive: true });
   const damage = (target: Element, x: number, y: number) => {
     const component = target.closest<HTMLElement>(targetSelector);
-    if (!component) return;
+    if (!component) return { level: 0, breakthrough: false };
     let record = damages.get(component);
     if (!record) {
       if (damages.size >= 30) {
@@ -92,8 +93,11 @@
       damages.set(component, record);
       damageObserver?.observe(component);
     }
+    const previousHits = record.hits;
     record.hits = Math.min(12, record.hits + 1);
-    record.overlay.dataset.level = String(record.hits >= 9 ? 3 : record.hits >= 4 ? 2 : 1);
+    const level = record.hits >= 12 ? 4 : record.hits >= 9 ? 3 : record.hits >= 4 ? 2 : 1;
+    const breakthrough = previousHits !== record.hits && [4, 9, 12].includes(record.hits);
+    record.overlay.dataset.level = String(level);
     const rect = component.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) {
       const hole = document.createElement('i');
@@ -105,6 +109,47 @@
       record.overlay.append(hole);
     }
     updateDamage();
+    return { level, breakthrough };
+  };
+  // Bounded, short-lived particles; no global physics loop or layout mutations.
+  const destructionBurst = (x: number, y: number, level: number, breakthrough: boolean) => {
+    if (bursts.size >= 6) {
+      const oldest = bursts.values().next().value;
+      if (oldest) { oldest.remove(); bursts.delete(oldest); }
+    }
+    const burst = document.createElement('span');
+    burst.className = 'impact-destruction';
+    burst.setAttribute('aria-hidden', 'true');
+    burst.style.left = x + 'px';
+    burst.style.top = y + 'px';
+    burst.dataset.level = String(level);
+    if (breakthrough) burst.dataset.breakthrough = 'true';
+    const particle = (kind: 'spark' | 'chip' | 'dust', index: number, count: number) => {
+      const item = document.createElement('i');
+      item.className = 'destruction-' + kind;
+      const angle = (index/count + Math.random()*.15)*Math.PI*2;
+      const distance = (kind === 'spark' ? 38 : kind === 'chip' ? 26 : 18) + Math.random()*(level*18 + 20);
+      const dx = Math.cos(angle)*distance, dy = Math.sin(angle)*distance;
+      item.style.setProperty('--dx', dx.toFixed(1)+'px');
+      item.style.setProperty('--dy', dy.toFixed(1)+'px');
+      item.style.setProperty('--fall', (dy + (kind === 'chip' ? 55+level*10 : kind === 'dust' ? -32 : 8)).toFixed(1)+'px');
+      item.style.setProperty('--spin', Math.round(angle*180/Math.PI)+'deg');
+      item.style.setProperty('--turn', Math.round(Math.random()*560-280)+'deg');
+      item.style.setProperty('--life', Math.round((kind === 'spark' ? 230 : kind === 'chip' ? 650 : 950)+Math.random()*330)+'ms');
+      item.style.setProperty('--piece', Math.round(3+Math.random()*(level+3))+'px');
+      burst.append(item);
+    };
+    const sparkCount = breakthrough ? 16 : 3 + level*2;
+    const chipCount = breakthrough ? 10 : Math.max(0,level*2-2);
+    const dustCount = level >= 3 ? 4 : level >= 1 ? 2 : 0;
+    for(let i=0;i<sparkCount;i++) particle('spark',i,sparkCount);
+    for(let i=0;i<chipCount;i++) particle('chip',i,chipCount);
+    for(let i=0;i<dustCount;i++) particle('dust',i,dustCount);
+    if (breakthrough) {
+      const ring = document.createElement('i'); ring.className = 'destruction-ring'; burst.append(ring);
+    }
+    document.body.append(burst); bursts.add(burst);
+    window.setTimeout(() => { burst.remove(); bursts.delete(burst); }, 1450);
   };
   const dropCasing = (x: number, y: number) => {
     if (casings.size >= 100) {
@@ -130,6 +175,7 @@
   const stop = () => { gesture = undefined; };
   const clear = () => {
     for (const mark of marks) mark.remove(); marks.clear();
+    for (const burst of bursts) burst.remove(); bursts.clear();
     for (const casing of casings) casing.remove(); casings.clear();
     fallingCasings.clear();
     if (casingFrame) cancelAnimationFrame(casingFrame);
@@ -201,10 +247,11 @@
     }
     document.body.append(mark); marks.add(mark);
     dropCasing(x, y);
-    damage(target, x, y);
+    const result = damage(target, x, y);
+    destructionBurst(x, y, result.level, result.breakthrough);
     document.dispatchEvent(new CustomEvent('steel-impact', { detail: { x, y } }));
     window.setTimeout(() => { mark.remove(); marks.delete(mark); }, 1250);
-    if (vibrationEnabled && canVibrate) { try { navigator.vibrate(12); } catch {} }
+    if (vibrationEnabled && canVibrate) { try { navigator.vibrate(result.breakthrough ? [18, 35, 20] : 12); } catch {} }
     play();
   };
   toggle?.addEventListener('click', () => { enabled = !enabled; save('impact-feedback', enabled); sync(); });
@@ -275,5 +322,22 @@
   .impact-persistent-hole{position:absolute;width:30px;height:30px;transform:translate(-50%,-50%) rotate(var(--angle));background:radial-gradient(circle,#080a0ae8 0 12%,#33251de0 15% 23%,#b5a89b99 25% 30%,#24170f88 32% 42%,transparent 66%);border-radius:50%}
   .impact-damaged[data-level="2"] .impact-persistent-hole,.impact-damaged[data-level="3"] .impact-persistent-hole{width:38px;height:38px}
   .impact-damaged[data-level="3"] .impact-persistent-hole::after{content:"";position:absolute;inset:-7px;background:conic-gradient(transparent 0 9%,#1b100d88 9% 9.5%,transparent 9.5% 38%,#100a0877 38% 38.5%,transparent 38.5% 63%,#a5805866 63% 63.5%,transparent 63.5% 87%,#180f0b88 87% 87.5%,transparent 87.5%);mask-image:radial-gradient(circle,#000 0 25%,transparent 68%);opacity:.55}
-  @media(prefers-reduced-motion:reduce){.steel-impact,.impact-settings,.impact-floor-casing,.impact-damage-layer{display:none}}
+  .impact-destruction{position:fixed;z-index:71;width:0;height:0;pointer-events:none}
+  .impact-destruction i{display:block;position:absolute;pointer-events:none}
+  .destruction-spark{width:15px;height:2px;border-radius:100%;background:linear-gradient(90deg,#ff762800,#ffb85b 40%,#fff6d5);box-shadow:0 0 5px #ffa84b;transform-origin:left center;animation:destruction-spark var(--life) ease-out both}
+  .destruction-chip{width:var(--piece);height:calc(var(--piece) + 2px);background:linear-gradient(135deg,#a3a8a4 0%,#585c5c 32%,#292c2c 36%,#151719 100%);clip-path:polygon(0 12%,74% 0,100% 58%,38% 100%);animation:destruction-chip var(--life) cubic-bezier(.2,.55,.6,1) both}
+  .destruction-dust{width:35px;height:27px;border-radius:50%;background:radial-gradient(ellipse,#c2c4b875 0%,#8a959966 27%,#555d5c33 52%,transparent 73%);animation:destruction-dust var(--life) ease-out both}
+  .destruction-ring{width:64px;height:64px;border:1px solid #ffc38b99;border-radius:50%;box-shadow:inset 0 0 10px #fbb26666,0 0 9px #fbb26655;animation:destruction-ring .48s ease-out both}
+  .impact-destruction[data-breakthrough="true"] .destruction-spark{width:23px;height:3px}
+  @keyframes destruction-spark{0%{opacity:1;transform:rotate(var(--spin)) scaleX(.35)}35%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--spin)) scaleX(.45)}}
+  @keyframes destruction-chip{0%{opacity:1;transform:translate(0,0) rotate(0)}45%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(var(--turn))}100%{opacity:0;transform:translate(var(--dx),var(--fall)) rotate(calc(var(--turn) + 140deg))}}
+  @keyframes destruction-dust{0%{opacity:0;transform:translate(-50%,-50%) scale(.45)}25%{opacity:.8}100%{opacity:0;transform:translate(calc(var(--dx) - 50%),calc(var(--fall) - 50%)) scale(2.2)}}
+  @keyframes destruction-ring{0%{opacity:.85;transform:translate(-50%,-50%) scale(.22)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.2)}}
+  .impact-damaged[data-level="4"]{box-shadow:inset 0 0 0 1px #94654066,inset 0 0 30px #0d09076b}
+  .impact-damaged[data-level="4"] .impact-persistent-hole{width:38px;height:38px}
+  .impact-damaged:is([data-level="3"],[data-level="4"]) .impact-persistent-hole:last-child::before{content:"";position:absolute;inset:-18px -16px 8px;border-radius:50%;background:radial-gradient(ellipse,#b9c1be57 0%,#7b888b30 40%,transparent 71%);animation:destruction-vent 3.5s ease-out infinite;pointer-events:none}
+  .impact-damaged[data-level="4"] .impact-persistent-hole:last-child::after{content:"";position:absolute;inset:-8px;background:radial-gradient(circle,#ffe4b1 0 3%,#ff9d435c 5%,transparent 17%);animation:destruction-ember 4s ease-in-out infinite;pointer-events:none}
+  @keyframes destruction-vent{0%{opacity:0;transform:translateY(4px) scale(.65)}24%{opacity:.7}85%,100%{opacity:0;transform:translate(8px,-30px) scale(1.6)}}
+  @keyframes destruction-ember{0%,48%,100%{opacity:0}72%{opacity:.8}}
+  @media(prefers-reduced-motion:reduce){.steel-impact,.impact-settings,.impact-floor-casing,.impact-damage-layer,.impact-destruction{display:none}}
 </style>

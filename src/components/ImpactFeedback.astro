@@ -2,14 +2,12 @@
   <button type="button" data-impact-toggle aria-pressed="true">弾痕 ON</button>
   <button type="button" data-impact-sound aria-pressed="false">SE OFF</button>
   <button type="button" data-impact-vibration aria-pressed="true">振動 ON</button>
-  <button type="button" data-impact-test aria-label="演出を1回試す">試射</button>
 </span>
 <script>
   const settings = document.querySelector<HTMLElement>('[data-impact-settings]');
   const toggle = document.querySelector<HTMLButtonElement>('[data-impact-toggle]');
   const sound = document.querySelector<HTMLButtonElement>('[data-impact-sound]');
   const vibration = document.querySelector<HTMLButtonElement>('[data-impact-vibration]');
-  const test = document.querySelector<HTMLButtonElement>('[data-impact-test]');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const read = (key: string, fallback: boolean) => {
     try { const value = localStorage.getItem(key); return value === null ? fallback : value === 'on'; }
@@ -107,7 +105,7 @@
     if (!event.isPrimary || event.button !== 0) return;
     suppressUntil = 0;
     gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
-    if (event.target instanceof Element && (!event.target.closest(excluded) || event.target.closest('[data-impact-test]'))) unlockAudio();
+    if (event.target instanceof Element && !event.target.closest(excluded)) unlockAudio();
   }, { passive: true });
   document.addEventListener('pointermove', event => {
     if (gesture?.id === event.pointerId && Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > 10) gesture.moved = true;
@@ -124,14 +122,11 @@
   document.addEventListener('visibilitychange', cancelGesture);
   document.addEventListener('click', event => {
     if (!enabled || reduced.matches || event.defaultPrevented || event.button !== 0 || !(event.target instanceof Element)) return;
-    const isTest = !!event.target.closest('[data-impact-test]');
-    if (!isTest && (event.detail === 0 || event.target.closest(excluded) || event.target.closest(interactive))) return;
+    if (event.detail === 0 || event.target.closest(excluded) || event.target.closest(interactive)) return;
     if (window.getSelection()?.toString()) return;
     if (event.detail !== 0 && performance.now() < suppressUntil) return;
     unlockAudio();
-    if (event.detail === 0 && isTest && test) {
-      const rect = test.getBoundingClientRect(); impact(rect.left + rect.width / 2, rect.top + rect.height / 2);
-    } else impact(event.clientX, event.clientY);
+    impact(event.clientX, event.clientY);
   }, { passive: true });
   sync();
 </script>
@@ -142,7 +137,6 @@
   .impact-settings button[aria-pressed="true"]{color:var(--signal)}
   .impact-settings button:hover:not(:disabled){border-color:var(--ember);color:var(--text)}
   .impact-settings button:disabled{opacity:.6;cursor:default}
-  .impact-settings [data-impact-test]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
   .steel-impact{position:fixed;z-index:70;width:32px;height:32px;pointer-events:none;transform:translate(-50%,-50%);animation:impact-fade 1.25s ease-out forwards}
   .steel-impact i{display:block;position:absolute;pointer-events:none}
   .impact-hole{inset:0;border-radius:50%;background:radial-gradient(circle at 48% 50%,#030404 0 15%,#202524 19% 23%,#a4aaa1 26% 29%,#3c4240 32%,#15191a 38%,transparent 64%);filter:drop-shadow(0 1px 2px #000b);transform:rotate(var(--angle))}

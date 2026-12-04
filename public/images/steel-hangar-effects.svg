@@ -101,7 +101,4 @@
     <path d="M925 105 L963 92" fill="none" stroke="#ff9b37" stroke-width="10" stroke-linecap="round" filter="url(#visor-bloom)"/>
   </g>
   <path class="visor-core" d="M925 105 L963 92" fill="none" stroke="url(#visor-core)" stroke-width="3.2" stroke-linecap="round"/>
-  <g transform="translate(944 98.5) rotate(-19)" clip-path="url(#visor-slit)">
-    <rect class="visor-sweep" x="-12" y="-4" width="24" height="8" rx="3" fill="url(#visor-sweep)"/>
-  </g>
 </svg>

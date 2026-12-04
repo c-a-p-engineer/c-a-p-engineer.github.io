@@ -84,7 +84,32 @@ const jsonLd = {
   <div class="steel-home">
   <section class="steel-hero" aria-labelledby="home-heading">
     <img class="hangar-art" src="/images/steel-hangar.webp" alt="" width="1279" height="720" fetchpriority="high" decoding="async" aria-hidden="true" />
-    <img class="hangar-effects" src="/images/steel-hangar-effects.svg?v=4" alt="" width="1279" height="720" aria-hidden="true" decoding="async" />
+    <img class="hangar-effects" src="/images/steel-hangar-effects.svg?v=5" alt="" width="1279" height="720" aria-hidden="true" decoding="async" />
+    <svg class="hangar-eye" data-hangar-eye viewBox="0 0 1279 720" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <defs>
+        <clipPath id="hero-eye-slit"><rect x="-22" y="-4" width="44" height="8" rx="3" /></clipPath>
+        <radialGradient id="hero-eye-light">
+          <stop offset="0" stop-color="#fffef0" />
+          <stop offset=".28" stop-color="#fff7c2" />
+          <stop offset=".56" stop-color="#ffb34a" stop-opacity=".9" />
+          <stop offset="1" stop-color="#ff7a22" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <g transform="translate(944 98.5) rotate(-19)">
+        <g class="hero-eye-auto" clip-path="url(#hero-eye-slit)">
+          <ellipse class="hero-eye-scan" cx="0" cy="0" rx="13" ry="6" fill="url(#hero-eye-light)" />
+        </g>
+        <g class="hero-eye-lock">
+          <ellipse class="hero-eye-halo" cx="0" cy="0" rx="16" ry="10" fill="url(#hero-eye-light)" opacity=".7" />
+          <g clip-path="url(#hero-eye-slit)">
+            <g class="hero-eye-point">
+              <ellipse cx="0" cy="0" rx="11" ry="5" fill="url(#hero-eye-light)" />
+              <ellipse cx="0" cy="0" rx="3" ry="2.3" fill="#fff9d8" />
+            </g>
+          </g>
+        </g>
+      </g>
+    </svg>
     <div class="hero-copy">
       <p class="field-kicker"><span>HUMAN</span> × <b>AI</b> TECH BLOG</p>
       <h1 id="home-heading"><span>読め。刺され。</span><em>残れ。</em></h1>
@@ -191,12 +216,91 @@ const jsonLd = {
   </div>
 </BaseLayout>
 
+<script>
+  const art = document.querySelector<HTMLImageElement>('.hangar-art');
+  const eye = document.querySelector<SVGSVGElement>('[data-hangar-eye]');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (art && eye) {
+    const iw=1279, ih=720;
+    let scale=1, left=0, top=0, frame=0, idleTimer=0;
+    let point: {x:number;y:number} | undefined;
+    let touch: {id:number;x:number;y:number;time:number} | undefined;
+    const align = () => {
+      const r=art.getBoundingClientRect();
+      if(!r.width || !r.height) return;
+      scale=Math.max(r.width/iw,r.height/ih);
+      const width=iw*scale,height=ih*scale;
+      const position=getComputedStyle(art).objectPosition.split(/\s+/);
+      const fraction=(value:string|undefined, fallback:number)=>value?.endsWith('%') ? Number.parseFloat(value)/100 : value==='right'||value==='bottom' ? 1 : value==='left'||value==='top' ? 0 : fallback;
+      left=(r.width-width)*fraction(position[0],1);
+      top=(r.height-height)*fraction(position[1],0);
+      Object.assign(eye.style,{width:width+'px',height:height+'px',left:left+'px',top:top+'px'});
+      eye.dataset.ready='true';
+    };
+    const release = () => {
+      window.clearTimeout(idleTimer);
+      point=undefined;
+      eye.removeAttribute('data-tracking');
+    };
+    const render = () => {
+      frame=0;
+      if(!point || motion.matches || document.hidden) return;
+      const r=art.getBoundingClientRect();
+      if(r.bottom<=0 || r.top>=innerHeight) {release();return;}
+      const centerX=r.left+left+944*scale,centerY=r.top+top+98.5*scale;
+      const dx=point.x-centerX,dy=point.y-centerY;
+      // A bounded one-dimensional gaze follows the original slanted visor, not the cursor across the page.
+      const horizontal=dx*Math.cos(19*Math.PI/180)-dy*Math.sin(19*Math.PI/180);
+      const offset=Math.max(-17,Math.min(17,horizontal/Math.max(70,innerWidth*.23)*17));
+      eye.style.setProperty('--eye-x',offset.toFixed(2)+'px');
+      eye.dataset.tracking='true';
+    };
+    const track = (x:number,y:number,duration:number) => {
+      if(motion.matches || document.hidden) return;
+      point={x,y};
+      if(!frame) frame=requestAnimationFrame(render);
+      window.clearTimeout(idleTimer);
+      idleTimer=window.setTimeout(release,duration);
+    };
+    document.addEventListener('pointermove',event=>{
+      if(event.pointerType==='mouse'||event.pointerType==='pen'&&event.buttons===0) track(event.clientX,event.clientY,1800);
+    },{passive:true});
+    document.addEventListener('pointerdown',event=>{
+      if(event.pointerType==='touch'&&event.isPrimary) touch={id:event.pointerId,x:event.clientX,y:event.clientY,time:performance.now()};
+      else if(event.pointerType==='mouse'||event.pointerType==='pen') track(event.clientX,event.clientY,2200);
+    },{passive:true});
+    document.addEventListener('pointerup',event=>{
+      if(touch?.id!==event.pointerId) return;
+      const start=touch;touch=undefined;
+      if(Math.hypot(event.clientX-start.x,event.clientY-start.y)<=12 && performance.now()-start.time<650) track(event.clientX,event.clientY,2200);
+    },{passive:true});
+    document.addEventListener('pointercancel',()=>{touch=undefined;},{passive:true});
+    document.documentElement.addEventListener('pointerleave',release);
+    window.addEventListener('blur',release);
+    document.addEventListener('visibilitychange',release);
+    motion.addEventListener('change',release);
+    window.addEventListener('resize',()=>{align();if(point&&!frame)frame=requestAnimationFrame(render);},{passive:true});
+    window.addEventListener('scroll',()=>{if(point&&!frame)frame=requestAnimationFrame(render);},{passive:true});
+    if(typeof ResizeObserver==='function') new ResizeObserver(align).observe(art);
+    align();
+  }
+</script>
+
 <style>
   .steel-home{--ember:#ff9d43;--signal:#82e2e6}
   .steel-hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(340px,42vw,490px);display:flex;align-items:center;padding:clamp(1.2rem,4vw,3rem);border:1px solid #67706e;border-bottom:3px solid #bd6a2f;background:#151c1f;box-shadow:0 10px 28px #0005}
   .hangar-art,.hangar-effects{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right top}
   .hangar-art{z-index:-3}
   .hangar-effects{z-index:-2;pointer-events:none;opacity:.94;transition:opacity .7s ease}
+  .hangar-eye{position:absolute;z-index:-2;pointer-events:none;display:none;max-width:none;overflow:visible}
+  .hangar-eye[data-ready="true"]{display:block}
+  .hero-eye-scan{animation:hero-eye-scan 2.4s linear infinite}
+  .hero-eye-auto{opacity:1;transition:opacity .18s}
+  .hero-eye-lock{opacity:0;transition:opacity .2s}
+  .hero-eye-halo,.hero-eye-point{transform:translateX(var(--eye-x,0px));transition:transform .14s ease-out}
+  .hangar-eye[data-tracking] .hero-eye-auto{opacity:0}
+  .hangar-eye[data-tracking] .hero-eye-lock{opacity:1}
+  @keyframes hero-eye-scan{0%{transform:translateX(-36px)}70%,100%{transform:translateX(36px)}}
   @media(hover:hover) and (pointer:fine){.steel-hero:hover .hangar-effects{opacity:1}}
   .steel-hero::after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(90deg,#101416ed 0%,#101416bb 34%,#10141620 64%,transparent 100%),linear-gradient(0deg,#101416b8,transparent 25%)}
   .steel-hero::before{content:"";position:absolute;right:12px;bottom:9px;width:64px;height:8px;background:repeating-linear-gradient(-45deg,#bd6a2f 0 8px,#262b2d 8px 14px);pointer-events:none}
@@ -260,5 +364,5 @@ const jsonLd = {
     .home-book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
     .field-support .field-button{flex-basis:100%}
   }
-  @media(prefers-reduced-motion:reduce){.field-button:active{transform:none}.hangar-effects{display:none}}
+  @media(prefers-reduced-motion:reduce){.field-button:active{transform:none}.hangar-effects,.hangar-eye{display:none!important}}
 </style>

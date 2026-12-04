@@ -84,6 +84,7 @@ const jsonLd = {
   <div class="steel-home">
   <section class="steel-hero" aria-labelledby="home-heading">
     <img class="hangar-art" src="/images/steel-hangar.webp" alt="" width="1279" height="720" fetchpriority="high" decoding="async" aria-hidden="true" />
+    <img class="hangar-effects" src="/images/steel-hangar-effects.svg" alt="" width="1279" height="720" aria-hidden="true" decoding="async" />
     <div class="hero-copy">
       <p class="field-kicker"><span>HUMAN</span> × <b>AI</b> TECH BLOG</p>
       <h1 id="home-heading"><span>読め。刺され。</span><em>残れ。</em></h1>
@@ -193,7 +194,10 @@ const jsonLd = {
 <style>
   .steel-home{--ember:#ff9d43;--signal:#82e2e6}
   .steel-hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(340px,42vw,490px);display:flex;align-items:center;padding:clamp(1.2rem,4vw,3rem);border:1px solid #67706e;border-bottom:3px solid #bd6a2f;background:#151c1f;box-shadow:0 10px 28px #0005}
-  .hangar-art{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:right top}
+  .hangar-art,.hangar-effects{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right top}
+  .hangar-art{z-index:-3}
+  .hangar-effects{z-index:-2;pointer-events:none;opacity:.82;transition:opacity .7s ease}
+  @media(hover:hover) and (pointer:fine){.steel-hero:hover .hangar-effects{opacity:1}}
   .steel-hero::after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(90deg,#101416ed 0%,#101416bb 34%,#10141620 64%,transparent 100%),linear-gradient(0deg,#101416b8,transparent 25%)}
   .steel-hero::before{content:"";position:absolute;right:12px;bottom:9px;width:64px;height:8px;background:repeating-linear-gradient(-45deg,#bd6a2f 0 8px,#262b2d 8px 14px);pointer-events:none}
   .hero-copy{position:relative;min-width:0;max-width:100%}
@@ -233,7 +237,8 @@ const jsonLd = {
   @media(max-width:940px){.topic-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:640px){
     .steel-hero{display:flex;align-items:flex-end;min-height:clamp(350px,100vw,450px);padding:1rem .9rem 1.35rem}
-    .hangar-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:85% top}
+    .hangar-art,.hangar-effects{object-position:85% top}
+    .hangar-effects{opacity:.72}
     .steel-hero::after{background:linear-gradient(0deg,#101416fa 0%,#101416e8 29%,#101416a0 47%,#10141612 76%,transparent 100%)}
     .hero-copy{width:100%;padding-top:8.2rem;background:transparent}
     .steel-hero h1{font-size:clamp(1.85rem,8vw,2.9rem);line-height:1.2;letter-spacing:-.055em}
@@ -255,5 +260,5 @@ const jsonLd = {
     .home-book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
     .field-support .field-button{flex-basis:100%}
   }
-  @media(prefers-reduced-motion:reduce){.field-button:active{transform:none}}
+  @media(prefers-reduced-motion:reduce){.field-button:active{transform:none}.hangar-effects{display:none}}
 </style>

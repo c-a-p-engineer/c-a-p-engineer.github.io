@@ -2,12 +2,17 @@
   <button type="button" data-impact-toggle aria-pressed="true">弾痕 ON</button>
   <button type="button" data-impact-sound aria-pressed="false">SE OFF</button>
   <button type="button" data-impact-vibration aria-pressed="true">振動 ON</button>
+  <button type="button" data-impact-demolition aria-pressed="false" title="記事カードなどを開かずに撃つモード">破壊モード OFF</button>
+  <button type="button" data-impact-reset title="画面の薬莢と損傷を消す">清掃・修復</button>
 </span>
 <script>
   const settings = document.querySelector<HTMLElement>('[data-impact-settings]');
   const toggle = document.querySelector<HTMLButtonElement>('[data-impact-toggle]');
   const sound = document.querySelector<HTMLButtonElement>('[data-impact-sound]');
   const vibration = document.querySelector<HTMLButtonElement>('[data-impact-vibration]');
+  const demolition = document.querySelector<HTMLButtonElement>('[data-impact-demolition]');
+  const reset = document.querySelector<HTMLButtonElement>('[data-impact-reset]');
+  let demolitionOn = false;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const read = (key: string, fallback: boolean) => {
     try { const value = localStorage.getItem(key); return value === null ? fallback : value === 'on'; }
@@ -27,8 +32,87 @@
   let gesture: { id: number; x: number; y: number; moved: boolean } | undefined;
   let suppressUntil = 0;
   const marks = new Set<HTMLElement>();
+  const casings = new Set<HTMLElement>();
+  const damages = new Map<HTMLElement, { overlay: HTMLElement; hits: number }>();
+  const damageLayer = document.createElement('div');
+  damageLayer.className = 'impact-damage-layer';
+  damageLayer.setAttribute('aria-hidden', 'true');
+  document.body.append(damageLayer);
+  const targetSelector = '.article-card,.publication-card,.search-result,.card,.connect-card,.steel-hero,.field-support,.hangar-bay,.hangar-controls,.article-entry-header,.article > pre,.article > table,.article img,.article > p,.article > ul,.article > ol,.article > blockquote';
+  const updateDamage = () => {
+    for (const [target, record] of damages) {
+      if (!target.isConnected) { record.overlay.remove(); damages.delete(target); continue; }
+      const rect = target.getBoundingClientRect();
+      const visible = rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 && rect.top < innerHeight && rect.left < innerWidth;
+      record.overlay.hidden = !visible;
+      if (!visible) continue;
+      Object.assign(record.overlay.style, { left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px', height: rect.height + 'px' });
+    }
+  };
+  let frame = 0;
+  const requestDamageUpdate = () => {
+    if (frame || !damages.size) return;
+    frame = requestAnimationFrame(() => { frame = 0; updateDamage(); });
+  };
+  const damageObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(requestDamageUpdate) : undefined;
+  window.addEventListener('scroll', requestDamageUpdate, { passive: true, capture: true });
+  window.addEventListener('resize', requestDamageUpdate, { passive: true });
+  const damage = (target: Element, x: number, y: number) => {
+    const component = target.closest<HTMLElement>(targetSelector);
+    if (!component) return;
+    let record = damages.get(component);
+    if (!record) {
+      if (damages.size >= 30) {
+        const oldest = damages.entries().next().value;
+        if (oldest) { damageObserver?.unobserve(oldest[0]); oldest[1].overlay.remove(); damages.delete(oldest[0]); }
+      }
+      const overlay = document.createElement('div');
+      overlay.className = 'impact-damaged';
+      damageLayer.append(overlay);
+      record = { overlay, hits: 0 };
+      damages.set(component, record);
+      damageObserver?.observe(component);
+    }
+    record.hits = Math.min(12, record.hits + 1);
+    record.overlay.dataset.level = String(record.hits >= 9 ? 3 : record.hits >= 4 ? 2 : 1);
+    const rect = component.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      const hole = document.createElement('i');
+      hole.className = 'impact-persistent-hole';
+      hole.style.left = Math.max(0,Math.min(100,(x-rect.left)/rect.width*100)) + '%';
+      hole.style.top = Math.max(0,Math.min(100,(y-rect.top)/rect.height*100)) + '%';
+      hole.style.setProperty('--angle', Math.round(Math.random()*360) + 'deg');
+      if (record.overlay.children.length >= 12) record.overlay.firstElementChild?.remove();
+      record.overlay.append(hole);
+    }
+    updateDamage();
+  };
+  const dropCasing = (x: number, y: number) => {
+    if (casings.size >= 100) {
+      const oldest = casings.values().next().value;
+      if (oldest) { oldest.remove(); casings.delete(oldest); }
+    }
+    const shell = document.createElement('i');
+    shell.className = 'impact-floor-casing';
+    shell.setAttribute('aria-hidden', 'true');
+    const left = Math.max(2, Math.min(98, x / Math.max(1,innerWidth)*100 + (Math.random()-.5)*24));
+    const bottom = 3 + Math.random()*Math.min(25, casings.size*.32);
+    const destX = left/100*innerWidth, destY = innerHeight-bottom-7;
+    shell.style.left = left + '%'; shell.style.bottom = bottom + 'px';
+    shell.style.setProperty('--from-x', (x-destX) + 'px');
+    shell.style.setProperty('--from-y', (y-destY) + 'px');
+    shell.style.setProperty('--bounce-x', ((x-destX)*.25+30) + 'px');
+    shell.style.setProperty('--rest-angle', Math.round(62 + Math.random()*70) + 'deg');
+    document.body.append(shell);
+    casings.add(shell);
+  };
   const stop = () => { gesture = undefined; };
-  const clear = () => { for (const mark of marks) mark.remove(); marks.clear(); };
+  const clear = () => {
+    for (const mark of marks) mark.remove(); marks.clear();
+    for (const casing of casings) casing.remove(); casings.clear();
+    damageObserver?.disconnect();
+    for (const record of damages.values()) record.overlay.remove(); damages.clear();
+  };
   const label = (button: HTMLButtonElement | null, name: string, value: boolean) => {
     if (!button) return;
     button.textContent = name + (value ? ' ON' : ' OFF');
@@ -39,10 +123,12 @@
     label(toggle, '弾痕', enabled);
     label(sound, 'SE', soundEnabled);
     label(vibration, '振動', vibrationEnabled);
+    label(demolition, '破壊モード', demolitionOn && enabled);
+    if (demolition) demolition.disabled = !enabled;
     if (sound) sound.disabled = !AudioCtor;
     if (vibration) { vibration.disabled = !canVibrate; if (!canVibrate) vibration.textContent = '振動 非対応'; }
     if (output && audio) output.gain.setValueAtTime(soundEnabled && enabled && !reduced.matches ? .25 : 0, audio.currentTime);
-    if (!enabled || reduced.matches) { stop(); clear(); }
+    if (!enabled || reduced.matches) { demolitionOn = false; stop(); clear(); }
   };
   const unlockAudio = () => {
     if (!enabled || !soundEnabled || reduced.matches || !AudioCtor) return;
@@ -80,7 +166,7 @@
       osc.connect(g).connect(output); osc.start(at); osc.stop(at + .08);
     }
   };
-  const impact = (x: number, y: number) => {
+  const impact = (x: number, y: number, target: Element) => {
     if (!enabled || reduced.matches || document.hidden) return;
     if (marks.size >= 8) { const oldest = marks.values().next().value; if (oldest) { oldest.remove(); marks.delete(oldest); } }
     const mark = document.createElement('span'); mark.className = 'steel-impact'; mark.setAttribute('aria-hidden', 'true');
@@ -90,6 +176,8 @@
       const part = document.createElement('i'); part.className = name; mark.append(part);
     }
     document.body.append(mark); marks.add(mark);
+    dropCasing(x, y);
+    damage(target, x, y);
     document.dispatchEvent(new CustomEvent('steel-impact', { detail: { x, y } }));
     window.setTimeout(() => { mark.remove(); marks.delete(mark); }, 1250);
     if (vibrationEnabled && canVibrate) { try { navigator.vibrate(12); } catch {} }
@@ -98,6 +186,8 @@
   toggle?.addEventListener('click', () => { enabled = !enabled; save('impact-feedback', enabled); sync(); });
   sound?.addEventListener('click', () => { soundEnabled = !soundEnabled; save('impact-sound', soundEnabled); unlockAudio(); sync(); });
   vibration?.addEventListener('click', () => { vibrationEnabled = !vibrationEnabled; save('impact-vibration', vibrationEnabled); if (vibrationEnabled && canVibrate) { try { navigator.vibrate(12); } catch {} } sync(); });
+  demolition?.addEventListener('click', () => { if (enabled) { demolitionOn = !demolitionOn; sync(); } });
+  reset?.addEventListener('click', clear);
   reduced.addEventListener('change', sync);
   const excluded = 'input,textarea,select,label,[contenteditable],iframe,ins.adsbygoogle,[data-ad-slot],[data-impact-settings],[data-ambient-settings]';
   const interactive = 'a,button,summary,[role="button"],[role="link"],[role="checkbox"],[role="switch"],[role="slider"],[role="tab"],[role="menuitem"],[data-no-impact]';
@@ -122,12 +212,15 @@
   document.addEventListener('visibilitychange', cancelGesture);
   document.addEventListener('click', event => {
     if (!enabled || reduced.matches || event.defaultPrevented || event.button !== 0 || !(event.target instanceof Element)) return;
-    if (event.detail === 0 || event.target.closest(excluded) || event.target.closest(interactive)) return;
-    if (window.getSelection()?.toString()) return;
-    if (event.detail !== 0 && performance.now() < suppressUntil) return;
+    if (event.detail === 0 || event.target.closest(excluded)) return;
+    const control = event.target.closest(interactive);
+    const shootCard = demolitionOn && control?.matches('a.article-card,a.publication-card,a.search-result,a.card,a.connect-card') && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+    if (control && !shootCard) return;
+    if (window.getSelection()?.toString() || performance.now() < suppressUntil) return;
+    if (shootCard) event.preventDefault();
     unlockAudio();
-    impact(event.clientX, event.clientY);
-  }, { passive: true });
+    impact(event.clientX, event.clientY, event.target);
+  }, { capture: true });
   sync();
 </script>
 <style is:global>
@@ -148,5 +241,15 @@
   @keyframes impact-spark{0%{opacity:.95;transform:scale(.55) rotate(var(--angle))}100%{opacity:0;transform:scale(1.4) rotate(var(--angle))}}
   @keyframes impact-smoke{0%{opacity:.65;transform:translate(0,0) scale(.35)}45%{opacity:.5;transform:translate(6px,-13px) scale(1.1)}100%{opacity:0;transform:translate(12px,-29px) scale(1.8)}}
   @keyframes impact-casing{0%{opacity:0;transform:translate(0,0) rotate(-20deg)}12%{opacity:1}42%{transform:translate(29px,-28px) rotate(160deg)}78%{opacity:1;transform:translate(49px,22px) rotate(290deg)}100%{opacity:0;transform:translate(62px,35px) rotate(380deg)}}
-  @media(prefers-reduced-motion:reduce){.steel-impact,.impact-settings{display:none}}
+  .impact-floor-casing{position:fixed;z-index:65;width:6px;height:14px;pointer-events:none;box-sizing:border-box;border:1px solid #79521f;border-radius:1px;background:linear-gradient(90deg,#80531d,#ffe19a 44%,#b68138 76%,#69461e);box-shadow:inset 0 -2px #e9c06a,inset 0 2px #553919,0 1px 2px #0009;transform:translateX(-50%) rotate(var(--rest-angle));animation:floor-casing-fall .82s cubic-bezier(.25,.5,.65,1) both}
+  @keyframes floor-casing-fall{0%{opacity:.9;transform:translate(calc(var(--from-x) - 50%),var(--from-y)) rotate(-30deg)}35%{transform:translate(calc(var(--bounce-x) - 50%),calc(var(--from-y)*.55 - 35px)) rotate(140deg)}77%{transform:translate(-50%,0) rotate(310deg)}88%{transform:translate(-50%,-12px) rotate(360deg)}100%{opacity:1;transform:translateX(-50%) rotate(var(--rest-angle))}}
+  .impact-damage-layer{position:fixed;inset:0;z-index:64;pointer-events:none;overflow:hidden}
+  .impact-damaged{position:absolute;overflow:hidden;pointer-events:none;box-sizing:border-box;border-radius:3px}
+  .impact-damaged[data-level="2"]{box-shadow:inset 0 0 0 2px #a5754970,inset 0 0 19px #110a0766}
+  .impact-damaged[data-level="3"]{box-shadow:inset 0 0 0 2px #ef9a578c,inset 0 0 35px #110a0799}
+  .impact-damaged[data-level="3"]::after{content:"";position:absolute;inset:0;background:linear-gradient(26deg,transparent 0 12%,#ffaf6b80 12.15% 12.5%,#120d0b99 12.65% 13%,transparent 13.2%),linear-gradient(143deg,transparent 0 80%,#1a100dc0 80.2% 80.8%,#a3785480 81% 81.2%,transparent 81.4%);pointer-events:none}
+  .impact-persistent-hole{position:absolute;width:30px;height:30px;transform:translate(-50%,-50%) rotate(var(--angle));background:radial-gradient(circle,#080a0ae8 0 12%,#33251de0 15% 23%,#b5a89b99 25% 30%,#24170f88 32% 42%,transparent 66%);border-radius:50%}
+  .impact-damaged[data-level="2"] .impact-persistent-hole,.impact-damaged[data-level="3"] .impact-persistent-hole{width:38px;height:38px}
+  .impact-damaged[data-level="3"] .impact-persistent-hole::after{content:"";position:absolute;inset:-12px;background:conic-gradient(transparent 0 9%,#1b100dbb 9% 10%,transparent 10% 38%,#100a08aa 38% 39%,transparent 39% 63%,#d3a57999 63% 64%,transparent 64% 87%,#180f0bb0 87% 88%,transparent 88%);mask-image:radial-gradient(circle,#000 0 30%,transparent 72%)}
+  @media(prefers-reduced-motion:reduce){.steel-impact,.impact-settings,.impact-floor-casing,.impact-damage-layer{display:none}}
 </style>

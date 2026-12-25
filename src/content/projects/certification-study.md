@@ -1,8 +1,1 @@
----
-title: CERTIFICATION // OVERDRIVE
-description: AWS Solutions Architect Associate向けのアーケード風資格学習ゲーム。オリジナル問題、復習、学習履歴、模擬試験モードを搭載。
-href: https://c-a-p-engineer.github.io/certification-study/
-tags: [AWS, Education, Quiz, Web]
-featured: true
-order: 11
----
+LS0tCnRpdGxlOiBBV1MgU0FBIOmAn+e/kuODiOODrOODvOODiuODvApkZXNjcmlwdGlvbjogQVdT6KqN5a6a44K944Oq44Ol44O844K344On44Oz44Ki44O844Kt44OG44Kv44OIIOOCouOCveOCt+OCqOOCpOODiO+8iFNBQS1DMDPvvInjga7oqabpqJPlr77nrZbjgrXjgqTjg4jjgII15ZWP44GL44KJ5aeL44KB44KJ44KM44KL5ryU57+S44CB6Kej6Kqs44CB6Ium5omL5YiG6YeO44Gu5b6p57+S44CBNjXllY/jga7mqKHmk6zoqabpqJPjgaflrabjgbnjgb7jgZnjgIIKaHJlZjogaHR0cHM6Ly9jLWEtcC1lbmdpbmVlci5naXRodWIuaW8vY2VydGlmaWNhdGlvbi1zdHVkeS8KdGFnczogW0FXUywgRWR1Y2F0aW9uLCBRdWl6LCBXZWJdCmZlYXR1cmVkOiB0cnVlCm9yZGVyOiAxMQotLS0K

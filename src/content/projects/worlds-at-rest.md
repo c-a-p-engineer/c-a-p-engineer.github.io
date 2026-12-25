@@ -1,1 +1,8 @@
-LS0tCnRpdGxlOiDmtbfjgpLmnJvjgoDoqq3mm7jluK0KZGVzY3JpcHRpb246IOa1t+OCkuimi+a4oeOBmeiNieWOn+OBp+OAgeaXpeacrOiqnldpa2lwZWRpYeOBruiomOS6i+OCkuacrOOBruOCiOOBhuOBq+OCgeOBj+OBo+OBpuiqreOCgeOCi+ODluODqeOCpuOCtuS9nOWTgeOAguiqreOBv+S4iuOBkuOChOiqreabuOOBruiomOmMsuOCgualveOBl+OCgeOBvuOBmeOAggpocmVmOiBodHRwczovL2MtYS1wLWVuZ2luZWVyLmdpdGh1Yi5pby93b3JsZHMtYXQtcmVzdC9saWJyYXJ5Lwp0YWdzOiBbV2ViLCAzRCwgV2lraXBlZGlhXQpmZWF0dXJlZDogdHJ1ZQpvcmRlcjogMTIKLS0tCg==
+---
+title: 海を望む読書席
+description: 海を見渡す草原で、日本語Wikipediaの記事を本のようにめくって読めるブラウザ作品。読み上げや読書の記録も楽しめます。
+href: https://c-a-p-engineer.github.io/worlds-at-rest/library/
+tags: [Web, 3D, Wikipedia]
+featured: true
+order: 12
+---

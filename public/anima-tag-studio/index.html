@@ -10,7 +10,7 @@ progress{width:100%;accent-color:#5837c9}#bank{max-height:255px;overflow:auto}#b
 <nav><button id=save>この設定を保存</button><button id=restore>呼び出す</button><button id=clear>クリア</button></nav><small id=memo role=status></small></section>
 <section><nav><h2><em>02</em> 英語プロンプト</h2><small id=count></small></nav><textarea id=out aria-label="変換結果" placeholder="変換結果をここで編集できます"></textarea>
 <button class=primary id=copy>コピーする</button><p id=msg role=status>手直しは最後に。入力や設定を変更すると再変換します。</p>
-<details open><summary>文章も英訳する ｜ 端末内AI</summary><select id=model aria-label="英訳モデル"><option value="opus-mt-ja-en">軽量・日英専用 ｜ 約109MB</option><option value="Qwen2.5-0.5B-Instruct-ONNX">Qwen2.5 0.5B ｜ 約512MB</option><option value="Qwen3-0.6B-ONNX">Qwen3 0.6B ｜ 約618MB</option></select><p><strong id="size"></strong><br>初回は別途、辞書・実行ファイルも取得します。タグ変換だけならモデルは不要です。Wi-Fi推奨。端末によっては動作しません。日本語の原文を英訳し、タグに追記します。</p><button id=ai>読み込んで英訳</button> <button id=stop hidden>停止</button><progress id=bar hidden max=100></progress><p id=status role=status></p></details></section></main>
+<details open><summary>文章も英訳する ｜ 端末内AI</summary><select id=model aria-label="英訳モデル"><option value="opus-mt-ja-en">軽量・日英専用 ｜ 約109MB</option><option value="Qwen2.5-0.5B-Instruct-ONNX">Qwen2.5 0.5B ｜ 約512MB</option><option value="Qwen3-0.6B-ONNX">Qwen3 0.6B ｜ 約618MB</option></select><p><strong id="size"></strong><br>初回は別途、辞書・実行ファイルも取得します。タグ変換だけならモデルは不要です。Wi-Fi推奨。端末によっては動作しません。文ごとに英訳します。原文と見比べて、必要な訳だけ追加してください。</p><button id=ai>読み込んで英訳</button> <button id=stop hidden>停止</button><progress id=bar hidden max=100></progress><p id=status role=status></p><div id=review style="overflow-wrap:anywhere"></div></details></section></main>
 <details><summary>自分の辞書を追加</summary><p>1行に「日本語=英語タグ」。設定の保存で端末内に残せます。</p><textarea id=dict placeholder="夕暮れの街=sunset, cityscape"></textarea></details>
 <script>
 const $=id=>document.getElementById(id),sample=$('jp').value
@@ -95,7 +95,7 @@ if(!box.childElementCount)box.textContent='見つかりません。自分の辞�
 $('cat').onchange=browse;$('search').oninput=browse;browse()
 let disabled=new Set(),list=[],rev=0
 function update(reset=true){
-rev++;if(reset)disabled.clear()
+$('review').replaceChildren();$('status').textContent='';rev++;if(reset)disabled.clear()
 let raw=$('jp').value.normalize('NFKC'), words=[],d=new Map()
 for(let line of (library+'\n'+$('dict').value).split('\n')){let [k,v]=line.split('=');if(v?.trim())for(let key of k.split('|'))if(key.trim())d.set(key.trim(),v.trim())}
 let keys=[...d.keys()].sort((a,b)=>b.length-a.length),rest=''
@@ -119,13 +119,25 @@ function finish(){$('bar').hidden=true; $('ai').disabled=false;$('stop').hidden=
 $('stop').onclick=()=>{worker?.terminate();worker=null;finish();$('status').textContent='停止しました'}
 $('ai').onclick=()=>{
 if(!$('jp').value.trim())return
+const parts=$('jp').value.normalize('NFKC').split(/[。！？!?\n\r]+/u).flatMap(s=>s.trim().match(/[^]{1,90}/gu)||[]).map(x=>x.trim()).filter(Boolean)
+if(!parts.length){$('status').textContent='文章を入力してください';return}
+$('review').replaceChildren()
 let v=rev;$('bar').hidden=false;$('bar').removeAttribute('value');$('ai').disabled=true;$('stop').hidden=false;$('status').textContent='読み込み中…'
 function fail(){$('stop').click();$('status').textContent='英訳できませんでした。通信・空きメモリを確認してください。辞書は使えます。'}
 try{
 worker??=new Worker(URL.createObjectURL(new Blob([document.querySelector('#engine').textContent],{type:'text/javascript'})),{type:'module'})
-worker.onerror=fail;worker.onmessage=({data})=>{if(data.error)return fail();if(data.info){if(Number.isFinite(data.percent))$('bar').value=data.percent;else $('bar').removeAttribute('value');$('status').textContent=data.info;return}finish();if(v!==rev){$('status').textContent='入力が変わったので英訳を破棄しました';return}
-$('out').value=list.filter(t=>!disabled.has(t)).join(', ')+'\n\n'+data.text;$('status').textContent='英訳を追加しました。内容を確認してください。'}
-worker.postMessage({input:$('jp').value,model:$('model').value})
+worker.onerror=fail;worker.onmessage=({data})=>{if(data.error)return fail();if(data.row){
+ if(v!==rev)return
+ let {i,text}=data.row,box=document.createElement('div'),src=document.createElement('strong'),en=document.createElement('p')
+ box.style='border-top:1px solid #ddd;padding:12px 0'
+ src.textContent=(i+1)+' / '+parts.length+'　'+parts[i]
+ en.textContent=text||'訳がありません。原文を短くして再試行してください。'
+ box.append(src,en)
+ if(text){let add=document.createElement('button');add.textContent='この訳を追加';add.onclick=()=>{if(!$('out').value.includes(text))$('out').value=[$('out').value.trim(),text].filter(Boolean).join('\n');add.disabled=true;add.textContent='追加済み'};box.append(add)}
+ $('review').append(box);return
+}if(data.info){if(Number.isFinite(data.percent))$('bar').value=data.percent;else $('bar').removeAttribute('value');$('status').textContent=data.info;return}finish();if(v!==rev){$('status').textContent='入力が変わったので英訳を破棄しました';return}
+$('status').textContent=parts.length+'区分を処理・訳なし '+data.missing+'件。文中の訳抜けやタグとの矛盾がないか確認してください。'}
+worker.postMessage({parts,model:$('model').value})
 }catch{fail()}}
 update()
 </script><script type=text/plain id=engine>
@@ -134,9 +146,16 @@ self.onmessage=async({data})=>{try{
 const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js')
 env.allowLocalModels=false;env.backends.onnx.wasm.numThreads=1
 let lite=data.model==='opus-mt-ja-en';gen??=await pipeline(lite?'translation':'text-generation',lite?'Xenova/opus-mt-ja-en':'onnx-community/'+data.model,{dtype:'q8',device:'wasm',progress_callback:e=>{if(e.status==='progress'&&e.total>0)postMessage({percent:e.loaded/e.total*100,info:e.file+' '+(e.loaded/1e6).toFixed(1)+' / '+(e.total/1e6).toFixed(1)+' MB · '+Math.floor(100*e.loaded/e.total)+'%（ファイルごと）'})}})
-postMessage({info:'端末内で英訳中…'})
-if(lite){let x=await gen(data.input,{max_new_tokens:160});if(!x[0]?.translation_text)throw Error();postMessage({text:x[0].translation_text});return}
-let r=await gen('<|im_start|>system\nTranslate Japanese image descriptions into concise English. Output only the translation.<|im_end|>\n<|im_start|>user\n'+data.input+'<|im_end|>\n<|im_start|>assistant\n'+(data.model.startsWith('Qwen3')?'<think>\n\n</think>\n\n':''),{do_sample:false,max_new_tokens:150,return_full_text:false})
-let text=r[0].generated_text.trim();if(!text)throw Error();postMessage({text})
+let missing=0
+for(let [i,input] of data.parts.entries()){
+ postMessage({info:'英訳中 '+(i+1)+' / '+data.parts.length,percent:i/data.parts.length*100})
+ let emit=t=>{let text=(t||'').trim();if(!text)missing++;postMessage({row:{i,text}})}
+ try{
+if(lite){let x=await gen(input,{max_new_tokens:160});emit(x[0]?.translation_text);continue}
+let r=await gen('<|im_start|>system\nTranslate Japanese image descriptions into concise English. Output only the translation.<|im_end|>\n<|im_start|>user\n'+input+'<|im_end|>\n<|im_start|>assistant\n'+(data.model.startsWith('Qwen3')?'<think>\n\n</think>\n\n':''),{do_sample:false,max_new_tokens:150,return_full_text:false})
+emit(r[0]?.generated_text)
+ }catch{emit('')}
+}
+postMessage({missing})
 }catch{postMessage({error:true})}}
 </script></html>

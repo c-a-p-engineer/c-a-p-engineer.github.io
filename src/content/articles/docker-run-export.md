@@ -1,7 +1,8 @@
 ---
-title: "【Docker】Dockerfile で環境変数は RUN export では設定できない"
+title: "DockerfileのRUN exportで環境変数が残らない理由｜ENV・ARGの使い分け"
 date: 2022-07-15T08:00:00+09:00
-description: "Dockerfileで環境変数は RUN export では設定できない"
+updated: 2026-12-30T16:00:00+09:00
+description: "Dockerfileでexportが次のRUNに反映されない理由を解説。ENV、ARG、同一RUNでの一時設定、秘密情報の扱い。"
 tags: []
 categories: []
 draft: false
@@ -9,40 +10,37 @@ legacySlug: docker-run-export
 image: "images/thumbnail/docker.png"
 ---
 
-# 【Docker】Dockerfile で環境変数は RUN export では設定できない
-Dockerfileで環境変数は `RUN export` では設定できない
+Dockerfileで `RUN export MY_VAR=value` と書いても、別のRUN命令や起動したコンテナには環境変数が引き継がれません。exportはそのシェルと子プロセスだけに作用します。
 
-## 現象
-Docker構築時に環境変数を設定する際、`RUN export` で環境変数を行っても反映されない
+## コンテナでも残したい値はENV
 
-## 失敗例
-以下の方法では `GO111MODULE` を環境変数に設定しても反映されませんでした。
-
-```yml:Dockerfile
-FROM golang:latest
-
-RUN export GO111MODULE=on
+```dockerfile
+FROM alpine:3
+ENV APP_MODE=production
+RUN echo "$APP_MODE"
+CMD ["sh", "-c", "echo \"$APP_MODE\""]
 ```
 
-## 成功例
-`RUN export` → `ENV` に変更することで環境変数の設定ができました。
-
-```Dockerfile
-FROM golang:latest
-
-ENV GO111MODULE on
+```bash
+docker build -t env-demo .
+docker run --rm env-demo
 ```
 
-`ENV {key} {value}` で設定されます。
+ビルド時・起動時ともにproductionを表示する例です。ENVは同じビルドステージの後続命令とイメージの環境に残ります。
 
-### 補足
-補足としては `$PATH` を値に入れて既存の環境変数を入れることができます。
-```Dockerfile
-FROM golang:latest
+## RUNの中だけ必要な場合
 
-ENV GOPATH $HOME/go
-ENV PATH $PATH:$GOPATH/bin
+```dockerfile
+RUN export APP_MODE=build && echo "$APP_MODE"
 ```
 
-## 参考
-* <a href="https://docs.docker.jp/engine/reference/builder.html?highlight=env#env" target="_blank" rel="nofollow noopener">Dockerfile リファレンス#ENV</a>
+次のRUNではその設定が解除されています。ビルド時の引数だけ必要なら `ARG` を検討します。コンテナ起動時に値を変えるには `docker run -e APP_MODE=development ...` などを利用します。
+
+## 秘密情報はENVやARGに入れない
+
+トークンやパスワードをENVやARGに書くとイメージやビルド履歴等から情報が露出する可能性があります。BuildKitのsecret mountなど専用の方法を使用します。
+
+- [Docker公式：Dockerfile reference](https://docs.docker.com/reference/dockerfile/)
+- [Docker公式：Build secrets](https://docs.docker.com/build/building/secrets/)
+
+※初版ではGoの環境変数を例にしましたが、説明のため特定言語に依存しない例へ変更しました。Docker実機での再ビルドは未実施です。

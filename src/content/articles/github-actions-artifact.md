@@ -1,7 +1,8 @@
 ---
-title: "【GitHub】GitHub Actions を利用して成果物を保存する"
+title: "GitHub Actionsで成果物を保存・ダウンロードする方法｜upload-artifact v4"
 date: 2021-06-19T02:30:00+09:00
-description: "GitHub Actions を利用して成果物を保存する"
+updated: 2026-12-30T16:00:00+09:00
+description: "GitHub Actionsでテスト結果やビルド成果物をArtifactsとして保存。upload-artifact v4の例、保存期間、機密ファイルの注意。"
 tags: []
 categories: []
 draft: false
@@ -9,48 +10,46 @@ legacySlug: github-actions-artifact
 image: "images/thumbnail/GitHub_Logo_White.png"
 ---
 
-# GitHub Actions を利用して成果物を保存する
-GitHub Actions でテストをした時などログが出るかと思います。
-そういった成果物などをコミットするとブランチが汚れるしわざわざSlackなどに送るのも面倒。
-なので一時的にGitHubにアップする事が可能なのです。
+GitHub Actionsで生成したテスト結果、ログ、ビルド成果物をリポジトリにコミットせず保存するにはArtifactsを使います。
 
-## サンプルコード
-サンプルは `test/*` という名称のブランチでしか発動しないので気をつけてください。
+## 最小のワークフロー
 
-``` yml:.github/workflows/artifact.yml
-# Workflow
+`.github/workflows/artifact.yml` に次のように記載します。この例は `test/*` にマッチするブランチへのpushで起動し、3日間成果物を保存します。
+
+```yaml
 name: upload-artifact-sample
-
 on:
-  # 発動条件 push
   push:
-    # 発動ブランチ test/*
     branches:
-      - test/*
-
-# JOB
+      - 'test/*'
 jobs:
   artifact-sample:
     runs-on: ubuntu-latest
     steps:
-      # 成果用としてアップロードするファイルを作成
-      - name: artifact output
-        id: rnd
-        run: |
-          echo "Hello, World" > hello.txt
-      # 成果物アップロード
-      - name: artifact upload
-        uses: actions/upload-artifact@v2.2.0
+      - name: Create output
+        run: echo "Hello, World" > hello.txt
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
         with:
-          # 保存ファイル名（name.zip）
           name: hello
-          # 保存するファイル
           path: hello.txt
-          # 保存期間（日）
           retention-days: 3
+          if-no-files-found: error
 ```
 
-対象のリポジトリ > Actions > 対象の「Action」 > 画面下部に「Artifacts」 ありますので、そこからダウンロードが可能です。
+ここではGitHub.comでのv4形式の例を示します。使っている実行環境とバージョンの対応は公式リポジトリを確認してください。GitHub Enterprise Serverでは対応状況が異なります。
 
-## 参考
-* <a href="https://docs.github.com/ja/actions/advanced-guides/storing-workflow-data-as-artifacts" target="_blank" rel="nofollow noopener">ワークフロー データを成果物として保存する - GitHub Docs</a>
+## ダウンロードする
+
+リポジトリのActionsタブから対象の実行を開き、Artifacts欄で成果物を取得できます。保存期限を過ぎたり、実行や成果物が削除されたりすると取得できません。
+
+## 注意点
+
+- 同一ワークフロー内で同名のv4成果物に追加アップロードすることはできません。名前を分けるか、まとめてアップロードします。
+- 保存期間はリポジトリや組織の設定によって制限されます。
+- 秘密情報や個人情報を含むファイルは保存対象から外し、リポジトリへのアクセス権限を確認します。
+
+- [GitHub公式：Storing and sharing data from a workflow](https://docs.github.com/en/actions/using-workflows/storing-workflow-data-as-artifacts)
+- [actions/upload-artifact公式](https://github.com/actions/upload-artifact)
+
+※初版のv2.2.0からv4形式へ修正しました。例のワークフローは新規実行していません。

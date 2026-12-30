@@ -1,7 +1,7 @@
 ---
 title: "【Elixir】Ecto で色々な関係の設定"
 date: 2023-09-23T18:40:00+09:00
-description: "Ecto の `preload` 機能に焦点を当て、その使い方を色々と解説します。"
+description: "Elixir Ectoのhas_one、has_many、belongs_to、throughによる関連定義とforeign_keyやreferencesなどのオプションの使い方。"
 tags: []
 categories: []
 draft: false

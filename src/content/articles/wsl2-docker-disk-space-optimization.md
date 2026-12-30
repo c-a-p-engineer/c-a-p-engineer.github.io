@@ -1,7 +1,8 @@
 ---
-title: "【Docker】WSL 2とDockerによるディスク容量の削減方法"
+title: "WSL 2とDockerのディスク容量を減らす方法｜使用量確認・安全な整理・VHDX圧縮"
 date: 2024-06-11T01:30:00+09:00
-description: "LibreTranslateは、オープンソースの翻訳ツールで、無料で多言語の翻訳サービスを提供します。機械学習を利用してテキスト翻訳を行います。"
+updated: 2026-12-30T16:03:00+09:00
+description: "WSL 2とDockerでディスク容量を確認し、不要なデータを整理する方法。仮想ディスクの圧縮とバックアップの注意点。"
 tags: []
 categories: []
 draft: false
@@ -9,92 +10,58 @@ legacySlug: wsl2-docker-disk-space-optimization
 image: "images/thumbnail/docker.png"
 ---
 
-# 【Docker】WSL 2とDockerによるディスク容量の削減方法
+WSL 2やDocker Desktopを使っていると、Windows側のディスク使用量が増え、仮想ディスク（VHDX）も大きくなることがあります。**まず使用量を調べ、必要なデータを退避してから整理する**のが基本です。初版（2024年）では約100GB減った経験を紹介しましたが、削減量は環境によって変わります。
 
-WSL 2（Windows Subsystem for Linux 2）とDockerを使用していると、時には大量のディスク容量を消費することがあります。
+## 1. 使用量を調べる
 
-とくに、`C:\Users\Username\AppData\Local\Docker\wsl\data\ext4.vhdx`のファイルが大きくなることが問題となる場合があります。この記事では、ディスク容量を削減するための具体的な方法について解説します。
-
-ちなみにはこれらの方法で肥大した容量を100GB程度削減できました。
-
-## 不要なファイルの削除
-
-まず、WSL 2ディストリビューション内の不要なファイルやパッケージを削除します。以下のコマンドを使用して、ディストリビューションにアクセスし、不要なファイルを削除しましょう。
-
-```bash
-# WSLにアクセス
-wsl
-
-# 不要なファイルを削除 (例: キャッシュ、ログファイル)
-sudo apt-get clean
-sudo rm -rf /var/cache/apt/archives/*
-sudo rm -rf /var/log/*
-```
-
-## Dockerのクリーンアップ
-
-Dockerが大量のディスク容量を使用している場合、以下のコマンドで不要なイメージ、コンテナ、ボリューム、ネットワークを削除できます。
-
-```bash
-# 不要なイメージを削除
-docker image prune -a
-
-# 停止中のコンテナを削除
-docker container prune
-
-# 使われていないボリュームを削除
-docker volume prune
-
-# 不要なネットワークを削除
-docker network prune
-
-# 一括クリーンアップ
-docker system prune -a --volumes
-```
-
-## WSL 2 ディストリビューションの圧縮
-
-`ext4.vhdx`ファイルのサイズを削減するために、WSL 2ディストリビューションを圧縮します。以下の手順をPowerShellで実行します。
+Windows PowerShell：
 
 ```powershell
-# PowerShellを管理者権限で実行
-
-# WSL 2 ディストリビューションの名前を確認
 wsl --list --verbose
-
-# 圧縮コマンド
-wsl --shutdown
-optimize-vhd -Path "C:\Users\Username\AppData\Local\Docker\wsl\data\ext4.vhdx" -Mode full
-
-# WSLを再起動
-wsl
 ```
 
-## ディストリビューションの再インストール
+WSL内のLinux端末：
 
-最終手段として、WSL 2ディストリビューションを再インストールする方法があります。この方法を行う前に、必ずデータのバックアップを行ってください。
-
-```powershell
-# 現在のディストリビューションをエクスポート
-wsl --export <DistributionName> <BackupFileName>.tar
-
-# 現在のディストリビューションを削除
-wsl --unregister <DistributionName>
-
-# バックアップからインポート
-wsl --import <DistributionName> <InstallLocation> <BackupFileName>.tar
+```bash
+df -h
+du -h --max-depth=1 "$HOME" | sort -h
+docker system df -v
 ```
 
-## まとめ
+DockerコマンドはDockerへ接続できる端末で実行します。Docker Desktopの設定画面でディスクイメージの保存場所も確認してください。古いバージョンの固定パスを前提にしないことが大切です。
 
-- **不要なファイルの削除**: WSL 2内のキャッシュやログファイルを削除。
-- **Dockerのクリーンアップ**: 不要なイメージ、コンテナ、ボリューム、ネットワークを削除。
-- **WSL 2ディストリビューションの圧縮**: `ext4.vhdx`ファイルのサイズを圧縮し、WSLを再起動。
-- **ディストリビューションの再インストール**: 必要に応じてディストリビューションを再インストール。
+## 2. 不要なデータを個別に整理する
 
-これらの方法を活用して、WSL 2とDockerによるディスク使用量を効率的に管理しましょう。定期的なメンテナンスで、快適な開発環境を維持することができます。
+APTのダウンロードキャッシュを削除する例（Debian/Ubuntu系）：
 
-## 参考
+```bash
+sudo apt-get clean
+```
 
-- <a href="https://docs.microsoft.com/en-us/windows/wsl/" target="_blank" rel="nofollow noopener">WSL 2 Documentation</a>
-- <a href="https://docs.docker.com/" target="_blank" rel="nofollow noopener">Docker Documentation</a>
+Dockerはまず停止中コンテナやイメージを確認します。
+
+```bash
+docker ps -a
+docker image ls
+docker volume ls
+```
+
+不要なものを個別に選んで削除します。`docker image prune` などのpruneコマンドは削除対象の説明を読み、本当に不要か確認してから実行してください。停止中コンテナにも必要なデータがある場合があります。特にボリュームやログの一括削除はデータを失う恐れがあるため、安易に実行しないでください。
+
+## 3. 仮想ディスクが縮まらない場合
+
+中のファイルを削除しても、Windows上のVHDXファイルが直ちに縮むとは限りません。Docker Desktopでは利用中のバージョンのディスク管理・バックアップ方法を確認します。
+
+通常のWSLディストリビューションを圧縮する場合は、対象ファイルを正確に特定し、バックアップを取得してDocker Desktopを終了、他のWSL作業も保存してから `wsl --shutdown` で停止します。
+
+WindowsのHyper-V管理用PowerShell環境で利用できる `Optimize-VHD` は、仮想ディスクが未接続または読み取り専用で接続されている必要があります。Docker Desktopの内部管理用ディスクはむやみに直接操作しません。Windowsのエディションやディスク状態により使用できない手段もあります。
+
+## 4. ディストリビューションを移行する場合
+
+WSLのexport/importは通常のディストリビューションの移行にも使えます。バックアップを別の場所へ取り、復元できることを確認してください。`wsl --unregister` は対象のディストリビューション内の全データを永久に削除する操作なので、容量対策として安易に行わないでください。
+
+- [Microsoft公式：WSL基本コマンド](https://learn.microsoft.com/ja-jp/windows/wsl/basic-commands)
+- [Microsoft公式：Optimize-VHD](https://learn.microsoft.com/powershell/module/hyper-v/optimize-vhd)
+- [Docker公式：Prune unused Docker objects](https://docs.docker.com/engine/manage-resources/pruning/)
+
+※旧記事の誤ったdescriptionとデータ損失につながる一括削除コマンドを修正しました。現行Windows・Docker Desktopでの同条件再試験は未実施です。

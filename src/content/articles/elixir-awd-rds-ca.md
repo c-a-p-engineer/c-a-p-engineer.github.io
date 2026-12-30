@@ -1,7 +1,8 @@
 ---
-title: "【Elixir】AWS RDSへの接続方法"
+title: "ElixirからAWS RDS PostgreSQLへTLS接続する方法｜CA証明書の検証"
 date: 2024-07-26T02:20:00+09:00
-description: "Elixir で AWS RDSを使用する際にTLS接続を確保するためにサーバー証明書の検証が必要になることがあります。"
+updated: 2026-12-30T16:00:00+09:00
+description: "AwsRdsCAStoreを使ってEcto/PostgrexのTLS証明書を検証する方法。sslオプションのバージョン違いと注意。"
 tags: []
 categories: []
 draft: false
@@ -9,55 +10,39 @@ legacySlug: elixir-awd-rds-ca
 image: "images/thumbnail/Official_Elixir_logo.png"
 ---
 
-# 【Elixir】AWS RDSへの接続方法
+ElixirのEcto/Postgrexを利用してAWS RDS PostgreSQLへ接続するとき、証明書を検証することで意図しないサーバーへの接続を防ぎます。
 
-Elixir で AWS RDSを使用する際にTLS接続を確保するためにサーバー証明書の検証が必要になることがあります。Elixirプロジェクトで`aws_rds_castore`ライブラリを用いた証明書検証の方法を解説します。
+## aws_rds_castoreを導入する
 
-## なぜ証明書検証が必要なのか
+mix.exsの依存関係に追加します（ここでは1系を対象とします）。
 
-サーバー証明書の検証は、データの送受信が安全であることを保証します。不正なサーバーに接続するリスクを防ぎ、データの盗聴や改ざんを防ぐために必須の手順です。
-
-## aws_rds_castoreライブラリの概要
-
-`aws_rds_castore`は、AWS RDSのサーバー証明書を検証するためのElixir用ライブラリです。このライブラリを使用することで、接続の安全性を確保し、信頼できる接続を維持できます。
-
-## 導入手順
-
-ライブラリを導入します。
-
-```elixir:mix.exs
-defp deps do
-  [
-    {:aws_rds_castore, "~> 1.1"}
-  ]
-end
+```elixir
+{:aws_rds_castore, "~> 1.2"}
 ```
 
-パッケージの取得
-
-```sh
-$ mix deps.get.
+```bash
+mix deps.get
 ```
 
-## 設定例
+## runtime.exsの設定
 
-設定方法はとても簡単です。 `database_url` を `AwsRdsCAStore.ssl_opts/1` で変換して `ssl_opts` に設定するだけです。
+AwsRdsCAStore.ssl_opts/1はデータベースURLまたはホスト名から証明書検証用のSSLオプションを返します。公式v1.2.2の例に沿った設定です。
 
-```elixir:runtime.exs
+```elixir
+database_url = System.fetch_env!("DATABASE_URL")
 
-database_url = "ecto://postgres:postgres@localhost/ecto_simple?ssl=true&pool_size=10"
-
-# In runtime.exs:
 config :my_app, MyApp.Repo,
   url: database_url,
-  ssl: true,
-  ssl_opts: AwsRdsCAStore.ssl_opts(database_url),
-  pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
-  socket_options: maybe_ipv6
+  ssl: AwsRdsCAStore.ssl_opts(database_url),
+  pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10")
 ```
 
-以上の方法で AWS RDS への接続が可能です。
+古いPostgrexでは `ssl: true` と `ssl_opts: AwsRdsCAStore.ssl_opts(database_url)` に分ける設定が必要な場合があります。利用中のPostgrex・Ectoのバージョンに合わせます。
 
-## 参考
+接続URLには実際のRDSホスト名を使い、パスワードをソースに直接書き込まないでください。証明書エラーが出ても検証を無効にせず、CA・接続名・ライブラリの対応状況を確認します。
 
-- <a href="aws_rds_castore on Hex" target="_blank" rel="nofollow noopener">(https://hex.pm/packages/aws_rds_castore)</a>
+- [aws_rds_castore on Hex](https://hex.pm/packages/aws_rds_castore)
+- [公式API：AwsRdsCAStore.ssl_opts/1](https://hexdocs.pm/aws_rds_castore/AwsRdsCAStore.html#ssl_opts/1)
+- [AWS公式：Using SSL/TLS to encrypt a connection to a DB instance](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html)
+
+※公式資料の新旧設定の違いとリンクを修正しました。実RDSへの接続試験は未実施です。

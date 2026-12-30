@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { articles, taxonomySlug } from '../../lib';
+const entries = await articles();
+const groups = new Map<string, {label:string,count:number}>();
+for (const entry of entries) for (const label of entry.data.tags) {
+  const slug=taxonomySlug(label);
+  const group=groups.get(slug) ?? {label,count:0};
+  group.count++; groups.set(slug,group);
+}
+const items=[...groups.entries()].sort((a,b)=>b[1].count-a[1].count||a[1].label.localeCompare(b[1].label,'ja'));
+const description=`全${entries.length}記事から、${items.length}個のタグを選んで技術記事を探せます。`;
+---
+<BaseLayout title="タグ一覧 | Copy & Paste Engineer" description={description}>
+  <section class="section">
+    <p class="eyebrow">TAGS</p><h1>タグ一覧</h1><p class="lead">{description}</p>
+    <p class="taxonomy-nav"><a href="/articles/">すべての記事</a><a href="/categories/">カテゴリ一覧</a><a href="/search/">キーワード検索</a></p>
+    <ul class="term-directory">{items.map(([slug,group])=><li><a href={`/tags/${slug}/`}><strong>{group.label}</strong><span>{group.count}本 →</span></a></li>)}</ul>
+  </section>
+</BaseLayout>
+<style>
+.taxonomy-nav{display:flex;flex-wrap:wrap;gap:.75rem;margin:1rem 0 1.5rem}
+.taxonomy-nav a{color:var(--signal);font-weight:700;padding:.4rem 0;min-height:44px}
+.term-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:.55rem;list-style:none;padding:0;margin:0}
+.term-directory a{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:48px;padding:.55rem .75rem;border:1px solid var(--line);background:var(--panel);overflow-wrap:anywhere}
+.term-directory a:hover{border-color:var(--ember);color:var(--signal)}
+.term-directory span{flex:none;color:var(--muted);font-size:.82rem}
+</style>

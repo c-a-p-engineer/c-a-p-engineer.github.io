@@ -48,7 +48,7 @@ const jsonLd = {
     <div class="archive-intro">
       <div>
         <p>{all.length}本の記録。サムネイルからざっと眺めて、必要ならタグやカテゴリで絞り込めます。</p>
-        <a class="archive-search" href="/search/">キーワードで横断検索 →</a>
+        <div class="archive-navigation"><a class="archive-search" href="/search/">キーワードで横断検索 →</a><a class="archive-search" href="/categories/">カテゴリ一覧 →</a><a class="archive-search" href="/tags/">タグ一覧 →</a></div>
       </div>
       <p class="filter-status" aria-live="polite">{all.length}本を表示中</p>
     </div>
@@ -172,6 +172,7 @@ const jsonLd = {
   .article-archive{margin-top:clamp(3rem,7vw,5.5rem)}
   .archive-intro{display:flex;gap:1rem;align-items:flex-end;justify-content:space-between;margin:0 0 1.4rem;color:var(--muted)}
   .archive-intro p{margin:0}
+  .archive-navigation{display:flex;flex-wrap:wrap;gap:.35rem 1rem}
   .archive-search{display:inline-block;margin-top:.45rem;color:var(--signal);font-size:.88rem;font-weight:750}
   .archive-search:hover{text-decoration:underline;text-underline-offset:.22em}
   .filter-status{flex:0 0 auto;font-size:.86rem;font-weight:700;color:var(--muted)}

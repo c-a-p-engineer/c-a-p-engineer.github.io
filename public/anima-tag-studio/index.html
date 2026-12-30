@@ -1,0 +1,123 @@
+<!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Anima タグ工房</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1040px;padding:25px 16px;color:#26253a;background:#f6f5f1;font:15px/1.65 system-ui}header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{padding-bottom:24px}b{font-size:20px;letter-spacing:-.5px}i{background:#5837c9;border-radius:12px;padding:5px 10px;color:white;font-style:normal}small,p{font-size:13px;color:#68677a}main{display:grid;grid-template-columns:1fr 1fr;gap:16px}section,details{background:white;border:1px solid #dedde6;padding:22px;border-radius:20px;min-width:0}h2{margin:0;font-size:18px}em{color:#7651e1;font:700 13px monospace}button,select,input,textarea{font:inherit;color:inherit;background:#f8f8fb;border:1px solid #dedde8;border-radius:11px;padding:9px;max-width:100%}textarea{display:block;width:100%;resize:vertical;margin:14px 0;min-height:132px;font-size:16px;padding:14px}button,summary,select{cursor:pointer}button:hover{background:#eae4ff;color:#4931af}.primary{background:#5b39cf;color:white;width:100%;font-weight:bold;padding:13px;border:0}label{display:block;font-size:13px;font-weight:bold;flex:1}select{display:block;width:100%;font-size:15px;margin-top:5px}#out{background:#f5f2ff;color:#332074;min-height:182px;font:16px/1.6 monospace}#tags button{padding:5px 9px;background:#e0f5ec;border:0;color:#156a55;margin:0 4px 5px 0;font-size:13px}#tags .off{background:#eee;color:#777;text-decoration:line-through}details{margin-top:14px;padding:16px 20px}summary{font-weight:bold}#miss{color:#995111;overflow-wrap:anywhere}button:disabled{opacity:.6}#status{overflow-wrap:anywhere} @media(max-width:700px){main{grid-template-columns:1fr}section{padding:16px}header{padding-bottom:14px}body{padding-top:16px}#out{min-height:135px}}
+</style>
+<header><b><i>✦</i> Anima タグ工房</b><small>● 端末内で変換</small></header>
+<main><section><nav><h2><em>01</em> 描きたいシーン</h2><button id=example>例を入れる</button></nav>
+<textarea id=jp aria-label="日本語" placeholder="人物・ポーズ・背景などを日本語で" maxlength=1200>金髪赤目、インナーカラーピンクの女の子。緑のパーカーを着て、オフィスの椅子に座って右の画面をのぞき込む。</textarea>
+<nav><label>画風<select id=art><option value="">指定なし</option><option value="anime style, cel shading" selected>アニメセル</option><option value="watercolor">水彩</option><option value="pastel colors, soft shading">ふんわり</option><option value="monochrome, manga, screentones">白黒漫画</option><option value="pixel art">ドット絵</option></select></label><label>構図<select id=cam><option value="">指定なし</option><option value="from side">真横</option><option value="from above">俯瞰</option><option value="over the shoulder">肩越し</option><option value="full body">全身</option><option value="close-up">アップ</option></select></label></nav>
+<p>入力すると自動変換。タップでタグを除外・復元。</p><div id=tags></div><p id=miss></p>
+<nav><button id=save>この設定を保存</button><button id=restore>呼び出す</button><button id=clear>クリア</button></nav><small id=memo role=status></small></section>
+<section><nav><h2><em>02</em> 英語プロンプト</h2><small id=count></small></nav><textarea id=out aria-label="変換結果" placeholder="変換結果をここで編集できます"></textarea>
+<button class=primary id=copy>コピーする</button><p id=msg role=status>手直しは最後に。入力や設定を変更すると再変換します。</p>
+<details><summary>文章も英訳する ｜ 端末内AI</summary><p>Qwen3 0.6B・実験版。初回は外部から約570MBのモデルと実行ファイルを取得します。Wi-Fi推奨。端末によっては動作しません。日本語の原文を英訳し、タグに追記します。</p><button id=ai>読み込んで英訳</button> <button id=stop hidden>停止</button><p id=status role=status></p></details></section></main>
+<details><summary>自分の辞書を追加</summary><p>1行に「日本語=英語タグ」。設定の保存で端末内に残せます。</p><textarea id=dict placeholder="夕暮れの街=sunset, cityscape"></textarea></details>
+<script>
+const $=id=>document.getElementById(id),sample=$('jp').value
+const base=`ピンクのインナーカラー|インナーカラーはピンク|インナーカラーピンク|ピンクインナー|ピンクのインナー=two-tone hair, pink inner hair
+赤い目|赤目|赤眼|赤い瞳|紅い瞳=red eyes
+青い目|青い瞳|青目=blue eyes
+金髪|ブロンド=blonde hair
+黒髪=black hair
+銀髪=silver hair
+茶髪=brown hair
+長い髪|ロングヘア=long hair
+ボブ=bob cut
+ツインテール=twintails
+ポニーテール=ponytail
+前髪=bangs
+アホ毛=ahoge
+女性|美少女|女の子=1girl
+男の子|男性=1boy
+一人|ひとり=solo
+猫耳=cat ears
+猫|ねこ=cat
+犬=dog
+ロボット=robot
+眼鏡|メガネ=glasses
+緑のパーカー|緑色のパーカー=green hoodie
+パーカー=hoodie
+白いシャツ|白シャツ=white shirt
+スーツ=suit
+制服=school uniform
+スカート=skirt
+ジーンズ=jeans
+小悪魔的な笑顔|いたずらっぽい笑顔=playful smile
+笑顔|微笑|笑って=smile
+泣いて=crying
+怒って=angry
+驚いて=surprised
+ピース=v sign
+ウインク=wink
+横顔=profile
+全身=full body
+立ち絵=standing, full body
+真横|横から=from side
+顔アップ=close-up
+振り向く=looking back
+走る|走って=running
+歩く|歩いて=walking
+椅子に座って|椅子に座る=sitting on a chair
+座る|座って=sitting
+右の画面をのぞき込む=leaning forward, looking at a monitor on the right
+パソコン|PC=computer
+キーボード=keyboard
+オフィス|事務所=office
+デスク|机=desk
+海辺|ビーチ=beach
+街並み=cityscape
+桜=cherry blossoms
+青空=blue sky
+夜景=night cityscape
+夕焼け=sunset
+雨=rain
+雪=snow
+白背景=white background
+水彩=watercolor
+セル塗り=cel shading
+アニメ風=anime style
+逆光=backlighting`
+let disabled=new Set(),list=[],rev=0
+function update(reset=true){
+rev++;if(reset)disabled.clear()
+let raw=$('jp').value.normalize('NFKC'), words=[],d=new Map()
+for(let line of (base+'\n'+$('dict').value).split('\n')){let [k,v]=line.split('=');if(v?.trim())for(let key of k.split('|'))if(key.trim())d.set(key.trim(),v.trim())}
+let keys=[...d.keys()].sort((a,b)=>b.length-a.length),rest=''
+while(raw){let k=keys.find(k=>raw.startsWith(k));if(k){words.push(d.get(k));raw=raw.slice(k.length);rest+=' '}else{rest+=raw[0];raw=raw.slice(1)}}
+let unknown=rest.split(/[\s、。！,]+/).filter(a=>a&&!/^(の|と|で|に|を|は|が|や|を着て|です|する)$/.test(a))
+$('miss').textContent=unknown.length?'辞書にない部分：'+unknown.join(' / '):''
+list=[...new Set([...words,$('art').value,$('cam').value].join(',').split(',').map(x=>x.trim()).filter(Boolean))]
+$('tags').replaceChildren(...list.map(t=>{let b=document.createElement('button');b.textContent=t;b.className=disabled.has(t)?'off':'';b.onclick=()=>{disabled.has(t)?disabled.delete(t):disabled.add(t);update(false)};return b}))
+let active=list.filter(t=>!disabled.has(t));$('out').value=active.join(', ');$('count').textContent=active.length+' tags';$('msg').textContent='入力や設定を変えると結果は上書きされます。'}
+for(let k of ['jp','art','cam','dict'])$(k).oninput=()=>update()
+$('example').onclick=()=>{$('jp').value=sample;update()}
+$('clear').onclick=()=>{for(let k of ['jp','art','cam'])$(k).value='';update()}
+$('save').onclick=()=>{try{localStorage.setItem('anima1',JSON.stringify([$('jp').value,$('art').value,$('cam').value,$('dict').value,[...disabled],$('out').value]));$('memo').textContent='端末に1件保存しました'}catch{$('memo').textContent='保存できませんでした'}}
+$('restore').onclick=()=>{try{let [a,b,c,d,e,f]=JSON.parse(localStorage.getItem('anima1'));$('jp').value=a;$('art').value=b;$('cam').value=c;$('dict').value=d;disabled=new Set(e);update(false);$('out').value=f;$('memo').textContent='復元しました'}catch{$('memo').textContent='保存した設定がありません'}}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('msg').textContent='コピーしました'}catch{$('out').select();$('msg').textContent='選択した文章を手動でコピーしてください'}}
+$('out').oninput=()=>rev++
+let worker
+function finish(){ $('ai').disabled=false;$('stop').hidden=true }
+$('stop').onclick=()=>{worker?.terminate();worker=null;finish();$('status').textContent='停止しました'}
+$('ai').onclick=()=>{
+if(!$('jp').value.trim())return
+let v=rev;$('ai').disabled=true;$('stop').hidden=false;$('status').textContent='読み込み中…'
+function fail(){$('stop').click();$('status').textContent='英訳できませんでした。通信・空きメモリを確認してください。辞書は使えます。'}
+try{
+worker??=new Worker(URL.createObjectURL(new Blob([document.querySelector('#engine').textContent],{type:'text/javascript'})),{type:'module'})
+worker.onerror=fail;worker.onmessage=({data})=>{if(data.error)return fail();if(data.info){$('status').textContent=data.info;return}finish();if(v!==rev){$('status').textContent='入力が変わったので英訳を破棄しました';return}
+$('out').value=list.filter(t=>!disabled.has(t)).join(', ')+'\n\n'+data.text;$('status').textContent='英訳を追加しました。内容を確認してください。'}
+worker.postMessage($('jp').value)
+}catch{fail()}}
+update()
+</script><script type=text/plain id=engine>
+let gen
+self.onmessage=async({data})=>{try{
+const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js')
+env.allowLocalModels=false;env.backends.onnx.wasm.numThreads=1
+gen??=await pipeline('text-generation','onnx-community/Qwen3-0.6B-ONNX',{dtype:'q4f16',device:'wasm',progress_callback:e=>{if(e.status==='progress')postMessage({info:e.file+' '+Math.round(e.progress)+'%'})}})
+postMessage({info:'端末内で英訳中…'})
+let r=await gen('<|im_start|>system\nTranslate Japanese image descriptions into concise English. Output only the translation.<|im_end|>\n<|im_start|>user\n'+data+' /no_think<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n',{do_sample:false,max_new_tokens:150,return_full_text:false})
+let text=r[0].generated_text.trim();if(!text)throw Error();postMessage({text})
+}catch{postMessage({error:true})}}
+</script></html>

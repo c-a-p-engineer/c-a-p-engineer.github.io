@@ -357,7 +357,9 @@ const jsonLd = {
     .hero-copy{width:100%;padding-top:8.2rem;background:transparent}
     .steel-hero h1{font-size:clamp(1.85rem,8vw,2.9rem);line-height:1.2;letter-spacing:-.055em}
     .desktop-break{display:none}
-    .field-actions{gap:.45rem;margin:.8rem 0 0}
+    .field-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin:.8rem 0 0;align-items:stretch}
+    .field-actions .field-button{white-space:normal;overflow-wrap:anywhere}
+    .field-actions .field-search{justify-content:center}
     .field-button{flex:1;min-width:0;padding:.55rem .65rem;gap:.3rem;font-size:.9rem}
     .field-search{font-size:.8rem;min-height:44px}
     .steel-home .section{margin:1.8rem 0}

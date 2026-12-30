@@ -5,7 +5,7 @@ progress{width:100%;accent-color:#5837c9}#bank{max-height:255px;overflow:auto}#b
 <header><b><i>✦</i> Anima タグ工房</b><small>● 端末内で変換</small></header>
 <div id=switch><button id=normal aria-pressed=true>基本辞書</button><button id=romance aria-pressed=false>大人の装い・恋愛</button></div><main><section><nav><h2><em>01</em> 日本語</h2><button id=example>例を入れる</button></nav>
 <textarea id=jp aria-label="日本語" placeholder="人物・ポーズ・背景などを日本語で" maxlength=1200>金髪赤目、インナーカラーピンクの女の子。緑のパーカーを着て、オフィスの椅子に座って右の画面をのぞき込む。</textarea><div id=styles>
-<details id=directory><summary>辞書を開く（画風・構図・服装など）</summary><input type=search id=search placeholder="日本語・英語で検索" aria-label="辞書検索"><select hidden id=cat aria-label="分類"><option value="">全分類</option></select><small>タップで日本語に追加。もう一度押すと解除。</small><div id=bank><strong id=tocTitle>目次</strong><div id=toc></div><div id=entries></div></div><button id=back>↑ 目次に戻る</button><small id=added role=status></small></details><p>入力すると自動変換。タップでタグを除外・復元。</p><div id=tags></div><p id=miss></p></div>
+<details id=directory><summary>辞書を開く（画風・構図・服装など）</summary><input type=search id=search placeholder="日本語・英語で検索" aria-label="辞書検索"><select hidden id=cat aria-label="分類"><option value="">全分類</option></select><small>タップで日本語に追加。もう一度押すと解除。</small><details hidden id=glossary><summary>成人同士の用語｜対訳のみ</summary><small>通常の画像タグには追加されません。</small><dl><dt>セックス（性交）</dt><dd>sexual intercourse</dd><dt>フェラ（フェラチオ）</dt><dd>fellatio</dd></dl></details><div id=bank><strong id=tocTitle>目次</strong><div id=toc></div><div id=entries></div></div><button id=back>↑ 目次に戻る</button><small id=added role=status></small></details><p>入力すると自動変換。タップでタグを除外・復元。</p><div id=tags></div><p id=miss></p></div>
 <nav><button id=save>この設定を保存</button><button id=restore>呼び出す</button><button id=clear>クリア</button></nav><small id=memo role=status></small></section>
 <section><nav><h2><em>02</em> <span id=resultTitle>タグプロンプト</span></h2><small id=count></small></nav><textarea id=out aria-label="変換結果" placeholder="変換結果をここで編集できます"></textarea>
 <button class=primary id=copy>コピーする</button><p id=msg role=status>手直しは最後に。入力や設定を変更すると再変換します。</p>
@@ -90,7 +90,7 @@ const presets=[["画風",["アニメセル=anime style, cel shading","水彩=wat
 groups.unshift(...presets)
 let adult=false
 function available(){return adult?[...presets,...romantic,...groups.slice(2)]:groups}
-function mode(flag){adult=flag;$('normal').setAttribute('aria-pressed',String(!flag));$('romance').setAttribute('aria-pressed',String(flag));$('search').value='';$('directory').open=true;browse();update(false)}
+function mode(flag){adult=flag;$('glossary').hidden=!flag;$('glossary').open=false;$('normal').setAttribute('aria-pressed',String(!flag));$('romance').setAttribute('aria-pressed',String(flag));$('search').value='';$('directory').open=true;browse();update(false)}
 $('normal').onclick=()=>mode(false);$('romance').onclick=()=>mode(true)
 for(let [k] of groups)$('cat').add(new Option(k,k))
 $('back').onclick=()=>{$('bank').scrollTop=0;$('directory').scrollIntoView({block:'nearest'})}

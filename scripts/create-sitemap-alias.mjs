@@ -14,6 +14,26 @@ function meta(html, attr, key) {
   return '';
 }
 
+// The generated article template owns the one H1. Keep non-identical Markdown
+// headings as H2; replace exact title repeats with their original anchor.
+// This leaves source Markdown and existing inbound heading fragments intact.
+function normalizeArticleHeadings(html) {
+  return html.replace(/<article\b[^>]*>[\s\S]*?<\/article>/i, article => {
+    let title, seen = 0;
+    const plain = text => text.replace(/<[^>]*>/g, '').replace(/\s+/g, '');
+    return article.replace(/<h1(?=[\s>])([^>]*)>([\s\S]*?)<\/h1>/gi, (full, attrs, body) => {
+      if (seen++ === 0) { title = plain(body); return full; }
+      if (title === plain(body) && !/<a\b/i.test(body)) {
+        removedTitleHeadings++;
+        const id = attrs.match(/\bid=(?:"[^"]*"|'[^']*')/i)?.[0];
+        return id ? '<span ' + id + ' aria-hidden="true"></span>' : '';
+      }
+      demotedTitleHeadings++;
+      return '<h2' + attrs + '>' + body + '</h2>';
+    });
+  });
+}
+let removedTitleHeadings = 0, demotedTitleHeadings = 0;
 let pages = 0, dated = 0, missingDescription = 0, noindex = 0, missingPage = 0;
 const descriptions = new Map();
 const sitemapFiles = (await readdir(dist)).filter(name => /^sitemap-\d+\.xml$/.test(name));
@@ -34,7 +54,12 @@ for (const name of sitemapFiles) {
         const pathname = decodeURIComponent(url.pathname);
         const htmlPath = join(dist, pathname.endsWith('/') ? pathname + 'index.html' : pathname + '/index.html');
         try {
-          const html = await readFile(htmlPath, 'utf8');
+          let html = await readFile(htmlPath, 'utf8');
+          if (meta(html, 'property', 'og:type') === 'article') {
+            const normalized = normalizeArticleHeadings(html);
+            if (normalized !== html) await writeFile(htmlPath, normalized);
+            html = normalized;
+          }
           const description = meta(html, 'name', 'description');
           if (!description.trim()) missingDescription++;
           else descriptions.set(description, (descriptions.get(description) || 0) + 1);
@@ -61,4 +86,4 @@ await copyFile(sitemapFiles.length === 1 ? join(dist, sitemapFiles[0]) : source,
 if (noindex || missingPage) throw new Error("Sitemap contains noindex or missing URL");
 const duplicateDescriptions = [...descriptions.values()].filter(n => n > 1).reduce((sum, n) => sum + n, 0);
 console.log('Created sitemap alias: dist/sitemap.xml');
-console.log(JSON.stringify({ seoAudit: { pages, dated, missingDescription, duplicateDescriptions, noindex, missingPage } }));
+console.log(JSON.stringify({ seoAudit: { pages, dated, missingDescription, duplicateDescriptions, noindex, missingPage, removedTitleHeadings, demotedTitleHeadings } }));

@@ -1,18 +1,18 @@
 <!doctype html><html lang=ja><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Anima タグ工房</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1040px;padding:25px 16px;color:#26253a;background:#f6f5f1;font:15px/1.65 system-ui}header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{padding-bottom:24px}b{font-size:20px;letter-spacing:-.5px}i{background:#5837c9;border-radius:12px;padding:5px 10px;color:white;font-style:normal}small,p{font-size:13px;color:#68677a}main{display:grid;grid-template-columns:1fr 1fr;gap:16px}section,details{background:white;border:1px solid #dedde6;padding:22px;border-radius:20px;min-width:0}h2{margin:0;font-size:18px}em{color:#7651e1;font:700 13px monospace}button,select,input,textarea{font:inherit;color:inherit;background:#f8f8fb;border:1px solid #dedde8;border-radius:11px;padding:9px;max-width:100%}textarea{display:block;width:100%;resize:vertical;margin:14px 0;min-height:132px;font-size:16px;padding:14px}button,summary,select{cursor:pointer}button:hover{background:#eae4ff;color:#4931af}.primary{background:#5b39cf;color:white;width:100%;font-weight:bold;padding:13px;border:0}label{display:block;font-size:13px;font-weight:bold;flex:1}select{display:block;width:100%;font-size:15px;margin-top:5px}#out{background:#f5f2ff;color:#332074;min-height:182px;font:16px/1.6 monospace}#tags button{padding:5px 9px;background:#e0f5ec;border:0;color:#156a55;margin:0 4px 5px 0;font-size:13px}#tags .off{background:#eee;color:#777;text-decoration:line-through}details{margin-top:14px;padding:16px 20px}summary{font-weight:bold}#miss{color:#995111;overflow-wrap:anywhere}button:disabled{opacity:.6}#status{overflow-wrap:anywhere} @media(max-width:700px){main{grid-template-columns:1fr}section{padding:16px}header{padding-bottom:14px}body{padding-top:16px}#out{min-height:135px}}
-progress{width:100%;accent-color:#5837c9}#bank{max-height:255px;overflow:auto}#bank button{margin:3px;font-size:14px;background:white}#bank button:hover{background:#eee8ff}#search{width:100%;margin:10px 0}#cat{width:100%}#bank h3{font-size:13px;color:#5735bc;margin:12px 0 5px}#model{width:100%}[hidden]{display:none!important}#switch{display:flex;background:#e9e6f4;padding:5px;border-radius:15px;margin-bottom:14px}#switch button{flex:1;padding:11px 2px;border:none;font-weight:bold;font-size:14px;background:transparent}#switch [aria-pressed=true]{background:#5837c9;color:white}#ai{background:#5837c9;color:white}#cat{display:block}#styles nav[hidden]{display:none}.choices,#toc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}.choices button,#toc a,#back{display:inline-flex;align-items:center;justify-content:center;min-height:40px;font-size:14px;line-height:1.3;border:1px solid #dad7e7;border-radius:11px;padding:8px 10px;color:#373451;background:white;text-decoration:none}.choices button[aria-pressed=true]{background:#5837c9;color:white;border-color:#5837c9}#toc a{background:#f3f0ff;color:#4931af;font-size:13px}#bank{max-height:52vh;overflow:auto;overscroll-behavior:contain}#bank h3{border-bottom:1px solid #ddd;padding:6px;background:white}#bank h3:focus{background:#eee9ff;outline:none}#back{width:100%;margin-top:8px}#styles details{padding:12px}#bank button{min-height:40px}#choices strong{font-size:14px}#lex{padding:12px;background:#f9fafb;margin:10px 0}#defs dt{font-weight:bold;margin-top:14px}#defs dd{margin:3px 0;font-size:14px;color:#565464}#defs{overflow-wrap:anywhere}</style>
+progress{width:100%;accent-color:#5837c9}#bank{max-height:255px;overflow:auto}#bank button{margin:3px;font-size:14px;background:white}#bank button:hover{background:#eee8ff}#search{width:100%;margin:10px 0}#cat{width:100%}#bank h3{font-size:13px;color:#5735bc;margin:12px 0 5px}#model{width:100%}[hidden]{display:none!important}#switch{display:flex;background:#e9e6f4;padding:5px;border-radius:15px;margin-bottom:14px}#switch button{flex:1;padding:11px 2px;border:none;font-weight:bold;font-size:14px;background:transparent}#switch [aria-pressed=true]{background:#5837c9;color:white}#ai{background:#5837c9;color:white}#cat{display:block}#styles nav[hidden]{display:none}.choices,#toc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}.choices button,#toc a,#back{display:inline-flex;align-items:center;justify-content:center;min-height:40px;font-size:14px;line-height:1.3;border:1px solid #dad7e7;border-radius:11px;padding:8px 10px;color:#373451;background:white;text-decoration:none}.choices button[aria-pressed=true]{background:#5837c9;color:white;border-color:#5837c9}#toc a{background:#f3f0ff;color:#4931af;font-size:13px}#bank{max-height:52vh;overflow:auto;overscroll-behavior:contain}#bank h3{border-bottom:1px solid #ddd;padding:6px;background:white}#bank h3:focus{background:#eee9ff;outline:none}#back{width:100%;margin-top:8px}#styles details{padding:12px}#bank button{min-height:40px}#choices strong{font-size:14px}#switch{margin-top:14px}</style>
 <header><b><i>✦</i> Anima タグ工房</b><small>● 端末内で変換</small></header>
-<div id=switch><button id=normal aria-pressed=true>基本辞書</button><button id=romance aria-pressed=false>NSFW（成人専用）</button></div><main><section><nav><h2><em>01</em> 日本語</h2><button id=example>例を入れる</button></nav>
-<textarea id=jp aria-label="日本語" placeholder="人物・ポーズ・背景などを日本語で" maxlength=1200>金髪赤目、インナーカラーピンクの女の子。緑のパーカーを着て、オフィスの椅子に座って右の画面をのぞき込む。</textarea><div id=styles>
-<details id=directory><summary id=summary>辞書を開く（画風・構図・服装など）</summary><input type=search id=search placeholder="日本語・英語で検索" aria-label="辞書検索"><select hidden id=cat aria-label="分類"><option value="">全分類</option></select><small>タップで日本語に追加。もう一度押すと解除。</small><details id=lex hidden><summary>用語辞典（日英・意味）</summary><small>上の検索欄で絞り込めます。画像タグには入りません。</small><dl id=defs></dl></details><div id=bank><strong id=tocTitle>目次</strong><div id=toc></div><div id=entries></div></div><button id=back>↑ 目次に戻る</button><small id=added role=status></small></details><p>入力すると自動変換。タップでタグを除外・復元。</p><div id=tags></div><p id=miss></p></div>
+<main><section><nav><h2><em>01</em> 日本語</h2><button id=example>例を入れる</button></nav>
+<textarea id=jp aria-label="日本語" placeholder="人物・ポーズ・背景などを日本語で" maxlength=1200></textarea><div id=styles>
+<details id=directory><summary id=summary>タグ辞書を開く</summary><div id=switch><button id=normal aria-pressed=true>基本タグ</button><button id=romance aria-pressed=false>NSFW（成人専用）</button></div><input type=search id=search placeholder="日本語・英語で検索" aria-label="辞書検索"><select hidden id=cat aria-label="分類"><option value="">全分類</option></select><small>タップで日本語に追加。もう一度押すと解除。</small><div id=bank><strong id=tocTitle>目次</strong><div id=toc></div><div id=entries></div></div><button id=back>↑ 目次に戻る</button><small id=added role=status></small></details><p>入力すると自動変換。タップでタグを除外・復元。</p><div id=tags></div><p id=miss></p></div>
 <nav><button id=save>この設定を保存</button><button id=restore>呼び出す</button><button id=clear>クリア</button></nav><small id=memo role=status></small></section>
 <section><nav><h2><em>02</em> <span id=resultTitle>タグプロンプト</span></h2><small id=count></small></nav><textarea id=out aria-label="変換結果" placeholder="変換結果をここで編集できます"></textarea>
 <button class=primary id=copy>コピーする</button><p id=msg role=status>手直しは最後に。入力や設定を変更すると再変換します。</p>
 </section></main>
 
 <script>
-const $=id=>document.getElementById(id),sample=$('jp').value
+const $=id=>document.getElementById(id),sample='金髪赤目、インナーカラーピンクの成人女性。緑のパーカーを着て、オフィスの椅子に座って右の画面をのぞき込む。'
 const base=`ピンクのインナーカラー|インナーカラーはピンク|インナーカラーピンク|ピンクインナー|ピンクのインナー=two-tone hair, pink inner hair
 赤い目|赤目|赤眼|赤い瞳|紅い瞳=red eyes
 赤い眼=red eyes
@@ -90,36 +90,15 @@ const presets=[["画風",["アニメセル=anime style, cel shading","水彩=wat
 groups.unshift(['箱詰め・ネタ',['箱詰め|箱づめ=packing items into a box','箱入り猫|箱詰めの猫|箱に入った猫=cat sitting in a cardboard box, paws resting on the rim','ぎゅうぎゅうの猫箱=several fluffy cats sharing a cardboard box, comical expressions','箱入りロボット=toy robot in a display box, neatly arranged accessories','箱入りフィギュア=collectible figurine in a window box','箱詰めエンジニア=chibi adult software engineer figurine in a retail display box, tiny laptop, coffee mug, humorous product photo','箱入りドット絵=pixel art toy collection in a box','お菓子の詰め合わせ=assorted sweets in a gift box','びっくり箱=jack-in-the-box, colorful confetti','開封の瞬間=unboxing, lifting the lid','段ボール箱|ダンボール箱=cardboard box','透明窓付きの箱=window display box','ギフトボックス=gift box','緩衝材=packing material','付属品一式=neatly arranged accessories','ブリスター包装=blister packaging','ミニチュア風=miniature diorama','商品パッケージ=product packaging']])
 groups.unshift(...presets)
 let adult=false
-const terms=[['用品',['コンドーム=condom','個包装のコンドーム=individually wrapped condom','未開封のコンドーム=unopened condom','避妊具=contraceptive device']],['成人・人数',['複数の男性|複数人の男性|複数の成人男性|男性複数=multiple adult men','複数の女性|複数人の女性|複数の成人女性=multiple adult women','成人男性=adult man','成人女性=adult woman','成人同士=adults','成人のカップル=adult couple']],['成人同士の用語',['セックス|性交=sexual intercourse','フェラ|フェラチオ=fellatio']]]
-const drafts=[{jp:sample,off:[]},{jp:'',off:[]}]
-const storeKey=()=>adult?'anima-adult-terms':'anima1'
-function available(){return adult?terms:[...groups,...romantic]}
-function mode(flag){drafts[+adult]={jp:$('jp').value,off:[...disabled]};adult=flag;$('jp').value=drafts[+flag].jp;disabled=new Set(drafts[+flag].off);$('example').hidden=false;$('summary').textContent=flag?'成人同士の用語':'辞書を開く（画風・構図・服装など）';$('jp').placeholder=flag?'日本語を入力、または辞書からタップ':'人物・ポーズ・背景などを日本語で';$('resultTitle').textContent=flag?'英語の対訳':'タグプロンプト';$('memo').textContent='';$('normal').setAttribute('aria-pressed',String(!flag));$('romance').setAttribute('aria-pressed',String(flag));$('search').value='';$('directory').open=true;browse();update(false)}
+const terms=[['用品',['コンドーム=condom','個包装のコンドーム=individually wrapped condom','未開封のコンドーム=unopened condom','避妊具=contraceptive device']],['成人・人数',['複数の男性|複数人の男性|複数の成人男性|男性複数=multiple adult men','複数の女性|複数人の女性|複数の成人女性=multiple adult women','成人男性=adult man','成人女性=adult woman','成人同士=adults','成人のカップル=adult couple']],['成人同士',['セックス|性交=sexual intercourse','フェラ|フェラチオ=fellatio']]]
+const dictionary=[...groups,...romantic,...terms]
+const storeKey=()=>'anima1'
+function available(){return dictionary.filter(group=>terms.includes(group)===adult)}
+function mode(flag){adult=flag;$('normal').setAttribute('aria-pressed',String(!flag));$('romance').setAttribute('aria-pressed',String(flag));$('search').value='';browse()}
 $('normal').onclick=()=>mode(false);$('romance').onclick=()=>mode(true)
 for(let [k] of groups)$('cat').add(new Option(k,k))
 $('back').onclick=()=>{$('bank').scrollTop=0;$('directory').scrollIntoView({block:'nearest'})}
-const lexicon=[
-['性暴力','sexual violence','同意のない性的な行為や、それを強いることの総称。'],
-['性的同意','sexual consent','断れる状況で、自分の意思で特定の行為に同意すること。途中でも撤回できる。'],
-['痴漢','groping / groper','同意なく身体を性的に触る行為を指す場合は groping、行為者なら groper。'],
-['痴女','sexually forward woman (derogatory)','性的な言動をする女性を指す俗称。侮蔑的に使われることもある。加害行為を指す場合は性別でなく行為を訳す。'],
-['性的暴行','sexual assault','相手の同意なく行われる性的な侵害。法的な範囲は国や地域により異なる。'],
-['レイプ・強姦','rape','同意のない性的な挿入を伴う性暴力。'],
-['犯す','commit / violate / rape','罪を犯すなら commit、権利を侵す意味なら violate。性的な暴行を指す文脈では rape。'],
-['性的嫌がらせ・セクハラ','sexual harassment','相手が望まない性的な言動による嫌がらせ。'],
-['盗撮','secret filming','本人に隠れて撮影すること。性的な意味に限らない。'],
-['性的強要','sexual coercion','圧力や脅しなどで性的な行為を強いること。'],
-['被害者','victim / survivor','被害を受けた人。本人が望む表現を尊重する。']
-]
-function browse(){
-$('lex').hidden=!adult;$('defs').replaceChildren()
-let query=$('search').value.trim().toLowerCase()
-if(adult){for(let [ja,en,meaning] of lexicon){if(![ja,en].join(' ').toLowerCase().includes(query))continue
-let dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=ja+' ｜ '+en;dd.textContent=meaning;$('defs').append(dt,dd)}
-if(query)$('lex').open=!!$('defs').childElementCount
-if(!$('defs').childElementCount)$('lex').hidden=true}
-
-let box=$('entries');box.replaceChildren();$('toc').replaceChildren();$('bank').scrollTop=0
+function browse(){let box=$('entries');box.replaceChildren();$('toc').replaceChildren();$('bank').scrollTop=0
 for(let [k,items] of available()){
 if($('cat').value&&$('cat').value!==k)continue
 let term=$('search').value.trim().toLowerCase(),found=items.filter(l=>k.includes(term)||l.toLowerCase().includes(term))
@@ -127,18 +106,18 @@ if(!found.length)continue
 let h=document.createElement('h3');h.textContent=k;h.id='category-'+available().findIndex(g=>g[0]===k);h.tabIndex=-1;box.append(h)
 let a=document.createElement('a');a.href='#'+h.id;a.textContent=k;a.onclick=e=>{e.preventDefault();h.focus({preventScroll:true});$('bank').scrollTop+=h.getBoundingClientRect().top-$('bank').getBoundingClientRect().top};$('toc').append(a)
 for(let entry of found){let [key,en]=entry.split('='),name=key.split('|')[0],b=document.createElement('button');b.title=en;b.textContent=key.split('|').find(t=>term&&t.includes(term))||name;b.onclick=()=>{let j=$('jp'),term=b.textContent,parts=j.value.split('、'),has=parts.includes(term)
-j.value=has?parts.filter(x=>x!==term).join('、'):[...parts.filter(Boolean),term].join('、');update();$('added').textContent=(has?'解除：':'追加：')+term};box.append(b)}}
-$('tocTitle').hidden=$('back').hidden=!box.childElementCount;if(!box.childElementCount)box.textContent=$('lex').hidden?'見つかりません。短い言葉でも検索できます。':'用語辞典に一致しました。'
+j.value=has?parts.filter(x=>x!==term).join('、'):[...parts.filter(Boolean),term].join('、');update(false);$('added').textContent=(has?'解除：':'追加：')+term};box.append(b)}}
+$('tocTitle').hidden=$('back').hidden=!box.childElementCount;if(!box.childElementCount)box.textContent='見つかりません。短い言葉でも検索できます。'
 }
 $('cat').onchange=browse;$('search').oninput=browse;browse()
 let disabled=new Set(),list=[],rev=0
 function update(reset=true){$('added').textContent=''
 if(reset)disabled.clear()
 let raw=$('jp').value.normalize('NFKC').replace(/インナーカラー[：:・ 　]+ピンク/g,'インナーカラーピンク'), words=[],d=new Map()
-for(let line of available().flatMap(g=>g[1])){let [k,v]=line.split('=');if(v?.trim())for(let key of k.split('|'))if(key.trim()&&!d.has(key.trim()))d.set(key.trim(),v.trim())}
+for(let line of dictionary.flatMap(g=>g[1])){let [k,v]=line.split('=');if(v?.trim())for(let key of k.split('|'))if(key.trim()&&!d.has(key.trim()))d.set(key.trim(),v.trim())}
 let keys=[...d.keys()].sort((a,b)=>b.length-a.length),rest=''
 
-while(raw){let color=!adult&&raw.match(/^(ライトブルー|ピンク|オレンジ|ベージュ|グレー|ネイビー|カーキ|白い?|黒い?|赤い?|青い?|黄色い?|緑色?|紺色?|紫色?|茶色)(?:の)?(タートルネック|ジャケット|パーカー|ワンピース|セーター|ブラウス|トレンチコート|パンプス|スニーカー|プリーツスカート|スカート|Tシャツ|シャツ|マフラー|スーツ|コート|ブーツ|カーディガン|靴下|ベスト|ドレス|帽子)/)
+while(raw){let color=raw.match(/^(ライトブルー|ピンク|オレンジ|ベージュ|グレー|ネイビー|カーキ|白い?|黒い?|赤い?|青い?|黄色い?|緑色?|紺色?|紫色?|茶色)(?:の)?(タートルネック|ジャケット|パーカー|ワンピース|セーター|ブラウス|トレンチコート|パンプス|スニーカー|プリーツスカート|スカート|Tシャツ|シャツ|マフラー|スーツ|コート|ブーツ|カーディガン|靴下|ベスト|ドレス|帽子)/)
 if(color&&d.has(color[2])){let palette={ライトブルー:'light blue',ピンク:'pink',オレンジ:'orange',ベージュ:'beige',グレー:'gray',ネイビー:'navy',カーキ:'khaki',白:'white',黒:'black',赤:'red',青:'blue',黄:'yellow',緑:'green',紺:'navy',紫:'purple',茶:'brown'}
 words.push(palette[color[1].replace(/[い色]+$/,'')]+' '+d.get(color[2]));raw=raw.slice(color[0].length);rest+=' ';continue}
 let k=keys.find(k=>raw.startsWith(k)&&!(k==='斜め'&&raw.startsWith('斜め前'))&&!(k==='ブラ'&&/^ブラ[ァ-ヶー]/.test(raw)));if(k){words.push(d.get(k));raw=raw.slice(k.length);rest+=' '}else{rest+=raw[0];raw=raw.slice(1)}}
@@ -147,12 +126,12 @@ $('miss').textContent=unknown.length?'辞書にない部分：'+unknown.join(' /
 list=[...new Set(words.join(',').split(',').map(x=>x.trim()).filter(Boolean))]
 $('tags').replaceChildren(...list.map(t=>{let b=document.createElement('button');b.textContent=t;b.className=disabled.has(t)?'off':'';b.onclick=()=>{disabled.has(t)?disabled.delete(t):disabled.add(t);update(false)};return b}))
 
-let active=list.filter(t=>!disabled.has(t));$('out').value=active.join(', ');$('count').textContent=active.length+' tags';$('copy').disabled=!active.length;$('msg').textContent='入力や設定を変えると結果は上書きされます。'}
+let active=list.filter(t=>!disabled.has(t));if(active.some(t=>terms[2][1].some(row=>row.endsWith('='+t)))&&(!active.some(t=>/^adult |^adults$|^multiple adult /.test(t))||/未成年|中学生|高校生|小学生|子供|子ども|幼女|少年|少女|女の子|男の子|児童|ロリ|ショタ|学生服|制服|teen|child|minor|schoolgirl|\b(?:[0-9]|1[0-7])歳/i.test($('jp').value.normalize('NFKC')))){$('out').value='';$('count').textContent='';$('copy').disabled=true;$('msg').textContent='成人同士のタグは、成人のみと明確な場合に使えます。';return}$('out').value=active.join(', ');$('count').textContent=active.length+' tags';$('copy').disabled=!active.length;$('msg').textContent='入力や設定を変えると結果は上書きされます。'}
 for(let k of ['jp'])$(k).oninput=()=>update()
-$('example').onclick=()=>{$('jp').value=adult?'個包装のコンドームと避妊具':sample;update()}
+$('example').onclick=()=>{$('jp').value=sample;update()}
 $('clear').onclick=()=>{for(let k of ['jp'])$(k).value='';update()}
-$('save').onclick=()=>{try{localStorage.setItem(storeKey(),JSON.stringify([$('jp').value,'','',null,[...disabled],$('out').value,false,adult]));$('memo').textContent='端末に1件保存しました'}catch{$('memo').textContent='保存できませんでした'}}
-$('restore').onclick=()=>{try{let [a,b,c,d,e,f,tr,ad]=JSON.parse(localStorage.getItem(storeKey()));$('jp').value=[a,...[b,c].map((v,i)=>presets[i][1].find(x=>x.split('=')[1]===v)?.split('=')[0])].filter(Boolean).join('、');disabled=new Set(e);update(false);$('copy').disabled=!$('out').value.trim();$('memo').textContent='復元しました'}catch{$('memo').textContent='保存した設定がありません'}}
+$('save').onclick=()=>{try{localStorage.setItem(storeKey(),JSON.stringify([$('jp').value,'','',null,[...disabled],$('out').value,false,false]));$('memo').textContent='端末に1件保存しました'}catch{$('memo').textContent='保存できませんでした'}}
+$('restore').onclick=()=>{try{let [a,b,c,d,e,f,tr,ad]=JSON.parse(localStorage.getItem(storeKey())||localStorage.getItem('anima-adult-terms'));$('jp').value=[a,...[b,c].map((v,i)=>presets[i][1].find(x=>x.split('=')[1]===v)?.split('=')[0])].filter(Boolean).join('、');disabled=new Set(e);update(false);$('copy').disabled=!$('out').value.trim();$('memo').textContent='復元しました'}catch{$('memo').textContent='保存した設定がありません'}}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('msg').textContent='コピーしました'}catch{$('out').select();$('msg').textContent='選択した文章を手動でコピーしてください'}}
 $('out').oninput=()=>{rev++;$('copy').disabled=!$('out').value.trim()}
 update()

@@ -34,7 +34,7 @@ SQLToolsの設定からSQL方言、インデント幅、予約語の大文字・
 ## 3. SQLを整形する
 
 ```sql
-SELECT a,b FROM t CROSS JOIN t2 ON t.id=t2.id_t;
+SELECT t.a,t2.b FROM t INNER JOIN t2 ON t.id=t2.id_t;
 ```
 
 SQLファイルを保存するか、エディタで「ドキュメントのフォーマット」を実行します。整形後の具体的な改行や大文字小文字は設定とバージョンによって異なります。

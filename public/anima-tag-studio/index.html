@@ -99,6 +99,7 @@ terms.push(['大人の親密な仕草',['キス|口づけ=kiss','深いキス|�
 terms.push(['体液・射精（成人同士）',['精液=semen','射精=ejaculation','ぶっかけ|ぶっ掛け|ぶっかける=bukkake','顔射|顔面射精=cum on face','口内射精|口腔射精=cum in mouth','中出し|膣内射精=creampie','体外射精=external ejaculation','精液を飲む|ごっくん=swallowing semen','体にかかった精液=cum on body','髪についた精液=cum in hair','服についた精液=cum on clothes','使用済みコンドーム|使用済みのコンドーム=used condom']])
 terms.push(...[["脱衣・ヌード（成人）",["全裸|裸|ヌード|裸姿|素っ裸|フルヌード=nude","半裸|セミヌード=partially nude","上半身裸|上半身裸姿|トップレス=topless","下半身裸|ボトムレス=bottomless","服を脱ぐ|脱衣|着ている服を脱ぐ=undressing","脱ぎかけ|脱ぎ途中=partially undressed","シャツを脱ぐ=removing shirt","下着を脱ぐ=removing underwear","手で隠す|手で胸を隠す=covering breasts with hands","髪で胸を隠す=hair covering breasts","タオルで隠す=covered with a towel","シーツで隠す=covered with a sheet"]],["プレイ（成人同士）",["足コキ|足こき|あしこき=footjob","手コキ|手こき|てこき=handjob","パイズリ|ぱいずり=paizuri","オーラルセックス|口淫=oral sex","クンニ|クンニリングス=cunnilingus","シックスナイン|相互口淫=sixty-nine position","素股=intercrural sex","相互自慰=mutual masturbation","愛撫し合う=mutual caressing","耳舐め|耳なめ=ear licking","甘噛み|甘がみ=gentle biting","オイルプレイ=oil play","ローションプレイ=lubricant play","目隠しプレイ=blindfold play","コスプレプレイ=costume roleplay"]],["グッズ（成人）",["ディルド|ディルドー=dildo","バイブ|バイブレーター=vibrator","電マ|電動マッサージ器=wand vibrator","ローター|小型バイブ=bullet vibrator","潤滑剤|潤滑ゼリー|ラブローション=personal lubricant","マッサージオイル=massage oil","羽根付きのくすぐり棒=feather tickler","サテンの目隠し=satin blindfold"]]])
 terms.push(...[["フェチ・部位（成人）",["脚フェチ|美脚フェチ=leg focus","足フェチ|足裏フェチ=foot focus","手フェチ=hand focus","指フェチ=finger focus","うなじフェチ=nape focus","鎖骨フェチ=collarbone focus","脇フェチ|ワキフェチ=armpit focus","太ももフェチ=thigh focus","お尻フェチ|尻フェチ=ass focus"]],["フェチ・衣装と素材（成人）",["パンスト|パンティストッキング=pantyhose","黒スト|黒ストッキング=black stockings","白スト|白ストッキング=white stockings","ニーハイ|ニーハイソックス=thighhighs","シーム付きストッキング=seamed stockings","ガーター付きストッキング=stockings with garters","エナメルブーツ=patent leather boots","ピンヒール=stiletto heels","ロング手袋=elbow gloves","革手袋=leather gloves","ラバースーツ|ラテックススーツ=latex bodysuit","レザースーツ=leather bodysuit","濡れシャツ|濡れたシャツ=wet shirt","透けシャツ|シースルーシャツ=see-through shirt"]]])
+terms.push(['役柄・関係性（成人）',['痴女=sexually assertive woman','NTR|ntr|Ntr|寝取られ|ネトラレ=netorare','寝取り|ネトリ=netori','浮気|不倫=infidelity','三角関係=love triangle','痴漢=groper']])
 const dictionary=[...groups,...romantic,...terms]
 const storeKey=()=>'anima1'
 function available(){return dictionary.filter(group=>terms.includes(group)===adult)}
@@ -138,11 +139,13 @@ let active=list.filter(t=>!disabled.has(t))
 const restricted=t=>terms.slice(2).some(group=>group[1].some(row=>row.endsWith('='+t)))
 const adultSpecified=active.some(t=>/^(adults|adult couple|adult woman|adult man|multiple adult men|multiple adult women)$/.test(t))
 const checkText=$('jp').value.normalize('NFKC').split(/[、,。\n]/).map(t=>t.trim()).filter(t=>!['合意済みの痴漢プレイ','事前合意の痴漢プレイ'].includes(t)).join('、')
-const incompatible=/痴漢|レイプ|強姦|性暴力|強制|不同意|無理やり|無理矢理|犯す|未成年|中学生|高校生|小学生|子供|子ども|幼女|少年|少女|女の子|男の子|児童|ロリ|ショタ|学生服|制服|teen|child|minor|schoolgirl|(?:^|[^0-9])(?:[0-9]|1[0-7])\s*(?:歳|才)|小児|幼児|こども|児女|girl|boy|kid|underage|無断|同意なし|合意なし|同意していない|合意していない/i.test(checkText)
+const incompatiblePattern=/痴漢|レイプ|強姦|性暴力|強制|不同意|無理やり|無理矢理|犯す|未成年|中学生|高校生|小学生|子供|子ども|幼女|少年|少女|女の子|男の子|児童|ロリ|ショタ|学生服|制服|teen|child|minor|schoolgirl|(?:^|[^0-9])(?:[0-9]|1[0-7])\s*(?:歳|才)|小児|幼児|こども|児女|girl|boy|kid|underage|無断|同意なし|合意なし|同意していない|合意していない/i;const incompatible=incompatiblePattern.test(checkText)
 const blocked=active.some(restricted)&&(!adultSpecified||incompatible)
 $('notice').hidden=!blocked
 $('notice').textContent=blocked?(incompatible?'入力内容と両立しない成人用タグを除外しました。':'成人の指定がないため、成人用タグだけを除外しました。'):''
-if(blocked){active=active.filter(t=>!restricted(t));Array.from($('tags').children).forEach(b=>{if(restricted(b.textContent)){b.className='off';b.title='出力対象外'}})}
+if(blocked){const roleOnly=checkText.split('、').includes('痴漢')&&adultSpecified&&!incompatibleExceptRole(checkText);function incompatibleExceptRole(t){return incompatiblePattern.test(t.split('、').filter(x=>x!=='痴漢').join('、'))}
+if(roleOnly)$('notice').textContent='「痴漢」は役柄としてのみ変換し、他の成人専用タグは除外します。'
+active=active.filter(t=>!restricted(t)||(roleOnly&&t==='groper'));Array.from($('tags').children).forEach(b=>{if(restricted(b.textContent)&&!active.includes(b.textContent)){b.className='off';b.title='出力対象外'}})}
 $('out').value=active.join(', ');$('count').textContent=active.length+' tags';$('copy').disabled=!active.length;$('msg').textContent='入力や設定を変えると結果は上書きされます。'}
 for(let k of ['jp'])$(k).oninput=()=>update()
 $('example').onclick=()=>{$('jp').value=sample;update()}

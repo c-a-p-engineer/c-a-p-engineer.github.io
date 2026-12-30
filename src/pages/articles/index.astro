@@ -4,6 +4,7 @@ import ArticleCard from '../../components/ArticleCard.astro';
 import { articles } from '../../lib';
 
 const all = await articles();
+const hasAiGuide = all.some(article => article.data.legacySlug === 'ai-experiments-guide');
 
 const countTerms = (values: string[][]) => {
   const counts = new Map<string, number>();
@@ -51,6 +52,8 @@ const jsonLd = {
       </div>
       <p class="filter-status" aria-live="polite">{all.length}本を表示中</p>
     </div>
+
+    {hasAiGuide && <a class="archive-guide" href="/ai-experiments-guide/"><strong>AI実験ガイド</strong><span>入門 → 実践 → 応用を順番に読む →</span></a>}
 
     {(tags.length > 0 || categories.length > 0) && (
       <details class="taxonomy-panel">
@@ -111,6 +114,10 @@ const jsonLd = {
 
 <script>
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-article-grid] .article-card'));
+  const taxonomy = new Map(cards.map(card => [card, {
+    tag: JSON.parse(card.getAttribute('data-tags') || '[]') as string[],
+    category: JSON.parse(card.getAttribute('data-categories') || '[]') as string[],
+  }]));
   const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-kind]'));
   const reset = document.querySelector<HTMLButtonElement>('[data-filter-reset]');
   const status = document.querySelector<HTMLElement>('.filter-status');
@@ -121,9 +128,8 @@ const jsonLd = {
   const applyFilter = () => {
     let visible = 0;
     for (const card of cards) {
-      const values = activeKind === 'tag'
-        ? JSON.parse(card.getAttribute('data-tags') || '[]')
-        : JSON.parse(card.getAttribute('data-categories') || '[]');
+      const group = taxonomy.get(card);
+      const values = activeKind === 'tag' ? group?.tag ?? [] : group?.category ?? [];
       const show = !activeKind || values.includes(activeValue);
       card.hidden = !show;
       if (show) visible += 1;
@@ -211,6 +217,12 @@ const jsonLd = {
   .filter-reset{margin-top:1rem;padding:.34rem .7rem;background:var(--control)}
   .article-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
   .article-card[hidden]{display:none}
+  /* Preserve crawlable links while Chromium defers rendering offscreen cards. */
+  .article-card-grid .article-card{content-visibility:auto;contain-intrinsic-size:auto 360px}
+  .archive-guide{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.45rem;padding:.8rem 1rem;margin:0 0 1.3rem;border:1px solid var(--line-strong);border-left:3px solid var(--ember);background:var(--panel);color:var(--signal);min-height:44px}
+  .archive-guide span{font-size:.88rem;color:var(--muted)}
+  .taxonomy-chips button{min-height:40px}
+  .taxonomy-panel summary{min-height:44px}
 
   @media(max-width:940px){
     .article-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}

@@ -18,6 +18,7 @@ const otherPreview = books.filter(b => !commercial.includes(b)).slice(0, 5);
 const bookGroups = [{ title: '商業出版', entries: commercialPreview }, { title: '技術書典・同人誌', entries: otherPreview }];
 const isExternal = (href?: string) => Boolean(href?.startsWith('http://') || href?.startsWith('https://'));
 
+const aiGuide = (await articles()).find(article => article.data.legacySlug === "ai-experiments-guide");
 const topicCounts = new Map<string, number>();
 for (const article of await articles()) {
   for (const category of article.data.categories) {
@@ -124,6 +125,10 @@ const jsonLd = {
     </div>
   </section>
 
+  {aiGuide && <section class="section ai-guide-entry" aria-labelledby="guide-heading">
+    <div class="section-heading"><span class="section-index">GUIDE /</span><h2 id="guide-heading">テーマ別ガイド</h2></div>
+    <a class="ai-guide-card" href="/ai-experiments-guide/"><span><strong>AI実験ガイド</strong><small>CPU画像生成からAIエージェント・ハーネスまで、入門・実践・応用の記事をまとめて読む。</small></span><span aria-hidden="true">→</span></a>
+  </section>}
   <section class="section latest-field" aria-labelledby="latest-heading">
     <div class="section-heading">
       <span class="section-index">01 /</span>
@@ -287,6 +292,11 @@ const jsonLd = {
 </script>
 
 <style>
+  .ai-guide-entry{margin-top:2rem!important;margin-bottom:2rem!important}
+  .ai-guide-card{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem;background:var(--panel);border:1px solid var(--line-strong);border-left:3px solid var(--ember)}
+  .ai-guide-card strong{display:block;color:var(--signal);font-size:1.16rem}
+  .ai-guide-card small{display:block;color:var(--muted);font-size:.92rem;line-height:1.6;margin-top:.25rem}
+
   .steel-home{--ember:#ff9d43;--signal:#82e2e6}
   .steel-hero{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(340px,42vw,490px);display:flex;align-items:center;padding:clamp(1.2rem,4vw,3rem);border:1px solid #67706e;border-bottom:3px solid #bd6a2f;background:#151c1f;box-shadow:0 10px 28px #0005}
   .hangar-art,.hangar-effects{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right top}

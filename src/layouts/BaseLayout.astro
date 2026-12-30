@@ -78,7 +78,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
       gtag('config', 'G-RD9K77EWVP', {allow_google_signals:false, allow_ad_personalization_signals:false});
     </script>
   </head>
-  <body>
+  <body data-page-type={type} data-reading-area={type === "article" || /^\/(?:articles|tags|categories|series|search)(?:\/|$)/.test(Astro.url.pathname) ? "true" : "false"}>
     <header class="site-header">
       <a class="brand" href="/">こぴぺたんろぐ</a>
       <nav aria-label="Global navigation">
@@ -455,6 +455,13 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     .site-header nav a{padding:.35rem .55rem;font-size:.84rem}
     .section:not(.steel-home .section){margin-top:1.6rem}
     .article{margin-top:1.8rem}
+  }
+  @media(max-width:640px){
+    body[data-page-type="article"] .site-header{position:relative}
+    body[data-page-type="article"] .article :is(h2,h3,h4){scroll-margin-top:1rem}
+    .article :is(a,code:not(pre code)){overflow-wrap:anywhere}
+    .article pre{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+    .article table{overscroll-behavior-x:contain}
   }
   @media(max-width:640px){.book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.card{border-radius:3px}}
   @media(prefers-reduced-motion:reduce){.button:active,.card:active,.connect-card:active{transform:none}}

@@ -1,0 +1,48 @@
+<script>
+  const copyText = async (value: string) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(value); return true; } catch {}
+    }
+    // Older mobile browsers may not offer the Clipboard API.
+    const field = document.createElement('textarea');
+    field.value=value;
+    field.style.cssText='position:fixed;inset:0;opacity:0;width:1px;height:1px';
+    field.setAttribute('readonly',''); document.body.append(field);
+    field.select();field.setSelectionRange(0,value.length);
+    let copied=false;
+    try { copied=document.execCommand('copy'); } catch {}
+    field.remove();return copied;
+  };
+  for (const pre of document.querySelectorAll<HTMLPreElement>('.article pre')) {
+    const code=pre.querySelector('code');
+    if(!code)continue;
+    const wrapper=document.createElement('div');wrapper.className='article-code-wrap';wrapper.dataset.noImpact='';
+    pre.before(wrapper);wrapper.append(pre);
+    const toolbar=document.createElement('div');toolbar.className='article-code-toolbar';
+    const lang=document.createElement('span');
+    lang.textContent=pre.getAttribute('data-language') || code.className.match(/language-([^ ]+)/)?.[1] || 'コード';
+    const button=document.createElement('button');
+    button.type='button';button.dataset.copyCode='';button.textContent='コピー';
+    button.setAttribute('aria-label','このコードをコピー');
+    const feedback=document.createElement('span');feedback.className='code-copy-status';feedback.setAttribute('role','status');
+    button.addEventListener('click',async () => {
+      const original=code.textContent || '';
+      const copied=await copyText(original);
+      button.textContent=copied?'コピー済み':'再試行';
+      feedback.textContent=copied?'コードをコピーしました':'コピーできませんでした。コードを選択してコピーしてください。';
+      window.setTimeout(()=>{button.textContent='コピー';feedback.textContent='';},2300);
+    });
+    toolbar.append(lang,feedback,button);wrapper.append(toolbar);
+    pre.tabIndex=0;pre.setAttribute('aria-label','コード（横スクロール可）');
+  }
+</script>
+<style is:global>
+  .article pre:has(code){padding-top:3.25rem}
+  .article-code-wrap{position:relative;margin:1.6rem 0;min-width:0;max-width:100%}
+  .article .article-code-wrap pre{margin:0}
+  .article-code-toolbar{position:absolute;top:.3rem;left:.75rem;right:.45rem;display:flex;align-items:center;gap:.5rem;min-width:0;color:var(--muted);font-size:.74rem;line-height:1.25;pointer-events:none}
+  .article-code-toolbar>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .article-code-toolbar button{flex:none;margin-left:auto;background:var(--control);border:1px solid var(--line-strong);color:var(--text);font:inherit;font-weight:700;min-width:5.5rem;min-height:44px;padding:.2rem .65rem;cursor:pointer;pointer-events:auto}
+  .code-copy-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .article-code-wrap pre:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+</style>

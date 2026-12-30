@@ -21,7 +21,10 @@
   const save = (key: string, value: boolean) => {
     try { localStorage.setItem(key, value ? 'on' : 'off'); } catch {}
   };
-  let enabled = read('impact-feedback', true);
+  // Reading pages have their own opt-in setting. Keep the home/hangar effects unchanged.
+  const readingPage = document.body.dataset.readingArea === 'true';
+  const impactKey = readingPage ? 'impact-feedback-reading' : 'impact-feedback';
+  let enabled = read(impactKey, !readingPage);
   let soundEnabled = read('impact-sound', false);
   let vibrationEnabled = read('impact-vibration', true);
   const canVibrate = typeof navigator.vibrate === 'function';
@@ -343,7 +346,7 @@
     if (vibrationEnabled && canVibrate) { try { navigator.vibrate(result.breakthrough ? [18, 35, 20] : 12); } catch {} }
     play();
   };
-  toggle?.addEventListener('click', () => { enabled = !enabled; save('impact-feedback', enabled); sync(); });
+  toggle?.addEventListener('click', () => { enabled = !enabled; save(impactKey, enabled); sync(); });
   sound?.addEventListener('click', () => { soundEnabled = !soundEnabled; save('impact-sound', soundEnabled); unlockAudio(); sync(); });
   vibration?.addEventListener('click', () => { vibrationEnabled = !vibrationEnabled; save('impact-vibration', vibrationEnabled); if (vibrationEnabled && canVibrate) { try { navigator.vibrate(12); } catch {} } sync(); });
   demolition?.addEventListener('click', () => { if (enabled) { demolitionOn = !demolitionOn; sync(); } });
@@ -352,7 +355,7 @@
   const excluded = 'input,textarea,select,label,[contenteditable],iframe,ins.adsbygoogle,[data-ad-slot],[data-impact-settings],[data-ambient-settings]';
   const interactive = 'a,button,summary,[role="button"],[role="link"],[role="checkbox"],[role="switch"],[role="slider"],[role="tab"],[role="menuitem"],[data-no-impact]';
   document.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
+    if (!enabled || !event.isPrimary || event.button !== 0) return;
     suppressUntil = 0;
     gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
     if (event.target instanceof Element && !event.target.closest(excluded) && !event.target.closest(interactive)) unlockAudio();
@@ -372,7 +375,7 @@
   document.addEventListener('visibilitychange', cancelGesture);
   document.addEventListener('click', event => {
     if (!enabled || reduced.matches || event.defaultPrevented || event.button !== 0 || !(event.target instanceof Element)) return;
-    if (event.detail === 0 || event.target.closest(excluded)) return;
+    if (event.detail === 0 || event.target.closest(excluded) || event.target.closest('[data-no-impact]')) return;
     const control = event.target.closest(interactive);
     const shootCard = demolitionOn && control?.matches('a.article-card,a.publication-card,a.search-result,a.card,a.connect-card') && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
     if (control && !shootCard) return;

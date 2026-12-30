@@ -14,10 +14,13 @@
   const rail = document.querySelector<HTMLElement>('[data-scout-rail]');
   const scout = document.querySelector<HTMLElement>('[data-steel-scout]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const load = (key: string) => { try { return localStorage.getItem(key) !== 'off'; } catch { return true; } };
+  const load = (key: string, fallback: boolean) => { try { const v=localStorage.getItem(key);return v===null?fallback:v==='on'; } catch { return fallback; } };
   const save = (key: string, value: boolean) => { try { localStorage.setItem(key, value ? 'on' : 'off'); } catch {} };
-  let trailOn = load('steel-trails');
-  let scoutOn = load('steel-scout');
+  const readingPage = document.body.dataset.readingArea === 'true';
+  const trailKey = readingPage ? 'steel-trails-reading' : 'steel-trails';
+  const scoutKey = readingPage ? 'steel-scout-reading' : 'steel-scout';
+  let trailOn = load(trailKey,!readingPage);
+  let scoutOn = load(scoutKey,!readingPage);
   const inHangar = /^\/hangar\/?$/.test(location.pathname);
   const personalities = ['curious', 'shy', 'serious', 'lazy'] as const;
   type Personality = typeof personalities[number];
@@ -419,8 +422,8 @@
     if (rail) rail.hidden = !canRoam();
     if (canRoam()) startScout();
   };
-  trailButton?.addEventListener('click', () => { trailOn = !trailOn; save('steel-trails', trailOn); sync(); });
-  scoutButton?.addEventListener('click', () => { scoutOn = !scoutOn; save('steel-scout', scoutOn); sync(); });
+  trailButton?.addEventListener('click', () => { trailOn = !trailOn; save(trailKey, trailOn); sync(); });
+  scoutButton?.addEventListener('click', () => { scoutOn = !scoutOn; save(scoutKey, scoutOn); sync(); });
   reduced.addEventListener('change', sync);
   window.addEventListener('resize', sync, { passive:true });
   window.visualViewport?.addEventListener('resize', sync, { passive:true });

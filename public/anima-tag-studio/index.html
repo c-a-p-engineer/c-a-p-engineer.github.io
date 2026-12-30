@@ -89,11 +89,11 @@ const romantic="大人の装い:カクテルドレス=cocktail dress/黒のイ�
 const presets=[["画風",["アニメセル=anime style, cel shading","水彩=watercolor","ふんわり=pastel colors, soft shading","白黒漫画=monochrome, manga, screentones","ドット絵=pixel art","ライトセル=light cel shading, soft brushwork","油彩=oil painting","鉛筆画=pencil sketch","カートゥーン=cartoon","3DCG=3d render"]],["構図",["真横=from side","俯瞰=from above","肩越し=over the shoulder","全身=full body","アップ=close-up","正面=front view","斜め=three-quarter view","背面=from behind","上半身=upper body","引き=wide shot"]]]
 groups.unshift(...presets)
 let adult=false
-const terms=[['成人同士の用語',['セックス|性交=sexual intercourse','フェラ|フェラチオ=fellatio']]]
+const terms=[['用品',['コンドーム=condom','個包装のコンドーム=individually wrapped condom','未開封のコンドーム=unopened condom','避妊具=contraceptive device']],['成人・人数',['複数の男性|複数人の男性|複数の成人男性|男性複数=multiple adult men','複数の女性|複数人の女性|複数の成人女性=multiple adult women','成人男性=adult man','成人女性=adult woman','成人同士=adults','成人のカップル=adult couple']],['成人同士の用語',['セックス|性交=sexual intercourse','フェラ|フェラチオ=fellatio']]]
 const drafts=[{jp:sample,off:[]},{jp:'',off:[]}]
 const storeKey=()=>adult?'anima-adult-terms':'anima1'
 function available(){return adult?terms:[...groups,...romantic]}
-function mode(flag){drafts[+adult]={jp:$('jp').value,off:[...disabled]};adult=flag;$('jp').value=drafts[+flag].jp;disabled=new Set(drafts[+flag].off);$('example').hidden=flag;$('summary').textContent=flag?'成人同士の用語':'辞書を開く（画風・構図・服装など）';$('jp').placeholder=flag?'用語を選択してください':'人物・ポーズ・背景などを日本語で';$('resultTitle').textContent=flag?'英語の対訳':'タグプロンプト';$('memo').textContent='';$('normal').setAttribute('aria-pressed',String(!flag));$('romance').setAttribute('aria-pressed',String(flag));$('search').value='';$('directory').open=true;browse();update(false)}
+function mode(flag){drafts[+adult]={jp:$('jp').value,off:[...disabled]};adult=flag;$('jp').value=drafts[+flag].jp;disabled=new Set(drafts[+flag].off);$('example').hidden=false;$('summary').textContent=flag?'成人同士の用語':'辞書を開く（画風・構図・服装など）';$('jp').placeholder=flag?'日本語を入力、または辞書からタップ':'人物・ポーズ・背景などを日本語で';$('resultTitle').textContent=flag?'英語の対訳':'タグプロンプト';$('memo').textContent='';$('normal').setAttribute('aria-pressed',String(!flag));$('romance').setAttribute('aria-pressed',String(flag));$('search').value='';$('directory').open=true;browse();update(false)}
 $('normal').onclick=()=>mode(false);$('romance').onclick=()=>mode(true)
 for(let [k] of groups)$('cat').add(new Option(k,k))
 $('back').onclick=()=>{$('bank').scrollTop=0;$('directory').scrollIntoView({block:'nearest'})}
@@ -116,8 +116,8 @@ if(reset)disabled.clear()
 let raw=$('jp').value.normalize('NFKC').replace(/インナーカラー[：:・ 　]+ピンク/g,'インナーカラーピンク'), words=[],d=new Map()
 for(let line of available().flatMap(g=>g[1])){let [k,v]=line.split('=');if(v?.trim())for(let key of k.split('|'))if(key.trim()&&!d.has(key.trim()))d.set(key.trim(),v.trim())}
 let keys=[...d.keys()].sort((a,b)=>b.length-a.length),rest=''
-if(adult){let items=raw.split(/[、,。\s]+/).filter(Boolean);words=items.filter(x=>d.has(x)).map(x=>d.get(x));rest=items.filter(x=>!d.has(x)).join(' ');raw=''}
-while(raw){let color=raw.match(/^(ライトブルー|ピンク|オレンジ|ベージュ|グレー|ネイビー|カーキ|白い?|黒い?|赤い?|青い?|黄色い?|緑色?|紺色?|紫色?|茶色)(?:の)?(タートルネック|ジャケット|パーカー|ワンピース|セーター|ブラウス|トレンチコート|パンプス|スニーカー|プリーツスカート|スカート|Tシャツ|シャツ|マフラー|スーツ|コート|ブーツ|カーディガン|靴下|ベスト|ドレス|帽子)/)
+
+while(raw){let color=!adult&&raw.match(/^(ライトブルー|ピンク|オレンジ|ベージュ|グレー|ネイビー|カーキ|白い?|黒い?|赤い?|青い?|黄色い?|緑色?|紺色?|紫色?|茶色)(?:の)?(タートルネック|ジャケット|パーカー|ワンピース|セーター|ブラウス|トレンチコート|パンプス|スニーカー|プリーツスカート|スカート|Tシャツ|シャツ|マフラー|スーツ|コート|ブーツ|カーディガン|靴下|ベスト|ドレス|帽子)/)
 if(color&&d.has(color[2])){let palette={ライトブルー:'light blue',ピンク:'pink',オレンジ:'orange',ベージュ:'beige',グレー:'gray',ネイビー:'navy',カーキ:'khaki',白:'white',黒:'black',赤:'red',青:'blue',黄:'yellow',緑:'green',紺:'navy',紫:'purple',茶:'brown'}
 words.push(palette[color[1].replace(/[い色]+$/,'')]+' '+d.get(color[2]));raw=raw.slice(color[0].length);rest+=' ';continue}
 let k=keys.find(k=>raw.startsWith(k)&&!(k==='斜め'&&raw.startsWith('斜め前'))&&!(k==='ブラ'&&/^ブラ[ァ-ヶー]/.test(raw)));if(k){words.push(d.get(k));raw=raw.slice(k.length);rest+=' '}else{rest+=raw[0];raw=raw.slice(1)}}
@@ -125,10 +125,10 @@ let unknown=rest.split(/[\s、。！,]+/).filter(a=>a&&!/^(の|と|で|に|を|�
 $('miss').textContent=unknown.length?'辞書にない部分：'+unknown.join(' / '):''
 list=[...new Set(words.join(',').split(',').map(x=>x.trim()).filter(Boolean))]
 $('tags').replaceChildren(...list.map(t=>{let b=document.createElement('button');b.textContent=t;b.className=disabled.has(t)?'off':'';b.onclick=()=>{disabled.has(t)?disabled.delete(t):disabled.add(t);update(false)};return b}))
-if(adult&&rest.trim()){list=[];$('tags').replaceChildren()}
+
 let active=list.filter(t=>!disabled.has(t));$('out').value=active.join(', ');$('count').textContent=active.length+' tags';$('copy').disabled=!active.length;$('msg').textContent='入力や設定を変えると結果は上書きされます。'}
 for(let k of ['jp'])$(k).oninput=()=>update()
-$('example').onclick=()=>{$('jp').value=sample;update()}
+$('example').onclick=()=>{$('jp').value=adult?'個包装のコンドームと避妊具':sample;update()}
 $('clear').onclick=()=>{for(let k of ['jp'])$(k).value='';update()}
 $('save').onclick=()=>{try{localStorage.setItem(storeKey(),JSON.stringify([$('jp').value,'','',null,[...disabled],$('out').value,false,adult]));$('memo').textContent='端末に1件保存しました'}catch{$('memo').textContent='保存できませんでした'}}
 $('restore').onclick=()=>{try{let [a,b,c,d,e,f,tr,ad]=JSON.parse(localStorage.getItem(storeKey()));$('jp').value=[a,...[b,c].map((v,i)=>presets[i][1].find(x=>x.split('=')[1]===v)?.split('=')[0])].filter(Boolean).join('、');disabled=new Set(e);update(false);$('copy').disabled=!$('out').value.trim();$('memo').textContent='復元しました'}catch{$('memo').textContent='保存した設定がありません'}}

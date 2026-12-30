@@ -92,6 +92,7 @@ groups.unshift(...presets)
 let adult=false
 const terms=[['用品',['コンドーム=condom','個包装のコンドーム=individually wrapped condom','未開封のコンドーム=unopened condom','避妊具=contraceptive device']],['成人・人数',['複数の男性|複数人の男性|複数の成人男性|男性複数=multiple adult men','複数の女性|複数人の女性|複数の成人女性=multiple adult women','成人男性=adult man','成人女性=adult woman','成人同士=adults','成人のカップル=adult couple']],['成人同士',['セックス|性交=sexual intercourse','フェラ|フェラチオ=fellatio']]]
 terms.push(['体位（成人同士）',['正常位=missionary position','騎乗位=cowgirl position','後背位=rear-entry position','側臥位=side-lying position','対面座位=face-to-face seated position','背面座位=rear-facing seated position','立位（体位）|立位(体位)=standing position']])
+terms.push(['ロールプレイ（成人同士）',['事前合意のロールプレイ|合意済みのロールプレイ=consensual adult roleplay','スパンキング=spanking']],['小道具（成人同士）',['ボールギャグ|ギャグボール=ball gag','目隠し|アイマスク=blindfold']])
 const dictionary=[...groups,...romantic,...terms]
 const storeKey=()=>'anima1'
 function available(){return dictionary.filter(group=>terms.includes(group)===adult)}

@@ -22,7 +22,7 @@ const description = 'Copy & Paste Engineerの技術記事を、タイトル・�
 
     <div class="search-summary">
       <p class="search-status" aria-live="polite" data-search-status>{all.length}本から検索できます</p>
-      <a href="/articles/">タグ・カテゴリから探す →</a>
+      <div class="search-navigation"><a href="/categories/">カテゴリ一覧 →</a><a href="/tags/">タグ一覧 →</a></div>
     </div>
 
     <div class="search-results" data-search-results>
@@ -62,13 +62,14 @@ const description = 'Copy & Paste Engineerの技術記事を、タイトル・�
   const normalize = (value: string) => value.normalize('NFKC').toLocaleLowerCase('ja-JP').trim();
   const values = (card: HTMLElement, name: string) => normalize(card.dataset[name] || '').split('\u001f').filter(Boolean);
 
-  const score = (card: HTMLElement, tokens: string[]) => {
-    const title = normalize(card.dataset.title || '');
-    const description = normalize(card.dataset.description || '');
-    const tags = values(card, 'tags');
-    const categories = values(card, 'categories');
-    const slug = normalize(card.dataset.slug || '');
-    const haystack = [title, description, slug, ...tags, ...categories].join(' ');
+  // Cache normalized metadata, not repeated DOM reads for every input event.
+  const indexed = cards.map(card=>{
+    const title=normalize(card.dataset.title || ''), description=normalize(card.dataset.description || '');
+    const tags=values(card,'tags'), categories=values(card,'categories'), slug=normalize(card.dataset.slug || '');
+    return {card,title,description,tags,categories,slug,date:Number(card.dataset.date||0),haystack:[title,description,slug,...tags,...categories].join(' ')};
+  });
+  const score = (item: typeof indexed[number], tokens: string[]) => {
+    const {title,description,tags,categories,slug,haystack}=item;
 
     if (!tokens.every(token => haystack.includes(token))) return -1;
 
@@ -90,22 +91,20 @@ const description = 'Copy & Paste Engineerの技術記事を、タイトル・�
 
     const query = input.value.trim();
     const tokens = normalize(query).split(/\s+/).filter(Boolean);
-    const ranked = cards.map(card => ({
-      card,
-      score: tokens.length ? score(card, tokens) : 0,
-      date: Number(card.dataset.date || 0),
-    }));
+    const ranked = indexed.map(item => ({card:item.card,score:tokens.length?score(item,tokens):0,date:item.date}));
 
     ranked.sort((a, b) => b.score - a.score || b.date - a.date);
 
     let visible = 0;
+    const batch=document.createDocumentFragment();
     for (const item of ranked) {
       const show = item.score >= 0;
       item.card.hidden = !show;
-      results.append(item.card);
+      batch.append(item.card);
       if (show) visible += 1;
     }
 
+    results.append(batch);
     status.textContent = tokens.length
       ? `${visible}本見つかりました${query ? `：「${query}」` : ''}`
       : `${cards.length}本から検索できます`;
@@ -118,11 +117,13 @@ const description = 'Copy & Paste Engineerの技術記事を、タイトル・�
 
   const initialQuery = new URL(window.location.href).searchParams.get('q') || '';
   if (input) input.value = initialQuery;
-  applySearch();
+  if (initialQuery) applySearch();
 
-  input?.addEventListener('input', applySearch);
+  let searchTimer=0;
+  input?.addEventListener('input', () => {window.clearTimeout(searchTimer);searchTimer=window.setTimeout(applySearch,120);});
   form?.addEventListener('submit', event => {
     event.preventDefault();
+    window.clearTimeout(searchTimer);
     applySearch();
   });
 </script>
@@ -141,7 +142,8 @@ const description = 'Copy & Paste Engineerの技術記事を、タイトル・�
   .search-summary p{margin:0;color:var(--muted);font-size:.9rem}
   .search-summary a{color:var(--signal);font-size:.86rem;font-weight:750}
   .search-results{display:grid;gap:.8rem}
-  .search-result{display:block;padding:1.1rem 1.2rem;border:1px solid var(--line);border-radius:3px;background:var(--panel);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+  .search-navigation{display:flex;flex-wrap:wrap;gap:1rem}
+  .search-result{content-visibility:auto;contain-intrinsic-size:auto 190px;display:block;padding:1.1rem 1.2rem;border:1px solid var(--line);border-radius:3px;background:var(--panel);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
   .search-result:hover{transform:translateY(-2px);border-color:var(--ember);box-shadow:0 12px 28px rgba(25,27,32,.07);text-decoration:none}
   .search-result[hidden]{display:none}
   .search-result h2{margin:.2rem 0 .45rem;font-size:1.15rem;line-height:1.4;letter-spacing:-.02em}

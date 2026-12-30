@@ -1,7 +1,8 @@
 ---
-title: "【VSCode】SQLTools を使用してSQLを自動的に整形する"
+title: "VS CodeでSQLを自動整形する方法｜SQLToolsと保存時フォーマット"
 date: 2021-12-23T02:00:00+09:00
-description: "VSCode でSQLを自動的に整形するためのメモ"
+updated: 2026-12-30T16:00:00+09:00
+description: "VS CodeでSQLToolsを導入してSQLファイルを整形する。既定フォーマッターと保存時の設定、DBへの接続情報を不要にする例。"
 tags: []
 categories: []
 draft: false
@@ -9,110 +10,38 @@ legacySlug: vscode-sqltools
 image: "images/thumbnail/Visual_Studio_Code_1.35_icon.svg"
 ---
 
-# 【VSCode】SQLTools を使用してSQLを自動的に整形する
-VSCode でSQLを自動的に整形するためのメモ
+VS CodeでSQLを書いていると、インデントや改行、大文字小文字を統一したくなります。SQLToolsはSQLを整形する機能を持つ拡張機能です。整形するだけなら、DBへの接続情報を設定する必要はありません。
 
-## 1. SQLTools インストール
-まずはSQLToolsをダウンロードします。
-<a href="v" target="_blank" rel="nofollow noopener">SQLTools - Visual Studio Marketplace</a>
+## 1. SQLToolsを入れる
 
-DBドライバを入れておけばよりSQLファイルを直接DBに接続して実行することが可能です。
-<a href="https://vscode-sqltools.mteixeira.dev/#supported-drivers" target="_blank" rel="nofollow noopener">SQLTools #Supported Drivers</a>
+[Visual Studio Marketplace：SQLTools](https://marketplace.visualstudio.com/items?itemName=mtxr.sqltools) からインストールするか、VS Codeの拡張機能一覧でSQLToolsを検索します。
 
-## 2.setting.json
-SQLToolsの設定を行う。
-<a href="https://vscode-sqltools.mteixeira.dev/settings" target="_blank" rel="nofollow noopener">SQLTools - Settings Properties</a>
+## 2. 保存時にSQLだけ整形する
 
-```json:.vscode/settings.json
+プロジェクトの `.vscode/settings.json` に次の設定を追加します。すでに設定がある場合は既存JSONに項目を組み込んでください。
+
+```json
 {
-    // SQLTools接続情報
-    "sqltools.connections": [
-    {
-        "name": "MySQL",
-        "server": "localhost",
-        "driver": "MySQL",
-        "port": 3306,
-        "database": "test_db",
-        "username": "root",
-        "askForPassword": false,
-        "password": "root",
-        "connectionTimeout": 15
-    }
-    ],
-    // SQLTools フォーマット
-    "sqltools.format": {
-        "language": "sql",
-        "indentSize": 2,
-        "reservedWordCase": "lower",
-        "linesBetweenQueries": 1
-    },
-    // フォーマッター設定
-    "[sql]": {
-        "editor.defaultFormatter": "mtxr.sqltools"
-    },
-    // 保存時フォーマット設定
+  "[sql]": {
+    "editor.defaultFormatter": "mtxr.sqltools",
     "editor.formatOnSave": true
+  }
 }
 ```
 
-## 3. SQLを自動整形
-どうのように整形されるか試してみます。
-```sql:sample.sql
-SELECT a, b FROM t CROSS JOIN t2 on t.id = t2.id_t;
+SQLToolsの設定からSQL方言、インデント幅、予約語の大文字・小文字などを調整できます。拡張機能のバージョンにより項目が変わるため、エディタの設定画面や公式案内を確認します。
 
-SELECT DISTINCT name, ROUND(age/7) field1, 18 + 20 AS field2, 'some string' FROM foo;
+## 3. SQLを整形する
 
--- here is a comment
-# another comment
-
-UPDATE "log" SET "time" = '2020-02-01 09:00:00' WHERE "id" = 1 RETURNING "time";
-
-CREATE TABLE foo (id INTEGER PRIMARY KEY,name VARCHAR(200) NOT NULL);
-
-ALTER TABLE supplier MODIFY supplier_name char(100) NOT NULL;
-
-select t.column1 Кириллица_cyrilic_alias
-  , t.column2 Latin_alias
-from db_table t
-where a >= some_date1  -- from
-and a <  some_date2  -- to
-and b >= some_date3  -- and
-and b <  some_date4  -- where, select etc.
-and 1 = 1;
-```
-保存後は以下のようになります。
-
-```sql:sample.sql
-select a,
-    b
-from t
-    cross join t2 on t.id = t2.id_t;
-select distinct name,
-    ROUND(age / 7) field1,
-    18 + 20 as field2,
-    'some string'
-from foo;
--- here is a comment
-# another comment
-update "log"
-set "time" = '2020-02-01 09:00:00'
-where "id" = 1
-returning "time";
-create table foo (
-    id INTEGER primary key,
-    name VARCHAR(200) not null
-);
-alter table supplier
-modify supplier_name char(100) not null;
-select t.column1 Кириллица_cyrilic_alias,
-    t.column2 Latin_alias
-from db_table t
-where a >= some_date1 -- from
-    and a < some_date2 -- to
-    and b >= some_date3 -- and
-    and b < some_date4 -- where, select etc.
-    and 1 = 1;
+```sql
+SELECT t.a,t2.b FROM t INNER JOIN t2 ON t.id=t2.id_t;
 ```
 
-## 参考情報
-* <a href="https://vscode-sqltools.mteixeira.dev/" target="_blank" rel="nofollow noopener">SQLTools</a>
+SQLファイルを保存するか、エディタで「ドキュメントのフォーマット」を実行します。整形後の具体的な改行や大文字小文字は設定とバージョンによって異なります。
+
+整形はSQLを実行することとは異なります。DBに接続してクエリを実行したい場合は対応ドライバを導入し、適切な権限で接続を設定します。旧記事のようにユーザー名やパスワードを共有する設定ファイルに直書きしないでください。
+
+- [SQLTools公式GitHub](https://github.com/mtxr/vscode-sqltools)
+- [VS Code公式：Basic editing](https://code.visualstudio.com/docs/editing/codebasics)
+
+※拡張機能の参照リンクと設定の説明を見直しました。VS Code実機での再実行は未確認です。

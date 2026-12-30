@@ -1,7 +1,7 @@
 ---
 title: "SVGで実現するインタラクティブ処理"
 date: 2025-03-20T18:30:00+09:00
-description: "Gemini APIを利用するためには、APIキーが必要です。Google AI StudioでGemini APIキーを取得する手順と、その後の利用方法についてメモします。"
+description: "SVGとJavaScriptを組み合わせたインタラクティブ表示。クリックイベント、モンスターのアニメーション、爆発エフェクトのサンプルコード。"
 tags: []
 categories: []
 draft: false

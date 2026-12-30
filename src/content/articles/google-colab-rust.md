@@ -1,7 +1,7 @@
 ---
 title: "Google Colab RustでHello, world!"
 date: 2024-08-08T02:30:00+09:00
-description: "Pythonで開発を行っていると、インストール済みのパッケージやその詳細を確認したい場面があります。"
+description: "Google ColabでRustをインストールし、rustcでHello, world!プログラムをコンパイル・実行する手順。"
 tags: []
 categories: []
 draft: false

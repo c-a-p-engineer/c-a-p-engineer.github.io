@@ -5,6 +5,16 @@ const legacy=JSON.parse(await readFile('src/data/hugo-legacy.json','utf8'));
 const dist=resolve('dist'), origin='https://c-a-p-engineer.github.io';
 const routes=new Map();
 for(const [slug,data] of Object.entries(legacy)) for(const old of data.paths) routes.set(old,'/'+slug+'/');
+// Older links still embedded in the archived articles. These exact aliases retain the original topic.
+for (const [old,target] of Object.entries({
+  '/tech/docker-schemaspy/':'/docker-schemaspy/',
+  '/blog/2021-05-01-electron-error-no-sandbox/':'/electron-error-no-sandbox/',
+  '/blog/2021-05-04-electron-hello-world/':'/electron-hello-world/',
+  '/blog/2021-05-06-electron-pack/':'/electron-pack/',
+  '/blog/2021-04-11-docker-ubuntu-remote-desktop/':'/docker-ubuntu-remote-desktop/',
+  '/blog/2021-03-17-phpunit-hook/':'/phpunit-hook/',
+  '/blog/2021-02-22-phpunit-xsltproc/':'/phpunit-xsltproc/',
+})) routes.set(old,target);
 routes.set('/tech/','/articles/');routes.set('/archive/','/articles/');
 routes.set('/page/1/','/articles/');routes.set('/tech/page/1/','/articles/');
 const pages=await readdir(join(dist,'articles','page'));

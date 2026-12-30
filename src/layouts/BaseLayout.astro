@@ -79,6 +79,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     </script>
   </head>
   <body data-page-type={type} data-reading-area={type === "article" || /^\/(?:articles|tags|categories|series|search)(?:\/|$)/.test(Astro.url.pathname) ? "true" : "false"}>
+    <a class="skip-link" href="#main-content">本文へ移動</a>
     <header class="site-header">
       <a class="brand" href="/">こぴぺたんろぐ</a>
       <nav aria-label="Global navigation">
@@ -93,7 +94,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
         <a href="https://github.com/c-a-p-engineer" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </nav>
     </header>
-    <main><slot /></main>
+    <main id="main-content" tabindex="-1"><slot /></main>
     <footer>
       <span>© {new Date().getFullYear()} Copy & Paste Engineer</span>
       <span class="footer-links"><ImpactFeedback /><SteelAmbient /><a href="/hangar/">ロボ格納庫</a><a href="/support/">活動支援</a><a href="/rss.xml">RSS</a><a href="/llms.txt">llms.txt</a><a href="https://x.com/c_a_p_engineer" target="_blank" rel="noopener noreferrer">X</a><a href="https://github.com/c-a-p-engineer" target="_blank" rel="noopener noreferrer">GitHub</a></span>
@@ -133,6 +134,9 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
   }
   a{color:inherit;text-decoration:none}
   a:focus-visible,button:focus-visible{outline:3px solid #66e0e5;outline-offset:3px;border-radius:6px}
+  .skip-link{position:fixed;left:1rem;top:.6rem;z-index:100;padding:.7rem 1rem;background:var(--text);color:var(--bg);font-weight:800;transform:translateY(-200%)}
+  .skip-link:focus{transform:translateY(0)}
+  #main-content{scroll-margin-top:6.5rem}
   .site-header{
     position:sticky;
     top:0;

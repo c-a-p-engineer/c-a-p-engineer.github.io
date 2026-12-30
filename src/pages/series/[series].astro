@@ -21,18 +21,18 @@ export async function getStaticPaths() {
 }
 
 const { label, entries } = Astro.props;
-const description = `${label} に関する技術記事の一覧です。Copy & Paste Engineerで公開している実装メモ、検証、トラブルシュートをまとめています。`;
+const description = `「${label}」シリーズの技術記事${entries.length}本。Copy & Paste Engineerで公開している実装メモ、検証、トラブルシュートをまとめています。`;
 const pageUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
-  name: `${label}の記事一覧`,
+  name: `${label}のシリーズ記事一覧`,
   description,
   url: pageUrl,
   inLanguage: 'ja-JP',
 };
 ---
-<BaseLayout title={`${label}の記事一覧 | Copy & Paste Engineer`} description={description} jsonLd={jsonLd}>
+<BaseLayout title={`${label}のシリーズ記事一覧 | Copy & Paste Engineer`} description={description} jsonLd={jsonLd}>
   <section class="section">
     <p class="eyebrow">Series</p>
     <h1>{label}</h1>

@@ -4,9 +4,8 @@ import AiExplain from '../components/AiExplain.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import SupportCallout from '../components/SupportCallout.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { articles } from '../lib';
+import { articles, taxonomySlug } from '../lib';
 
-const taxonomySlug = (value: string) => value.trim().toLowerCase().replace(/\s+/g, '-');
 const resolvePublicPath = (value?: string) => {
   if (!value) return undefined;
   if (/^https?:\/\//.test(value) || value.startsWith('/')) return value;
@@ -137,11 +136,12 @@ const jsonLd = [author, articleJsonLd, breadcrumbJsonLd];
       </p>
       <h1>{entry.data.title}</h1>
       <p class="article-entry-summary">{entry.data.description}</p>
-      {(entry.data.categories.length > 0 || entry.data.tags.length > 0) && (
+      {(entry.data.categories.length > 0 || entry.data.tags.length > 0 || entry.data.series.length > 0) && (
         <div class="article-entry-taxonomy" aria-label="記事の分類">
           {entry.data.categories.length > 0 && <div class="article-taxonomy-row"><span class="taxonomy-caption">カテゴリ</span><div class="taxonomy-values">{entry.data.categories.map(category => (
             <a class="taxonomy-category" href={`/categories/${taxonomySlug(category)}/`}>{category}</a>
           ))}</div></div>}
+          {entry.data.series.length > 0 && <div class="article-taxonomy-row"><span class="taxonomy-caption">シリーズ</span><div class="taxonomy-values">{entry.data.series.map(series => <a class="taxonomy-tag" href={`/series/${taxonomySlug(series)}/`}>{series}</a>)}</div></div>}
           {entry.data.tags.length > 0 && <div class="article-taxonomy-row"><span class="taxonomy-caption">タグ</span><div class="taxonomy-values">{entry.data.tags.map(tag => (
             <a class="taxonomy-tag" href={`/tags/${taxonomySlug(tag)}/`}>{tag}</a>
           ))}</div></div>}

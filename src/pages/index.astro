@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import { articles } from '../lib';
+import { articles, taxonomySlug } from '../lib';
 import PublicationCard from '../components/PublicationCard.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 
@@ -17,7 +17,7 @@ const commercialPreview = commercial.slice(0, 1);
 const otherPreview = books.filter(b => !commercial.includes(b)).slice(0, 5);
 const bookGroups = [{ title: '商業出版', entries: commercialPreview }, { title: '技術書典・同人誌', entries: otherPreview }];
 const isExternal = (href?: string) => Boolean(href?.startsWith('http://') || href?.startsWith('https://'));
-const taxonomySlug = (value: string) => value.trim().toLowerCase().replace(/\s+/g, '-');
+
 const topicCounts = new Map<string, number>();
 for (const article of await articles()) {
   for (const category of article.data.categories) {

@@ -57,7 +57,8 @@ for (const name of sitemapFiles) {
   output += xml.slice(cursor);
   await writeFile(path, output);
 }
-await copyFile(source, target);
+await copyFile(sitemapFiles.length === 1 ? join(dist, sitemapFiles[0]) : source, target);
+if (noindex || missingPage) throw new Error("Sitemap contains noindex or missing URL");
 const duplicateDescriptions = [...descriptions.values()].filter(n => n > 1).reduce((sum, n) => sum + n, 0);
 console.log('Created sitemap alias: dist/sitemap.xml');
 console.log(JSON.stringify({ seoAudit: { pages, dated, missingDescription, duplicateDescriptions, noindex, missingPage } }));

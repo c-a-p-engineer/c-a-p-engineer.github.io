@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ArticleCard from '../../../components/ArticleCard.astro';
+import { articles } from '../../../lib';
+export async function getStaticPaths() {
+  const entries = await articles();
+  const total = Math.ceil(entries.length / 10);
+  return Array.from({length: total-1}, (_,i) => ({params:{page:String(i+2)},props:{entries:entries.slice((i+1)*10,(i+2)*10),page:i+2,total}}));
+}
+const {entries,page,total} = Astro.props;
+---
+<BaseLayout title={`記事一覧（${page}/${total}） | こぴぺたんろぐ`} robots="noindex,follow">
+<section class="section"><h1>記事一覧（{page}/{total}）</h1><p><a href="/articles/">すべての記事</a></p>
+<div class="grid">{entries.map(article => <ArticleCard article={article} />)}</div>
+<nav aria-label="ページ移動"><a href={page===2?'/articles/':`/articles/page/${page-1}/`}>前へ</a>{'　'}{page < total && <a href={`/articles/page/${page+1}/`}>次へ</a>}</nav></section>
+</BaseLayout>
+<style>.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1rem;margin:1rem 0}</style>

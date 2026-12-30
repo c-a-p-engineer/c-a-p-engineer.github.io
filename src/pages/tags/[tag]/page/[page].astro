@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import ArticleCard from '../../../../components/ArticleCard.astro';
+import { articles,taxonomySlug } from '../../../../lib';
+export async function getStaticPaths() {
+  const entries = await articles();
+  const groups = new Map<string,{label:string,entries:typeof entries}>();
+  for (const entry of entries) for (const label of entry.data.tags) {
+    const slug=taxonomySlug(label), group=groups.get(slug) ?? {label,entries:[]};
+    group.entries.push(entry); groups.set(slug,group);
+  }
+  return [...groups.entries()].flatMap(([slug,g])=> {
+    const total=Math.ceil(g.entries.length/10);
+    return Array.from({length:Math.max(0,total-1)},(_,i)=>({params:{tag:slug,page:String(i+2)},props:{entries:g.entries.slice((i+1)*10,(i+2)*10),label:g.label,slug,page:i+2,total}}));
+  });
+}
+const {entries,label,slug,page,total}=Astro.props;
+const base=`/tags/${slug}/`;
+---
+<BaseLayout title={`${label}の記事（${page}/${total}） | こぴぺたんろぐ`} robots="noindex,follow">
+<section class="section"><h1>{label}の記事（{page}/{total}）</h1><p><a href={base}>すべての関連記事</a></p>
+<div class="grid">{entries.map(article => <ArticleCard article={article} />)}</div>
+<nav aria-label="ページ移動"><a href={page===2?base:`${base}page/${page-1}/`}>前へ</a>{'　'}{page < total && <a href={`${base}page/${page+1}/`}>次へ</a>}</nav></section>
+</BaseLayout>
+<style>.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1rem;margin:1rem 0}</style>

@@ -1,4 +1,10 @@
 import { getCollection } from 'astro:content';
+import legacyData from './data/hugo-legacy.json';
+
+type Legacy = { paths: string[]; tags: string[]; categories: string[]; series: string[] };
+const legacy = legacyData as Record<string, Legacy>;
+export const taxonomySlug = (value: string) => value.trim().toLowerCase().replace(/[\s/]+/g, '-');
+const uniqueTaxonomy = (values: Iterable<string>) => [...new Map([...values].map(value => [taxonomySlug(value), value])).values()];
 
 const taxonomyRules = [
   { category: 'PHP', tags: ['PHP'], pattern: /\bPHP\b|Laravel|Phalcon|Composer|Xdebug|PHPUnit/i },
@@ -41,7 +47,7 @@ const tagRules = [
   ['Firefox', /Firefox/i],
 ] as const;
 
-const enrichTaxonomy = <T extends { data: { title: string; description: string; legacySlug: string; image?: string; tags: string[]; categories: string[] } }>(article: T): T => {
+const enrichTaxonomy = <T extends { data: { title: string; description: string; legacySlug: string; image?: string; tags: string[]; categories: string[]; series: string[] } }>(article: T): T => {
   const text = [
     article.data.title,
     article.data.description,
@@ -49,8 +55,9 @@ const enrichTaxonomy = <T extends { data: { title: string; description: string; 
     article.data.image ?? '',
   ].join('\n');
 
-  const categories = new Set(article.data.categories);
-  const tags = new Set(article.data.tags);
+  const previous = legacy[article.data.legacySlug];
+  const categories = new Set([...article.data.categories, ...(previous?.categories ?? [])]);
+  const tags = new Set([...article.data.tags, ...(previous?.tags ?? [])]);
 
   for (const rule of taxonomyRules) {
     if (!rule.pattern.test(text)) continue;
@@ -66,8 +73,9 @@ const enrichTaxonomy = <T extends { data: { title: string; description: string; 
     ...article,
     data: {
       ...article.data,
-      categories: [...categories],
-      tags: [...tags],
+      categories: uniqueTaxonomy(categories),
+      tags: uniqueTaxonomy(tags),
+      series: uniqueTaxonomy([...article.data.series, ...(previous?.series ?? [])]),
     },
   };
 };

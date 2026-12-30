@@ -46,7 +46,7 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     <meta name="theme-color" content="#101416" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
     <link rel="canonical" href={canonicalUrl.href} />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="sitemap" href="/sitemap.xml" />
     <link rel="describedby" href="/llms.txt" />
     <link rel="alternate" type="application/rss+xml" title="Copy & Paste Engineer RSS" href="/rss.xml" />
     <link rel="alternate" type="application/atom+xml" title="Copy & Paste Engineer Atom" href="/atom.xml" />
@@ -69,6 +69,14 @@ const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : un
     {type === 'article' && tags.map(tag => <meta property="article:tag" content={tag} />)}
     {jsonLdText && <script type="application/ld+json" set:html={jsonLdText} />}
     <title>{title}</title>
+    <!-- Restore the existing Hugo site measurement; no advertising features added. -->
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-RD9K77EWVP"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){window.dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-RD9K77EWVP', {allow_google_signals:false, allow_ad_personalization_signals:false});
+    </script>
   </head>
   <body>
     <header class="site-header">

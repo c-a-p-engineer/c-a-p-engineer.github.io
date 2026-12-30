@@ -8,6 +8,7 @@ const redirects = {
 };
 const isHumanCanonicalPage = (page) =>
   !Object.keys(redirects).includes(new URL(page).pathname.replace(/\/?$/, '/')) &&
+  !/\/page\/\d+\/?$/.test(new URL(page).pathname) &&
   !page.endsWith('.md') &&
   !page.endsWith('/llms.txt') &&
   !page.endsWith('/rss.xml') &&

@@ -86,3 +86,6 @@ Dotsのクラウドで各1回、512×640・6ステップ・CPU 4スレッド指�
 
 **利用条件：** モデルとアダプターには非商用ライセンスがあります。モデルを使う行為と生成画像の利用は同じ扱いとは限りません。業務や販売に使う前に、[Animaの配布元](https://huggingface.co/circlestone-labs/Anima)と[SnapRef v3のモデルカード](https://huggingface.co/0ppxnhximxr/snapref-v3#license)で条件を確認してください。
 
+## AI実験シリーズ
+
+[AI実験ガイド：CPU画像生成からAIエージェント・ハーネスへ](/ai-experiments-guide/)では、画像生成の作例、参照画像の比較、3D化、AIの設計・実装を目的別にまとめています。

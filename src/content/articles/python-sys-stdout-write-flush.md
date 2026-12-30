@@ -1,7 +1,8 @@
 ---
-title: "【Python】標準出力の効果的な出力制御"
+title: "Pythonのprintがすぐ表示されない時の対処｜flush=True・stdout.flush・-u"
 date: 2024-09-24T01:00:00+09:00
-description: "Pythonで標準出力を操作する際、一般的には `print()` 関数を使うことがほとんどです。"
+updated: 2026-12-30T15:45:00+09:00
+description: "Pythonの標準出力のバッファリングを解決する方法。printのflush=True、sys.stdout.write、Python -u、進捗表示の例。"
 tags: []
 categories: []
 draft: false
@@ -9,99 +10,72 @@ legacySlug: python-sys-stdout-write-flush
 image: "images/thumbnail/python-logo-master-v3-TM.png"
 ---
 
-# 【Python】標準出力の効果的な出力制御
+Pythonの長い処理やDocker、CIのログで、`print()` がなかなか表示されないことがあります。原因の一つは出力のバッファリングです。まずは **printにflush=Trueを指定する** のが簡単です。
 
-Pythonで標準出力を操作する際、一般的には `print()` 関数を使うことがほとんどです。しかし、より細かく標準出力を制御したい場合や、リアルタイム性が求められるアプリケーションを作成する際には、`sys.stdout.write()` と `sys.stdout.flush()` を使用する必要があります。
-
-## sys.stdout.write() とは？
-
-`sys.stdout.write()` は、文字列を標準出力（コンソール）に出力する関数です。通常使われる `print()` 関数との違いは、改行が自動で行われない点です。これにより、出力を細かく制御できるようになります。
-
-### 基本的な使い方
-
-まずは `sys.stdout.write()` の基本的な例を見てみましょう。
+## 1. printで即座に表示させる
 
 ```python
-import sys
+import time
 
-sys.stdout.write("Hello, world!")
+print("Processing...", flush=True)
+time.sleep(3)
+print("Done", flush=True)
 ```
 
-このコードは「Hello, world!」をコンソールに出力しますが、`print()` と違って自動で改行しません。改行を追加したい場合は、`"\n"` を文字列に含める必要があります。
+通常の `print()` は改行を追加します。端末では改行の時点で表示される場合が多い一方、ファイルやパイプでは出力がまとめられることがあります。
 
-```python
-sys.stdout.write("Hello, world!\n")
-```
+## 2. sys.stdout.write() と flush() を使う
 
-このように、`sys.stdout.write()` では改行を手動で指定することで、自由なフォーマットで出力をコントロールできます。
-
-### print() との違い
-
-`print()` 関数は、簡単で直感的に標準出力にデータを出力するために作られた関数です。次の例は `print()` を使用した場合の動作を示しています。
-
-```python
-print("Hello, world!")
-```
-
-`print()` では、デフォルトで文字列の最後に改行が追加されるため、次の出力が新しい行に表示されます。しかし、`sys.stdout.write()` では、改行を手動で追加しない限り、出力は一行に連続して表示されます。この違いを活かすことで、出力の細かい制御が可能になります。
-
-## sys.stdout.flush() とは？
-
-`sys.stdout.flush()` について見ていきます。これは標準出力のバッファ（内部メモリ）を強制的にフラッシュ（クリア）するための関数です。
-
-Pythonでは、通常、出力はバッファリングされます。つまり、ある程度のデータが溜まるまで出力が遅れることがあります。バッファリングはパフォーマンス向上に役立ちますが、リアルタイム性が求められるプログラムでは不都合が生じることがあります。
-
-### バッファリングとは？
-
-バッファリングは、データの一部を一時的にメモリに保存し、一定量が溜まったときに一度に出力する仕組みです。これにより、頻繁な入出力操作を効率化できますが、即座に結果を出力したい場合には不適です。
-
-たとえば、長時間の処理やリアルタイムのログ出力が必要なプログラムでは、バッファリングが原因で出力が遅延し、ユーザーに正しい情報がタイムリーに伝わらない可能性があります。
-
-### sys.stdout.flush() の使用方法
-
-`sys.stdout.flush()` を使うと、標準出力に蓄積されたバッファを強制的に出力できます。
+`sys.stdout.write()` は改行を自動で追加しないので、出力を細かく制御したい場合に便利です。
 
 ```python
 import sys
 
 sys.stdout.write("Processing...")
 sys.stdout.flush()
-# 長時間の処理がここに入る
+sys.stdout.write("\n")
+sys.stdout.flush()
 ```
 
-このコードでは、"Processing..." というメッセージが即座に出力され、その後の長時間の処理が実行されます。`sys.stdout.flush()` を呼ばない場合、"Processing..." のメッセージが長時間の処理の後に表示される可能性があります。
+`flush()` はPython側の出力バッファを送り出します。それだけでログ収集システム側の遅延や、物理ディスクへの書き込み完了まで保証されるわけではありません。
 
-## sys.stdout.write() と sys.stdout.flush() を使った具体的な例
+## 3. スクリプト全体をバッファなしで起動する
 
-実際のプログラムで、これらの関数をどのように使うかを見てみましょう。ここでは、進捗バーを出力するシンプルな例を紹介します。
+コードを変えずに試すなら、次のようにPythonを起動します。
+
+```bash
+python -u script.py
+```
+
+環境変数 `PYTHONUNBUFFERED` を設定する方法もあります。長いバッチやコンテナのログで役立ちます。
+
+## 4. 一行で更新する進捗表示
+
+端末では改行の代わりに `\r` で行の先頭に戻り、進捗率を上書きできます。ファイルやログにリダイレクトした場合は行ごとの出力にします。
 
 ```python
 import sys
 import time
 
-for i in range(101):
-    sys.stdout.write(f"\r進捗: {i}%")
-    sys.stdout.flush()
-    time.sleep(0.1)  # 0.1秒待機
+interactive = sys.stdout.isatty()
+
+for i in range(0, 101, 10):
+    if interactive:
+        print(f"\r進捗: {i:3d}%", end="", flush=True)
+    else:
+        print(f"進捗: {i}%", flush=True)
+    time.sleep(0.1)
+
+if interactive:
+    print()
 ```
 
-- `sys.stdout.write()` で同じ行に進捗率を上書きしています。`\r` を使ってカーソルを行の先頭に戻し、次の進捗を表示します。
-- `sys.stdout.flush()` によって、即座に進捗が標準出力に反映されるようにしています。
+通常のログには `print(..., flush=True)`、改行なしで細かく表示を更新するときには `sys.stdout.write()` と `flush()` を選びましょう。大量のログを毎回フラッシュすると性能に影響することもあります。
 
-この方法により、リアルタイムに進捗バーが表示されるため、ユーザーに対して処理の進行状況をわかりやすく伝えることができます。
+## 参考
 
-## sys.stdout.write() と sys.stdout.flush() を使うべき場面
+- [Python公式：print](https://docs.python.org/3/library/functions.html#print)
+- [Python公式：sys.stdout](https://docs.python.org/3/library/sys.html#sys.stdout)
+- [Python公式：コマンドラインオプション（-u）](https://docs.python.org/3/using/cmdline.html)
 
-これらの関数は、以下のような場面でとくに有用です。
-
-- **リアルタイムのログ出力**：ログデータを即座にコンソールやファイルに書き込む際に役立ちます。バッファリングによる遅延を防ぎ、重要な情報をリアルタイムに確認できます。
-- **インタラクティブなプログラム**：ユーザーが入力や処理の進行を即座に確認できるようにしたい場合に使用します。たとえば、ゲームやユーザー入力を扱うツールなどです。
-- **長時間処理の進捗表示**：長時間の処理中に進捗状況を表示することで、ユーザーに安心感を与えることができます。
-
----
-
-## まとめ
-
-Pythonで標準出力を細かく制御するには、`sys.stdout.write()` と `sys.stdout.flush()` を活用することで、バッファリングの問題を解消し、リアルタイム性の高い出力が可能になります。通常の `print()` 関数では実現できない細かい制御を行いたいとき、とくにログ出力や進捗表示などで役立つでしょう。
-
-この2つの関数を理解し、適切に使うことで、標準出力の最適化を図り、より効率的でユーザーフレンドリーなプログラムを作成できるようになります。
+※2026年12月に公式資料を確認し、より簡単なprintの指定と端末以外の進捗出力例を追加しました。

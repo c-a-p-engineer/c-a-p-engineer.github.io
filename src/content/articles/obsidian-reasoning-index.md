@@ -413,3 +413,7 @@ Vector DBを入れるかどうかは、その後でも遅くありません。
   https://help.obsidian.md/Linking+notes+and+files/Internal+links
 - Obsidian Help — Properties  
   https://help.obsidian.md/Editing+and+formatting/Properties
+
+## AI実験シリーズ
+
+[AI実験ガイド：CPU画像生成からAIエージェント・ハーネスへ](/ai-experiments-guide/)では、画像生成の作例、参照画像の比較、3D化、AIの設計・実装を目的別にまとめています。

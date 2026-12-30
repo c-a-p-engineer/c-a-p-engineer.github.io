@@ -1,7 +1,8 @@
 ---
-title: "【Git】 autocrlf false なのに CRLF に自動変換される現象"
+title: "Gitでcore.autocrlf=falseなのにCRLFになる原因｜.gitattributesと改行コードの確認"
 date: 2021-11-07T16:00:00+09:00
-description: "Git で autocrlf false なのに CRLF に自動変換される現象"
+updated: 2026-12-30T15:45:00+09:00
+description: "Gitで改行コードが変わる原因をcore.autocrlfと.gitattributesから切り分ける方法。git ls-files --eolと安全な統一手順。"
 tags: []
 categories: []
 draft: false
@@ -9,67 +10,63 @@ legacySlug: git-autocrlf-auto
 image: "images/thumbnail/git.png"
 ---
 
-# 【Git】 autocrlf false なのに CRLF に自動変換される現象
-Git で autocrlf false なのに CRLF に自動変換される現象が発生。
-その解決方法のメモ。
+WindowsとLinuxで同じGitリポジトリを使うと、`core.autocrlf=false` に設定していても改行コードが変わることがあります。まず **.gitattributesのtext属性、eol属性と有効なGit設定** を調べます。
 
-## 現象
-Git の `autocrlf=false` なのにリポジトリにアップされているファイルと改行コードが違う。
+## 1. 有効な設定・改行コードを確認する
 
-## autocrlf を確認
-まずは `autocrlf` の確認をして自動変換がなされないことを確認
-```
-git config --global core.autocrlf
+```bash
+git config --show-origin --get-all core.autocrlf
+git config --show-origin --get-all core.eol
+git ls-files --eol
+git check-attr --all -- path/to/file.txt
 ```
 
-* `input`
-* * `checkout`: 元のまま
-* * `commit`: LFに変換
-* `true`
-* * `checkout`: CRLFへ変換
-* * `commit`: LFに変換
-* `false`
-* * `checkout`: 元のまま
-* * `commit`: 元のまま
+最後のパスは対象ファイルに置き換えてください。global設定だけを見ると、リポジトリやシステム側の設定を見落とします。
 
-もし設定されてなければ以下のコマンドで `false` に設定すると自動変換されません。
+`git ls-files --eol` では `i/lf`（インデックス内）、`w/crlf`（作業ツリー内）のように表示されます。末尾の属性情報も確認します。
 
-```
-git config --global core.autocrlf false
-```
+## 2. core.autocrlf と .gitattributes の違い
 
-## 原因 犯人は.gitattributes
-`.gitattributes` の設定が犯人でした。
-``` yml:.gitattributes..yml
-# Set the default behavior, in case people don't have core.autocrlf set.
+- `true`：基本的にテキストの改行を格納時LFに正規化し、作業ツリーではCRLFを使う設定。
+- `input`：格納時の正規化は行い、チェックアウト時のCRLF変換は行わない設定。
+- `false`：この設定による自動変換を無効にする。ただし属性による変換は別です。
+
+次のような .gitattributes があると、Gitがテキストと判定したファイルに正規化が適用されます。
+
+```gitattributes
 * text=auto
 ```
 
-<br>
+これは `core.autocrlf=false` を指定していても起こり得ます。ただしこれだけで必ずCRLFになるとは限りません。作業ツリー側の改行はeol属性、Git設定、OSなどの条件に左右されます。
 
-> `* text=auto` にすると変換を行うかどうかはGit任せになります。
-> この設定少し厄介で、
-> autocrlfが「false」の状態でこの.gitattributesを追加するとautocrlfの設定を無視してCRLFに変換されるそうです。ええ・・・
-> 「input」なら問題なしです。
-> 引用元：<a href="https://offlo.in/blog/git-diff-fix.html" target="_blank" rel="nofollow noopener">【Git】変更していないのに勝手に変更されるファイルがある時の対処法 | offlo.in（オフロイン）</a>
+## 3. プロジェクトで改行コードを統一する
 
-## 対策
-対策をいくつか。
+原則LFにしたい場合の .gitattributes の例です。`text=auto` を利用してバイナリを一律テキスト扱いしないようにします。
 
-### 外す
-指定を辞めます。
-```yml:.gitattributes..yml
-# * text eol=lf
+```gitattributes
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.png -text
 ```
 
-### 指定する
-ちゃんと指定すること
-```yml:.gitattributes..yml
-* text eol=lf
+これは例です。プロジェクトで必要な例外を調整してください。
+
+既存ファイルも正規化する場合は、未コミットの変更がない作業ブランチを用意し、チームの合意を得たうえで実行します。
+
+```bash
+git add .gitattributes
+git add --renormalize .
+git diff --cached --stat
+git diff --cached
 ```
 
-### 注意点
-ただし、上記2つの方法をやった後はローカルのリポジトリを取得しなおさないと中途半端な状態になるので作り直すようにしてください。
+意図しない変更があればコミットせずに確認します。正規化だけの変更を分けておくとレビューしやすくなります。既存リポジトリを削除して取得し直す必要はありません。作業ツリーへ新しい属性を反映するときも、未保存の変更を失わないようにしてください。
 
 ## 参考
-* <a href="https://offlo.in/blog/git-diff-fix.html" target="_blank" rel="nofollow noopener">【Git】変更していないのに勝手に変更されるファイルがある時の対処法 | offlo.in（オフロイン）</a>
+
+- [Git公式：gitattributes](https://git-scm.com/docs/gitattributes)
+- [Git公式：git config](https://git-scm.com/docs/git-config)
+- [Git公式：git ls-files](https://git-scm.com/docs/git-ls-files)
+
+※2026年12月に公式資料を確認し、設定の優先関係と既存ファイルの安全な扱いを修正しました。

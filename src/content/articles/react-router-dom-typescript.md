@@ -1,7 +1,8 @@
 ---
-title: "【React + TypeScript】 react-router-dom を使ってルーティングを実装する"
+title: "React Router v6 + TypeScriptで画面遷移を作る｜BrowserRouter・Routes・Route"
 date: 2022-03-14T02:00:00+09:00
-description: "【React + TypeScript】 react-router-dom を使ってルーティングを実装するためのメモ"
+updated: 2026-12-30T15:45:00+09:00
+description: "ViteとReact Router v6でTypeScriptのルーティングを実装。Link、Route、404画面、静的ホスティングの注意を紹介します。"
 tags: []
 categories: []
 draft: false
@@ -9,141 +10,103 @@ legacySlug: react-router-dom-typescript
 image: "images/thumbnail/React_Logo.svg"
 ---
 
-# 【Git】 複数のコミットを rebase を使って1つにまとめる
-【React + TypeScript】 `react-router-dom` を使ってルーティングを実装する
+ReactとTypeScriptで複数のページを作り、URLで切り替える方法です。この記事は **react-router-dom v6** の基本的な使い方を説明します。v7以降の新規プロジェクトでは、利用するバージョンの公式ガイドを参照してください。
 
-## 前提
+## 1. プロジェクトを作成する
 
-* node 14.17.5
-* react-router-dom 6.2.2
+Node.jsとnpmを準備します。Viteの対応Node.jsバージョンは [公式ガイド](https://vite.dev/guide/) で確認してください。
 
-公式のチュートリアルを参考に進めます。
-（公式のチュートリアルは `React` のため少々記載とは異なります。
-* <a href="https://github.com/remix-run/react-router/blob/main/docs/getting-started/tutorial.md" target="_blank" rel="nofollow noopener">React Router | Tutorial</a>
-
-## 1.プロジェクト作成
-```
-npx create-react-app [プロジェクト名] --template typescript
-```
-
-## 2.react-router-dom インストール
-```
-cd [プロジェクト名]
+```bash
+npm create vite@latest bookkeeper -- --template react-ts
+cd bookkeeper
+npm install
 npm install react-router-dom@6
 ```
 
-## 3.ファイルの作成
-各ページ用のファイルを作成します。
-```
-mkdir routes
-touch routes/Expenses.tsx
-touch routes/Invoices.tsx
-```
+## 2. 画面を作成する
 
-## 4.ファイル修正
+`src/App.tsx` を次のコードに置き換えます。ここでは請求書と経費のページをシンプルな関数コンポーネントで用意します。
 
-### ルーティングページ
-```typescript:routes/Expenses.tsx
-export default function Expenses() {
-  return (
-    <main style={{ padding: "1rem 0" }}>
-      <h2>Expenses</h2>
-    </main>
-  );
+```tsx
+import { Link, Route, Routes } from "react-router-dom";
+
+function Home() {
+  return <h2>ホーム</h2>;
 }
-```
 
-```typescript:routes/Invoices.tsx
-export default function Invoices() {
-  return (
-    <main style={{ padding: "1rem 0" }}>
-      <h2>Invoices</h2>
-    </main>
-  );
+function Expenses() {
+  return <h2>経費</h2>;
 }
-```
 
-### TOP画面
-```typescript:App.tsx
-import { Link } from "react-router-dom";
+function Invoices() {
+  return <h2>請求書</h2>;
+}
 
 export default function App() {
   return (
-    <div>
+    <main>
       <h1>Bookkeeper</h1>
-      <nav
-        style={{
-          borderBottom: "solid 1px",
-          paddingBottom: "1rem",
-        }}
-      >
-        <Link to="/invoices">Invoices</Link> |{" "}
-        <Link to="/expenses">Expenses</Link>
+      <nav>
+        <Link to="/">ホーム</Link>{" | "}
+        <Link to="/invoices">請求書</Link>{" | "}
+        <Link to="/expenses">経費</Link>
       </nav>
-    </div>
+
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/expenses" element={<Expenses />} />
+        <Route path="/invoices" element={<Invoices />} />
+        <Route path="*" element={<h2>ページが見つかりません</h2>} />
+      </Routes>
+    </main>
   );
 }
 ```
 
-### ルーティング設定
-```typescript:index.tsx
-import React from 'react';
-import ReactDOM from 'react-dom';
-import './index.css';
-import reportWebVitals from './reportWebVitals';
+`Link` はルーター経由の画面遷移を行います。`Routes` に複数の `Route` を配置し、URLに合う画面を表示します。どのURLにも当てはまらない場合はワイルドカード `*` を使用します。
 
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-} from "react-router-dom";
+## 3. BrowserRouterで囲む
+
+`src/main.tsx` を次のようにします。
+
+```tsx
+import React from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
 import App from "./App";
-import Expenses from "./routes/Expenses";
-import Invoices from "./routes/Invoices";
 
-ReactDOM.render(
+createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-  <BrowserRouter>
-    <Routes>
-      // path URL
-      // element 画面
-      <Route path="/" element={<App />} />
-      <Route path="expenses" element={<Expenses />} />
-      <Route path="invoices" element={<Invoices />} />
-
-      // 上記のパスに当てはまらない場合
-      <Route
-      path="*"
-      element={
-        <main style={{ padding: "1rem" }}>
-          <p>There's nothing here!</p>
-        </main>
-      }
-    />
-    </Routes>
-  </BrowserRouter>
-  </React.StrictMode>,
-  document.getElementById('root')
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </React.StrictMode>
 );
-
-// If you want to start measuring performance in your app, pass a function
-// to log results (for example: reportWebVitals(console.log))
-// or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
-reportWebVitals();
 ```
 
+## 4. 動作を確認する
 
-## 5.実行
-```
-# probably this
-npm start
-
-# or this
+```bash
 npm run dev
 ```
 
-これで起動して画面が出ればOK。
-あとは画面を増やしたり404ページを外出ししてあげたりなど工夫していけば良いでしょう。
+表示された開発用URLを開いて確認します。
+
+- ホームを開くと「ホーム」が表示される。
+- 請求書・経費のリンクをクリックするとURLと画面が切り替わる。
+- 存在しないURLを入力すると「ページが見つかりません」が表示される。
+
+## GitHub PagesなどでURLを直接開くと404になる場合
+
+BrowserRouterはブラウザの履歴APIを利用します。静的ホスティング側で各ルートを `index.html` に戻す設定がない場合、`/expenses` を直接開くとサーバー側の404になることがあります。
+
+その場合は `HashRouter` に置き換える方法があります（URLは `/#/expenses` のようになります）。リポジトリ配下に公開する場合はViteの `base` 設定も確認してください。
 
 ## 参考
-* <a href="https://github.com/remix-run/react-router/blob/main/docs/getting-started/tutorial.md" target="_blank" rel="nofollow noopener">React Router | Tutorial</a>
+
+- [React Router v6公式：BrowserRouter](https://reactrouter.com/6.30.4/router-components/browser-router)
+- [React Router v6公式：Routes](https://reactrouter.com/6.30.4/components/routes)
+- [Vite公式：Getting Started](https://vite.dev/guide/)
+- [React公式：Create React Appの新規アプリ向け非推奨化](https://react.dev/blog/2025/02/14/sunsetting-create-react-app)
+
+※初版（2022年）はNode 14とCreate React App、react-router-dom 6.2.2を使っていました。2026年12月に公式資料を確認し、v6前提のVite構成へ手順を見直しました。新規プロジェクトでの動作確認は未実施です。

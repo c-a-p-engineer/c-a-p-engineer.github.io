@@ -458,3 +458,7 @@ AIエージェントの成長は、ルールの総量ではなく、**Root・Rou
 - <a href="https://arxiv.org/abs/2307.03172" target="_blank" rel="nofollow noopener">Lost in the Middle: How Language Models Use Long Contexts</a>
 - <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="nofollow noopener">Anthropic: Effective context engineering for AI agents</a>
 - <a href="https://zenn.dev/c_a_p_engineer/articles/activation-failure" target="_blank" rel="nofollow noopener">AIエージェントは『ルール不足』だけでなく『あるのに使われない』でも壊れる —— Activation Failureという問題</a>
+
+## AI実験シリーズ
+
+[AI実験ガイド：CPU画像生成からAIエージェント・ハーネスへ](/ai-experiments-guide/)では、画像生成の作例、参照画像の比較、3D化、AIの設計・実装を目的別にまとめています。

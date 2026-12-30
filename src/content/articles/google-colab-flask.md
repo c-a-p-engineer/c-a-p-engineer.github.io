@@ -1,7 +1,8 @@
 ---
-title: "Google ColabでFlask環境を構築し、Webアプリケーションを公開する方法"
+title: "Google ColabでFlaskを起動してブラウザで表示する方法｜開発プレビュー"
 date: 2024-04-09T19:00:00+09:00
-description: "Google Colab上でFlaskアプリケーションを構築し、アプリケーションを公開する方法を紹介します。"
+updated: 2026-12-30T15:45:00+09:00
+description: "ColabでFlaskアプリの動作を確かめる手順。serve_kernel_port_as_window、iframe、バックグラウンド起動と公開時の注意。"
 tags: []
 categories: []
 draft: false
@@ -9,69 +10,76 @@ legacySlug: google-colab-flask
 image: "images/thumbnail/python-logo-master-v3-TM.png"
 ---
 
-# Google ColabでFlask環境を構築し、Webアプリケーションを公開する方法
+Google ColabのノートブックからFlaskを起動し、ブラウザの別タブまたはノートブック内に表示する方法です。**一時的な開発・動作確認用のプレビュー**であり、誰でもアクセスできる本番公開サーバーを構築する手順ではありません。
 
-Google Colab上でFlaskアプリケーションを構築し、`serve_kernel_port_as_window` と `serve_kernel_port_as_iframe` 関数を使ってアプリケーションを公開する方法を紹介します。
+## 1. Flaskをインストール
 
-## Flaskのインストール
-
-まずはFlaskをインストールします。FlaskはPythonで書かれた軽量なWebアプリケーションフレームワークで、シンプルながら強力な機能を提供します。
+Colabのコードセルに貼り付けて実行します。
 
 ```python
-!pip install flask
+%pip install flask
 ```
 
-## Flaskアプリケーションの定義
+## 2. アプリを起動する
 
-Flaskを使って基本的なWebアプリケーションを定義します。以下のコードは、ルートURL（`/`）にアクセスした際に "Hello, World!" と表示するアプリケーションです。
+次のセルでFlaskを作り、別スレッドで起動します。デバッガと自動リロードは使用しません。
 
 ```python
+from threading import Thread
 from flask import Flask
+
 app = Flask(__name__)
+PORT = 7860
 
-@app.route('/')
+@app.route("/")
 def hello_world():
-    return 'Hello, World!'
+    return "Hello, World!"
+
+thread = Thread(
+    target=lambda: app.run(
+        host="127.0.0.1",
+        port=PORT,
+        debug=False,
+        use_reloader=False,
+    ),
+    daemon=True,
+)
+thread.start()
 ```
 
-## アプリケーションの起動
+`Running on http://127.0.0.1:7860` に相当する表示が出てから次に進みます。
 
-アプリケーションを起動するには、特定のポートでFlaskアプリケーションを実行します。Colabでは、アプリケーションを別のスレッドで起動するのが一般的です。
+## 3. ブラウザでプレビューする
 
-```python
-
-# 公開ポート
-PROT = 7860
-
-if __name__ == '__main__':
-    from threading import Thread
-
-    thread = Thread(target=lambda: app.run(port=PROT, debug=True, use_reloader=False))
-    thread.start()
-```
-
-## アプリケーションの公開
-
-Colabでは、`serve_kernel_port_as_window` と `serve_kernel_port_as_iframe` 関数を使って、特定のポートで実行されているアプリケーションを公開できます。
-
-- `serve_kernel_port_as_window`:
-  - 新しいブラウザウィンドウ（またはタブ）でアプリケーションを表示します。主に、ユーザーが直接インタラクションを必要とするアプリケーションに適しています。
+別のタブで開く場合：
 
 ```python
 from google.colab import output
-output.serve_kernel_port_as_window(PROT)
+output.serve_kernel_port_as_window(PORT)
 ```
 
-- `serve_kernel_port_as_iframe`:
-  - 現在のColabノートブックのiframe内でアプリケーションを表示します。ノートブック内で直接結果を表示したい場合に便利です。
+ノートブック内に表示したい場合：
 
 ```python
 from google.colab import output
-output.serve_kernel_port_as_iframe(PROT)
+output.serve_kernel_port_as_iframe(PORT)
 ```
+
+通常はどちらか一方で十分です。「Hello, World!」が表示されたら確認完了です。
+
+## 表示されない場合
+
+- Flaskの起動ログにエラーがないか確認します。
+- ポート番号が起動時と同じか確認します。
+- 同じセルを再実行してポート使用中のエラーが出た場合は、保存が必要な作業を保存してからランタイムを再起動します。
+- Colabのランタイムやブラウザの設定、利用制限によってプレビューが利用できない場合があります。
 
 ## 注意点
-- `serve_kernel_port_as_iframe` と `serve_kernel_port_as_window` を同時に使用することも可能ですが、通常はどちらか一方で十分です。
-- Colab環境でポートを公開する際は、セキュリティ面での懸念を考慮し、公開する内容に注意してください。
 
-この方法を利用すれば、Google Colabを使って手軽にFlaskアプリケーションの開発とテストを行い、その結果をリアルタイムで確認するができます。開発プロセスの迅速化や、教育目的でのデモンストレーションにも非常に有効です。
+Flaskの開発サーバーを本番運用に使わないでください。Colabはノートブック用途のサービスであり、ランタイムは永続的ではありません。利用規約やプラン上の制限もあるため、常時稼働・一般公開が必要なら適切なホスティング環境へデプロイします。秘密情報をプレビュー画面やノートブックに出力しないことも重要です。
+
+- [Google Colab公式：FAQ](https://research.google.com/colaboratory/faq.html)
+- [Google Colab公式実装：ポート表示ユーティリティ](https://github.com/googlecolab/colabtools/blob/main/google/colab/output/_util.py)
+- [Flask公式：Development Server](https://flask.palletsprojects.com/en/stable/server/)
+
+※2026年12月に公式資料を確認し、旧記事のデバッグ設定と公開用途の説明を修正しました。Colab実環境での再実行は未確認です。

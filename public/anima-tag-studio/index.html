@@ -91,6 +91,7 @@ groups.unshift(['箱詰め・ネタ',['箱詰め|箱づめ=packing items into a 
 groups.unshift(...presets)
 let adult=false
 const terms=[['用品',['コンドーム=condom','個包装のコンドーム=individually wrapped condom','未開封のコンドーム=unopened condom','避妊具=contraceptive device']],['成人・人数',['複数の男性|複数人の男性|複数の成人男性|男性複数=multiple adult men','複数の女性|複数人の女性|複数の成人女性=multiple adult women','成人男性=adult man','成人女性=adult woman','成人同士=adults','成人のカップル=adult couple']],['成人同士',['セックス|性交=sexual intercourse','フェラ|フェラチオ=fellatio']]]
+terms.push(['体位（成人同士）',['正常位=missionary position','騎乗位=cowgirl position','後背位=rear-entry position','側臥位=side-lying position','対面座位=face-to-face seated position','背面座位=rear-facing seated position','立位（体位）|立位(体位)=standing position']])
 const dictionary=[...groups,...romantic,...terms]
 const storeKey=()=>'anima1'
 function available(){return dictionary.filter(group=>terms.includes(group)===adult)}
@@ -126,7 +127,7 @@ $('miss').textContent=unknown.length?'辞書にない部分：'+unknown.join(' /
 list=[...new Set(words.join(',').split(',').map(x=>x.trim()).filter(Boolean))]
 $('tags').replaceChildren(...list.map(t=>{let b=document.createElement('button');b.textContent=t;b.className=disabled.has(t)?'off':'';b.onclick=()=>{disabled.has(t)?disabled.delete(t):disabled.add(t);update(false)};return b}))
 
-let active=list.filter(t=>!disabled.has(t));if(active.some(t=>terms[2][1].some(row=>row.endsWith('='+t)))&&(!active.some(t=>/^adult |^adults$|^multiple adult /.test(t))||/未成年|中学生|高校生|小学生|子供|子ども|幼女|少年|少女|女の子|男の子|児童|ロリ|ショタ|学生服|制服|teen|child|minor|schoolgirl|\b(?:[0-9]|1[0-7])歳/i.test($('jp').value.normalize('NFKC')))){$('out').value='';$('count').textContent='';$('copy').disabled=true;$('msg').textContent='成人同士のタグは、成人のみと明確な場合に使えます。';return}$('out').value=active.join(', ');$('count').textContent=active.length+' tags';$('copy').disabled=!active.length;$('msg').textContent='入力や設定を変えると結果は上書きされます。'}
+let active=list.filter(t=>!disabled.has(t));if(active.some(t=>terms.slice(2).some(group=>group[1].some(row=>row.endsWith('='+t))))&&(!active.some(t=>/^(adults|adult couple)$/.test(t))||/痴漢|レイプ|強姦|性暴力|強制|不同意|無理やり|無理矢理|犯す|未成年|中学生|高校生|小学生|子供|子ども|幼女|少年|少女|女の子|男の子|児童|ロリ|ショタ|学生服|制服|teen|child|minor|schoolgirl|\b(?:[0-9]|1[0-7])歳/i.test($('jp').value.normalize('NFKC')))){$('out').value='';$('count').textContent='';$('copy').disabled=true;$('msg').textContent='成人同士の合意が前提です。対象の年齢と入力内容を確認してください。';return}$('out').value=active.join(', ');$('count').textContent=active.length+' tags';$('copy').disabled=!active.length;$('msg').textContent='入力や設定を変えると結果は上書きされます。'}
 for(let k of ['jp'])$(k).oninput=()=>update()
 $('example').onclick=()=>{$('jp').value=sample;update()}
 $('clear').onclick=()=>{for(let k of ['jp'])$(k).value='';update()}

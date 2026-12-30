@@ -10,7 +10,7 @@ progress{width:100%;accent-color:#5837c9}#bank{max-height:255px;overflow:auto}#b
 <nav><button id=save>この設定を保存</button><button id=restore>呼び出す</button><button id=clear>クリア</button></nav><small id=memo role=status></small></section>
 <section><nav><h2><em>02</em> 英語プロンプト</h2><small id=count></small></nav><textarea id=out aria-label="変換結果" placeholder="変換結果をここで編集できます"></textarea>
 <button class=primary id=copy>コピーする</button><p id=msg role=status>手直しは最後に。入力や設定を変更すると再変換します。</p>
-<details open><summary>文章も英訳する ｜ 端末内AI</summary><select id=model aria-label="英訳モデル"><option value="Qwen2.5-0.5B-Instruct-ONNX">Qwen2.5 0.5B ｜ 約512MB</option><option value="Qwen3-0.6B-ONNX">Qwen3 0.6B ｜ 約618MB</option></select><p>実験版。初回は選んだモデルと実行ファイルを取得します。Wi-Fi推奨。端末によっては動作しません。日本語の原文を英訳し、タグに追記します。</p><button id=ai>読み込んで英訳</button> <button id=stop hidden>停止</button><progress id=bar hidden max=100></progress><p id=status role=status></p></details></section></main>
+<details open><summary>文章も英訳する ｜ 端末内AI</summary><select id=model aria-label="英訳モデル"><option value="opus-mt-ja-en">軽量・日英専用 ｜ 約109MB</option><option value="Qwen2.5-0.5B-Instruct-ONNX">Qwen2.5 0.5B ｜ 約512MB</option><option value="Qwen3-0.6B-ONNX">Qwen3 0.6B ｜ 約618MB</option></select><p><strong id="size"></strong><br>初回は別途、辞書・実行ファイルも取得します。タグ変換だけならモデルは不要です。Wi-Fi推奨。端末によっては動作しません。日本語の原文を英訳し、タグに追記します。</p><button id=ai>読み込んで英訳</button> <button id=stop hidden>停止</button><progress id=bar hidden max=100></progress><p id=status role=status></p></details></section></main>
 <details><summary>自分の辞書を追加</summary><p>1行に「日本語=英語タグ」。設定の保存で端末内に残せます。</p><textarea id=dict placeholder="夕暮れの街=sunset, cityscape"></textarea></details>
 <script>
 const $=id=>document.getElementById(id),sample=$('jp').value
@@ -113,7 +113,8 @@ $('restore').onclick=()=>{try{let [a,b,c,d,e,f]=JSON.parse(localStorage.getItem(
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('msg').textContent='コピーしました'}catch{$('out').select();$('msg').textContent='選択した文章を手動でコピーしてください'}}
 $('out').oninput=()=>rev++
 let worker
-$('model').onchange=()=>{$('stop').click();$('status').textContent=''}
+function size(){let mb=[109,512,618][$('model').selectedIndex];$('size').textContent='モデル本体：約'+mb+' MB';$('ai').textContent='約'+mb+' MB のモデルで英訳'}
+size();$('model').onchange=()=>{$('stop').click();$('status').textContent='';size()}
 function finish(){$('bar').hidden=true; $('ai').disabled=false;$('stop').hidden=true }
 $('stop').onclick=()=>{worker?.terminate();worker=null;finish();$('status').textContent='停止しました'}
 $('ai').onclick=()=>{
@@ -132,8 +133,9 @@ let gen
 self.onmessage=async({data})=>{try{
 const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js')
 env.allowLocalModels=false;env.backends.onnx.wasm.numThreads=1
-gen??=await pipeline('text-generation','onnx-community/'+data.model,{dtype:'q8',device:'wasm',progress_callback:e=>{if(e.status==='progress'&&e.total>0)postMessage({percent:e.loaded/e.total*100,info:e.file+' '+Math.floor(100*e.loaded/e.total)+'%（ファイルごと）'})}})
+let lite=data.model==='opus-mt-ja-en';gen??=await pipeline(lite?'translation':'text-generation',lite?'Xenova/opus-mt-ja-en':'onnx-community/'+data.model,{dtype:'q8',device:'wasm',progress_callback:e=>{if(e.status==='progress'&&e.total>0)postMessage({percent:e.loaded/e.total*100,info:e.file+' '+(e.loaded/1e6).toFixed(1)+' / '+(e.total/1e6).toFixed(1)+' MB · '+Math.floor(100*e.loaded/e.total)+'%（ファイルごと）'})}})
 postMessage({info:'端末内で英訳中…'})
+if(lite){let x=await gen(data.input,{max_new_tokens:160});if(!x[0]?.translation_text)throw Error();postMessage({text:x[0].translation_text});return}
 let r=await gen('<|im_start|>system\nTranslate Japanese image descriptions into concise English. Output only the translation.<|im_end|>\n<|im_start|>user\n'+data.input+'<|im_end|>\n<|im_start|>assistant\n'+(data.model.startsWith('Qwen3')?'<think>\n\n</think>\n\n':''),{do_sample:false,max_new_tokens:150,return_full_text:false})
 let text=r[0].generated_text.trim();if(!text)throw Error();postMessage({text})
 }catch{postMessage({error:true})}}

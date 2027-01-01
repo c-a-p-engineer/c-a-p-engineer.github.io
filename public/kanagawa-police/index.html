@@ -165,6 +165,7 @@ function results(done){
  u.searchParams.set("url","https://c-a-p-engineer.github.io/kanagawa-police/")
  $('share').href=u.href
 }
+let chaseFloorUntil=0
 const prize=1500
 function items(dt){
  boost=Math.max(0,boost-dt)
@@ -172,7 +173,9 @@ function items(dt){
   if(o.wait>0){o.wait-=dt;if(o.wait<=0&&D(hero.x-o.x,hero.y-o.y)<55)o.wait=.5;continue}
   if(o.risk){
    if(D(hero.x-o.x,hero.y-o.y)>14)continue
-   o.wait=35;gets++;cash+=prize;hate=Math.min(100,hate+12)
+   o.wait=35;gets++;cash+=prize
+   if(hate>=48&&hate<60)chaseFloorUntil=tick+1.2
+   hate=Math.min(100,hate+12)
    fx.push({t:0,msg:'+'+yen(prize)+'  ヘイト+12！',bad:true})
    beep(910,320,.24);continue
   }
@@ -198,7 +201,7 @@ function pickup(o,x,y,s){
  }else txt('♥',x,y+r*.46,'white',r*1.3)
 }
 function start(){
- beat=nextBeat=0;lastSecond=61;lastAlarm=-10;urgent=false;voiceAt=-1;keyboardBase=null;boost=gets=0;drops=[]
+ beat=nextBeat=0;lastSecond=61;lastAlarm=-10;urgent=false;chaseFloorUntil=0;voiceAt=-1;keyboardBase=null;boost=gets=0;drops=[]
  for(let i=0;i<=N;i++)for(let j=0;j<N;j++)if((i+j)%2===1)drops.push({x:i*L,y:(j+.5)*L,fast:i%2===0,wait:0},{x:(j+.5)*L,y:i*L,fast:i%2!==0,wait:0})
 
  for(let i=0;i<N;i++)for(let j=1;j<N;j++)if((i+j)%2===0){
@@ -341,8 +344,13 @@ function track(p,dt){
  let f=Math.min(1,v*dt/Math.max(.01,D(dx,dy)))
  if(free(p.x+dx*f,p.y+dy*f)){p.x+=dx*f;p.y+=dy*f}else p.next=null
 }
-function step(dt){
- tick+=dt;remaining=remaining-dt<1e-8?0:remaining-dt;hate=Math.max(0,hate-dt*4);shield-=dt;move(dt);items(dt)
+function step(dt,elapsed=dt){
+ tick+=dt;remaining=remaining-elapsed<1e-8?0:remaining-elapsed
+ shield-=dt;move(dt)
+ const before=hate
+ items(dt)
+ // Resolve pickups against the displayed value; a heart still cancels pursuit.
+ if(hate===before)hate=Math.max(hate>=60&&tick<chaseFloorUntil?60:0,hate-dt*4)
  let limit=hate>=85?2:hate>=60?1:0
  let cops=npcs.filter(p=>p.id===10).sort((a,b)=>D(a.x-hero.x,a.y-hero.y)-D(b.x-hero.x,b.y-hero.y))
  let pursuing=cops.filter(p=>p.chasing).slice(0,limit)
@@ -619,7 +627,16 @@ function signals(){
  c.restore()
 }
 
-function loop(t){if(state==='play'){let dt=Math.min(.1,(t-last)/1000);while(dt>0){let sub=Math.min(dt,.02);step(sub);dt-=sub;if(state!=='play')break}soundtrack();draw();hud()}last=t;requestAnimationFrame(loop)}
+function loop(t){
+ if(state==='play'){
+  const elapsed=Math.min(remaining,Math.max(0,(t-last)/1000))
+  const sim=Math.min(.1,elapsed),steps=Math.ceil(sim/.02)
+  // Catch up the countdown without teleporting players on slow frames.
+  for(let i=0;i<steps&&state==='play';i++)step(sim/steps,elapsed/steps)
+  soundtrack();draw();hud()
+ }
+ last=Math.max(last,t);requestAnimationFrame(loop)
+}
 requestAnimationFrame(loop)
 </script></main><!--
 Mio character rendered with Mazat assets.

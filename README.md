@@ -31,3 +31,7 @@ example `/blog-move/`.
 
 Pushes to `master` run `.github/workflows/deploy.yml`. The repository's Pages
 source must be set to **GitHub Actions**.
+
+## なぞって！でんしゃ
+
+[遊ぶ](https://c-a-p-engineer.github.io/nazotte-train/) · [紹介動画を見る（18秒・音声あり）](https://c-a-p-engineer.github.io/nazotte-train/ride.mp4) · [遊び方と仕様](docs/nazotte-train/README.md)

@@ -116,7 +116,18 @@ function radar(){
  for(let i=0;i<=N;i++){
   rect((i*L-hero.x-56)*k,(-55-hero.y)*k,112*k,(B+110)*k,'#465f7c')
   rect((-55-hero.x)*k,(i*L-hero.y-56)*k,(B+110)*k,112*k,'#465f7c')
-  for(let j=0;j<N;j++)if(park(i,j))rect((i*L+56-hero.x)*k,(j*L+56-hero.y)*k,140*k,140*k,'#22a069')
+  for(let j=0;j<N;j++){
+   let x=(i*L+56-hero.x)*k,y=(j*L+56-hero.y)*k
+   if(i<N&&park(i,j))rect(x,y,140*k,140*k,'#22a069')
+   else if(i<N&&alley(i,j))rect(x+(alley(i,j)===1?50*k:0),y+(alley(i,j)===2?50*k:0),(alley(i,j)===1?40:140)*k,(alley(i,j)===2?40:140)*k,'#91a6b4')
+  }
+ }
+ if(hero.y<335){
+  for(let x=-54;x<B+54;x+=12)rect((x-hero.x)*k,(shore(x)-hero.y)*k,12*k+1,(-44-shore(x))*k,'#499aa5')
+ }
+ for(let i=2;i<N;i++){
+  let x=((i+.5)*L-hero.x)*k,y=((i+.5)*L-hero.y)*k
+  c.save();c.translate(x,y);c.rotate(PI/4);rect(-94*k,-19*k,k*188,k*38,'#efb780');dot(0,0,k*38,'#d89562');c.restore()
  }
  for(let z of spots){
   let x=(z.x-hero.x)*k,y=(z.y-hero.y)*k
@@ -126,7 +137,7 @@ function radar(){
  c.strokeStyle='#b5efff70';c.lineWidth=1;c.beginPath();c.arc(0,0,r*.55,0,7);c.stroke()
  for(let o of drops)if(o.wait<=0)dot((o.x-hero.x)*k,(o.y-hero.y)*k,2.7,o.fast?'#ffdf48':'#59ffca')
  for(let p of npcs.slice().sort((a,b)=>a.id-b.id)){
-  let x=(p.x-hero.x)*k,y=(p.y-hero.y)*k
+  if(p.coast&&p.rest>0)continue;let x=(p.x-hero.x)*k,y=(p.y-hero.y)*k
   if(p.id>=9)dot(x,y,p.chasing?6+sin(tick*10):4.7,p.chasing?'#ffec5b':'#fff')
   dot(x,y,p.id>=9?3.6:1.9,p.id===9?'#fb1444':p.id===10?'#0874ff':'white')
  }
@@ -175,7 +186,11 @@ function start(){
 
  try{ac??=new AudioContext;if(sound)ac.resume();window.speechSynthesis?.getVoices()}catch{}
  yaw=heading=shield=pursuit=cash=count=damage=tick=0;hate=0;remaining=60;hero={x:504,y:504,id:0,a:0,t:0};fx=[];npcs=[];stick=null;keys={}
+ for(let x of [130,390,660,930,1180])drops.push({x,y:shore(x)+33,fast:x===390||x===930,wait:0})
  for(let i=0;i<65;i++)spawn(i<10?i+1:null);[[504,324,1,2],[504,640,3,7],[377,504,2,4],[637,504,0,10],[365,252,0,9],[588,756,2,6]].forEach(([x,y,k,id],i)=>Object.assign(npcs[i],{x,y,k,id,goal:k===1||k===3?504:k===2?252:756}));npcs[5].goal=504;npcs[0].bias=0
+ for(let i=0;i<8;i++){
+  let x=80+155*i;npcs.push({coast:true,id:i+1,x,y:shore(x)+32,t:0,age:0,dir:i%2?1:-1,rest:0})
+ }
  gang();play();$('hint').hidden=false;beep(440,880)
 }
 function play(){state='play';$('home').hidden=$('over').hidden=true;$('hud').hidden=false;hud();last=performance.now()}
@@ -197,7 +212,43 @@ onkeydown=e=>{keys[e.key.toLowerCase()]=1;if(e.key==='Escape'&&state==='play')st
 onkeyup=e=>delete keys[e.key.toLowerCase()]
 const lane=x=>Math.abs(x-Math.round(x/L)*L),park=(i,j)=>i>=0&&j>=0&&i<N&&j<N&&((i===1&&j===1)||(i*7+j*3+1)%5===0),
 inPark=(x,y)=>lane(x)>=58&&lane(y)>=58&&park(Math.floor(x/L),Math.floor(y/L)),
-free=(x,y)=>Math.min(lane(x),lane(y))<58||inPark(x,y)
+plaza=(i,j)=>i===j&&i>=2&&i<N,
+alley=(i,j)=>plaza(i,j)?0:park(i,j)?0:(i+j)%2?1+i%2:0,
+blocks=Array.from({length:N*N},(_,k)=>{
+ const i=k%N,j=Math.floor(k/N),x=i*L+76,y=j*L+76
+ if(park(i,j))return []
+ if(plaza(i,j))return [[x+64,y,36,36],[x,y+64,36,36]]
+ return alley(i,j)===1?[[x,y,30,100],[x+70,y,30,100]]:alley(i,j)===2?[[x,y,100,30],[x,y+70,100,30]]:[[x,y,100,100]]
+}),
+nearby=(x,y)=>blocks[Math.floor(x/L)+N*Math.floor(y/L)],
+free=(x,y)=>Math.min(lane(x),lane(y))<65||!nearby(x,y)?.some(([a,b,w,h])=>(x-clamp(x,a,a+w))**2+(y-clamp(y,b,b+h))**2<100)
+function slide(ox,oy,nx,ny,m){
+ let x=nx,y=ny
+ if(!free(x,y)){
+  for(let [a,b,w,h] of nearby(x,y)){
+   let dx=x-clamp(x,a,a+w),dy=y-clamp(y,b,b+h),len=D(dx,dy)
+   if(len>=10||!len)continue
+   let tx=-dy/len,ty=dx/len,along=(nx-ox)*tx+(ny-oy)*ty
+   let speed=Math.sign(along)*Math.min(m,Math.abs(along)*1.45)
+   if(Math.abs(along)<.12*m){
+    let center=tx*(a+w/2-ox)+ty*(b+h/2-oy)
+    if(Math.abs(center)>Math.abs(tx)*w/2+Math.abs(ty)*h/2-19)speed=-Math.sign(center)*m*.85
+   }
+   x+=dx*(10.02/len-1)+tx*(speed-along)
+   y+=dy*(10.02/len-1)+ty*(speed-along)
+  }
+ }
+ if(oy<shore(ox)+54&&Math.abs(nx-ox)>.95*m){
+  ny=y=shore(nx)+(oy-shore(ox))
+ }
+ if(ny<=shore(nx)+9&&oy<shore(ox)+13){
+  let slope=(shore(ox+1)-shore(ox-1))/2
+  let ds=((nx-ox)+slope*(ny-oy))/(1+slope*slope)
+  if(Math.abs(nx-ox)>m*.35)ds=Math.sign(nx-ox)*Math.max(Math.abs(ds),m*.72)
+  x=clamp(ox+ds,-50,B+50);y=shore(x)+9
+ }
+ if(free(x,y)){hero.x=x;hero.y=y}
+}
 function kind(){let t=R(),h=hate/100;if(t<.065+.32*h)return R()<.5?9:10;if(t<.435+.06*h)return 1+(R()*2|0);return 3+(R()*6|0)}
 function spawn(id=null){
  let x,y,k
@@ -235,9 +286,8 @@ function move(dt){
   heading=yaw;hero.t=0;hero.a=yaw;return
  }
  yaw+=clamp(ang(heading-yaw)*(1-Math.exp(-7*dt)),-dt*5.6,dt*5.6)
- let m=dt*speed*(boost>0?236:155),ox=hero.x,oy=hero.y,nx=clamp(ox+sin(heading)*m,-50,B+50),ny=clamp(oy-cos(heading)*m,-50,B+50)
- if(free(nx,oy))hero.x=nx
- if(free(hero.x,ny))hero.y=ny
+ let m=dt*speed*(boost>0?236:155),ox=hero.x,oy=hero.y,nx=clamp(ox+sin(heading)*m,-50,B+50),ny=clamp(oy-cos(heading)*m,shore(nx)+9,B+50)
+ slide(ox,oy,nx,ny,m)
  let dist=D(hero.x-ox,hero.y-oy)
  if(dist>.001){hero.a=Math.atan2(hero.x-ox,oy-hero.y);hero.t+=dist*.078}
  else {hero.a=heading;hero.t=0}
@@ -275,6 +325,15 @@ function step(dt){
  }
  for(let i=npcs.length-1;i>=0;i--){
  let p=npcs[i],ox=p.x,oy=p.y;p.age+=dt; p.bias??=R()*58-29; p.sx??=0;p.sy??=0;p.x-=p.sx;p.y-=p.sy
+ if(p.coast){
+  if(p.rest>0){p.rest-=dt;continue}
+  p.x+=dt*42*p.dir
+  if(p.x<0||p.x>B)p.dir*=-1
+  p.y=shore(p.x)+32
+  p.t+=D(p.x-ox,p.y-oy)*.135;p.a=Math.atan2(p.x-ox,oy-p.y)
+  if(D(hero.x-p.x,hero.y-p.y)<28){hit(p);p.rest=9;p.x=(p.x+B/2)%B;p.y=shore(p.x)+32}
+  continue
+ }
  if(p.zone){
   p.rest-=dt
   let phase=tick*.92+p.zone.x
@@ -318,24 +377,43 @@ function poly(points,color){
  c.closePath();c.fillStyle=color;c.fill()
 }
 function ground(x,y,w,h,color,z=0){poly([[x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z]],color)}
-function facade(x,y,ux,uy,n,height){
- let col=['#f45e54','#168d9f','#2864b7','#eb9442','#9171be','#e86695'][n%6]
+// Width, not texture scale, defines how many bays fit on a street frontage.
+function facade(x,y,ux,uy,n,h,len,sign){
+ let color=['#ac483d','#247867','#265485','#bd6c34','#5b586d','#934d65'][n%6]
  let face=(l,r,b,t,fill)=>poly([[x+ux*l,y+uy*l,b],[x+ux*r,y+uy*r,b],[x+ux*r,y+uy*r,t],[x+ux*l,y+uy*l,t]],fill)
- face(0,112,0,height,ux?'#ffe7be':'#e6d1b6');face(0,112,0,5,'#566283')
- for(let j=0;j<4;j++){let k=5+j*27;face(k,k+21,5,35,'#25486c');face(k+2,k+19,8,32,'#7ecfe1');face(k+2,k+19,27,32,'#50a4c5');for(let z=65;z<height-13;z+=28){face(k,k+21,z,z+18,'#5298b8');face(k,k+21,z+14,z+18,'#366485')}}
- face(0,112,35,57,col);face(0,112,height-4,height,col)
- for(let i=0;i<10;i+=2)face(i*11.2,i*11.2+11.2,35,40,'#fff9dd')
- let [u,d]=local(x+ux*56,y+uy*56)
- if(d>60&&d<620&&Math.abs(u)<d*.72){let size=F/d;txt(['CAFE','薬 局','KOBAN','パン屋','BOOKS','花 屋'][n%6],W/2+u*size,horizon+(eye-43)*size,'white',Math.min(28,11*size))}
+ let [u,d]=local(x+ux*len/2,y+uy*len/2),near=d<490
+ let wall=['#dfd7c8','#d6ddde','#bdc7cf','#e9ddc7'][n%4]
+ face(0,len,0,h,wall);face(0,len,0,5,'#51576a')
+ let bays=Math.round(len/22),pitch=len/bays
+ for(let j=0;j<bays;j++){
+  let a=pitch*j+2,b=pitch*(j+1)-2
+  face(a,b,4,34,'#23394d');face(a+1,b-1,j===0?5:10,30,'#588292')
+  if(near){face(a+1,b-1,19,28,'#81acb8');face(a+1,b-1,14,15,'#cbd5d1');face(a+2,a+3,10,29,'#dce3df')}
+  for(let z=58;z<h-16;z+=27){
+   face(a,b,z,z+16,'#395267')
+   if(near){face(a+1,b-1,z+1,z+12,(j+z+n)%7?'#83a7b6':'#ffe2a1');face((a+b)/2,(a+b)/2+1,z,z+15,'#384a58');face(a-1,b+1,z-2,z,'#8a9499')}
+  }
+ }
+ face(0,len,h-4,h,'#65717c');face(0,len,31,51,'#142e4344');face(0,len,35,51,color)
+ if(!ux)face(0,len,0,h,'#17334e38')
+ if(near){
+  let aw=(a,b,z,k)=>[x+ux*a+uy*k*sign,y+uy*a+ux*k*sign,z]
+  poly([aw(0,0,35,0),aw(len,0,35,0),aw(len,0,32,6),aw(0,0,32,6)],'#ede2ce')
+  poly([aw(0,0,32,6),aw(len,0,32,6),aw(len,0,30,6),aw(0,0,30,6)],color)
+ }
+ if(len>55&&d>65&&d<550&&Math.abs(u)<d*.65){
+  let size=F/d;txt(['CAFE','薬 局','KOBAN','パン屋','BOOKS','花 屋'][n%6],W/2+u*size,horizon+(eye-39)*size,'white',Math.min(25,10*size))
+ }
 }
-function building(x,y,n){
- let h=82+(n%3)*29,cx=hero.x-sn*behind,cy=hero.y+cs*behind
- if(local(x+56,y+56)[1]<behind&&Math.abs(local(x+56,y+56)[0])<81)return
- if(cx<x)facade(x,y,0,1,n,h)
- if(cx>x+112)facade(x+112,y,0,1,n,h)
- if(cy<y)facade(x,y,1,0,n,h)
- if(cy>y+112)facade(x,y+112,1,0,n,h)
- if(eye>h)ground(x,y,112,112,'#e8e2cd',h)
+function building(x,y,n,w,h){
+ let z=w===36?56:w===30||h===30?81:81+(n%4)*27,cx=hero.x-sn*behind,cy=hero.y+cs*behind
+ let [side,depth]=local(x+w/2,y+h/2)
+ if(depth<behind&&Math.abs(side)<(Math.abs(cs)*w+Math.abs(sn)*h)/2+16)return
+ if(cx<x)facade(x,y,0,1,n,z,h,-1)
+ if(cx>x+w)facade(x+w,y,0,1,n,z,h,1)
+ if(cy<y)facade(x,y,1,0,n,z,w,-1)
+ if(cy>y+h)facade(x,y+h,1,0,n,z,w,1)
+ if(eye>z)ground(x,y,w,h,'#c3c7c1',z)
 }
 function enqueue(x,y,fn,offset=0){
  let [u,d]=local(x,y)
@@ -350,26 +428,80 @@ function person(p,x,y,s){
  c.scale(rel>0?-1:1,1/.33);c.drawImage(imgs[id],(p.t|0)%8*sw,row*sh,sw,sh,-w/2,-h*.89,w,h);c.restore()
  if(!p.zone&&id>=9&&h>23){let t=id===9?'89さん ¥0':'−'+penalty()+'%',l=id===9?72:44;rect(x-l/2,y-h*.88-18,l,18,p.chasing||id===9?'#d72649':'#193574',6);txt(t,x,y-h*.88-4,'white',13)}
 }
+const shore=x=>-164+58*sin(x*.009+1.1)+18*sin(x*.018)
+function circlePath(x,y,r,w,col){
+ for(let i=0;i<32;i++){
+  let a=i*PI/16,b=a+PI/16
+  poly([[r,a],[r+w,a],[r+w,b],[r,b]].map(([l,t])=>[x+l*cos(t),y+l*sin(t)]),col)
+ }
+}
+function wheel(X,Y,s){
+ if(s>1.65)return
+ c.save();c.translate(X,Y);c.scale(s,s);c.lineWidth=7;c.strokeStyle='#415875'
+ c.beginPath();c.moveTo(-49,0);c.lineTo(0,-124);c.lineTo(49,0);c.stroke();c.translate(0,-124)
+ c.rotate(.057*tick);c.lineWidth=3;c.strokeStyle='#eaf4ff'
+ for(let r of [99,106]){c.beginPath();c.arc(0,0,r,0,7);c.stroke()}
+ for(let i=0;i<20;i++){
+  c.rotate(PI/10);c.lineWidth=1.6;c.beginPath();c.moveTo(0,0);c.lineTo(0,103);c.stroke()
+  dot(0,104,8,['#eb4765','#ffd044','#228add','#23c190'][i%4]);dot(0,104,4,'#274668')
+ }
+ dot(0,0,12,'#effaff');dot(0,0,7,'#fd635d');c.restore()
+}
+function waterfront(){
+ if(hero.y>1040)return
+ for(let x=-78;x<B+78;x+=24){
+  let X=Math.min(x+24,B+78),a=shore(x),b=shore(X)
+  let band=(u,v,col)=>poly([[x,a+u],[X,b+u],[X,b+v],[x,a+v]],col)
+  poly([[x,a],[X,b],[X,-47],[x,-47]],'#ceae8d')
+  band(0,5,'#eefaff');band(13,53,'#497a88');band(17,19,'#d5f8f1')
+  if(x%48===-30||x%48===18)band(32,34,'#e5f3da')
+  if(x%96===18)ground(x,a-32,16,2,'#bcffff')
+ }
+ for(let x of [96,300,554,844,1100])enqueue(x,shore(x)-12,(X,Y,s)=>{
+  if(s>2)return
+  rect(X-2*s,Y-58*s,4*s,58*s,'#344f66');dot(X,Y-59*s,6*s,'#fff5be')
+ })
+ let x=640,y=shore(x)-55
+ ground(x-85,y-28,170,90,'#8e989c');enqueue(x,y,wheel)
+}
+
 function draw(){
  c.setTransform(ratio,0,0,ratio,0,0);cs=cos(yaw);sn=sin(yaw);Q=[]
  F=Math.min(H*.73,W*1.05);behind=F/(H*.274);behind=Math.max(1.45,behind)*62;eye=behind*H*.47/F;horizon=H*.28
  let sky=c.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,'#2b9af7');sky.addColorStop(1,'#c8f5ff');rect(0,0,W,H,sky)
  for(let i=-2;i<W/33+3;i++){let h=12+24*(1+sin(i*6.8));rect(i*33-yaw*58%33,horizon-h,32,h,'#8dc6db')}
- rect(0,horizon,W,H,'#39accb');ground(-78,-78,B+156,B+156,'#6a7e98')
+ rect(0,horizon,W,H,'#39accb');ground(-78,-48,B+156,B+126,'#535e6b')
+ waterfront()
+ circlePath(2*L,2*L,33,3,'#f5eabf')
+ circlePath(2*L,2*L,13,18,'#707e86')
  for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){
  let x=L*i,y=L*j,[u,d]=local(x,y)
  if(d< -340||d>1300||Math.abs(u)>d*W/F*.5+380)continue
+ if(i<N){ground(x+49,y-44,154,1.5,'#e6e2cc');ground(x+49,y+43,154,1.5,'#e6e2cc')}
+ if(j<N){ground(x-44,y+49,1.5,154,'#e6e2cc');ground(x+43,y+49,1.5,154,'#e6e2cc')}
  for(let k=0;k<6;k++){ground(x-35+k*12,y-59,7,20,'#f3f6f2');ground(x-59,y-35+k*12,20,7,'#f3f6f2')}
  for(let k=70;k<190;k+=34){if(i<N)ground(x+k,y,18,3,'#ffdf8b');if(j<N)ground(x,y+k,3,18,'#ffdf8b')}
  if(i===N||j===N)continue
  let n=i*7+j*3+1;x+=59;y+=59
- ground(x,y,134,134,'#f4ddb8')
- if(!park(i,j))enqueue(x+67,y+67,()=>building(x+11,y+11,n),-32)
+ ground(x-10,y-10,154,154,'#ced2d0')
+ ground(x-8,y-8,150,150,'#abb2b3')
+ if(!park(i,j)){
+  if(plaza(i,j)){
+   ground(x-8,y-8,150,150,'#bb8371')
+   poly([[x-8,y-8],[x+20,y-8],[x+142,y+114],[x+142,y+142],[x+114,y+142],[x-8,y+20]],'#f4d59c')
+   circlePath(x+67,y+67,28,14,'#fae6cc');circlePath(x+67,y+67,13,10,'#915f54')
+  }
+  if(d<550)for(let t=6;t<140;t+=17){ground(x+t,y-8,.6,150,'#939da2');ground(x-8,y+t,150,.6,'#939da2')}
+  for(let [a,b,w,h] of blocks[i+j*N]){
+   ground(a-11,b-7,w+15,h+16,'#32465c44')
+   enqueue(a+w/2,b+h/2,()=>building(a,b,n,w,h),-16)
+  }
+ }
  else {
   ground(x+2,y+2,130,130,'#89d371')
   for(let a of [0,1])poly([[0,0],[16,0],[134,118],[134,134],[118,134],[0,16]].map(([u,v])=>[x+u,y+(a?134-v:v),0]),'#ffe1a1')
  }
- for(let [a,b] of [...(!park(i,j)?[[5,5],[129,129]]:[]),...(!park(i,j)?[]:[[68,10],[67,124]])])enqueue(x+a,y+b,(X,Y,s)=>{if(park(i,j)&&s>1.5)return;rect(X-2*s,Y-30*s,4*s,30*s,'#825547');dot(X,Y-34*s,13*s,'#178e71');dot(X-2*s,Y-38*s,11*s,'#4ac276');dot(X-4*s,Y-42*s,6*s,'#93dc71')})
+ for(let [a,b] of [...(!park(i,j)&&!plaza(i,j)?[[5,5],[129,129]]:[]),...(!park(i,j)?[]:[[68,10],[67,124]])])enqueue(x+a,y+b,(X,Y,s)=>{if(s>2.1)return;dot(X,Y,8*s,'#23353544');rect(X-2*s,Y-30*s,4*s,30*s,'#825547');dot(X,Y-34*s,13*s,'#178e71');dot(X-2*s,Y-38*s,11*s,'#4ac276');dot(X-4*s,Y-42*s,6*s,'#93dc71')})
  }
  for(let z of spots){
   ground(z.x-52,z.y-16,104,32,'#984960')
@@ -381,13 +513,18 @@ function draw(){
    txt(safe?'今がチャンス！':'⚠ 89スポット',x,Y+16,'white',13)
   },-16)
  }
- for(let o of drops)if(o.wait<=0)enqueue(o.x,o.y,(...args)=>pickup(o,...args));for(let p of [...npcs,hero])enqueue(p.x,p.y,(...args)=>person(p,...args))
+ for(let o of drops)if(o.wait<=0)enqueue(o.x,o.y,(...args)=>pickup(o,...args));for(let p of [...npcs,hero])if(!p.coast||p.rest<=0)enqueue(p.x,p.y,(...args)=>person(p,...args))
  for(let q of Q.sort((a,b)=>b.d-a.d)){c.globalAlpha=clamp((1010-q.d)/400,.04,1);q.fn()}c.globalAlpha=1
  radar()
  let line=fx.findLast(f=>f.id)
  if(line)bubble(line)
  for(let [i,f] of fx.slice(-2).reverse().entries()){c.globalAlpha=Math.min(1,4*(1.15-f.t));txt(f.msg,W/2,H*.425-f.t*15-i*24,f.bad?'#ff9387':'#ffe459',19,'#12233c')}c.globalAlpha=1
  let threat=npcs.filter(p=>!(p.rest>0)&&p.id>=9&&D(p.x-hero.x,p.y-hero.y)<138&&local(p.x,p.y)[1]<behind+12).sort((a,b)=>D(a.x-hero.x,a.y-hero.y)-D(b.x-hero.x,b.y-hero.y))[0]
+ if(H>540){
+ let i=Math.floor(hero.x/L),j=Math.floor(hero.y/L)
+ let name=hero.y<52?'海岸プロムナード':inPark(hero.x,hero.y)?'緑の公園':plaza(i,j)&&lane(hero.x)>45&&lane(hero.y)>45?'赤レンガ広場':lane(hero.x)>65&&lane(hero.y)>65?'裏路地':'駅前通り'
+ rect(10,H-41,126,26,'#0d284be0',13);txt(name,73,H-23,'#fff',13)
+ }
  if(shield>0||threat){
  let u=threat?local(threat.x,threat.y)[0]:0,icon=Math.abs(u)<23?'↓':u<0?'↙':'↘'
  let label=shield>0?'保護中 '+shield.toFixed(1)+'秒':icon+(threat.id===9?' 89さん 接近':' 警官 接近')
